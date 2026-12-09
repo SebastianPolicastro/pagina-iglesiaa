@@ -1,8 +1,8 @@
 const agenda = [
 
-  ["Miércoles", "Todas las semanas", "20:30hs Reunión"],
-  ["Viernes", "2 veces al mes", "19:30hs Adolescentes", "21:00hs Jóvenes"],
-  ["Sábados", "Todas las semanas", "18:00hs Oración", "18:30hs Merienda", "19:30hs Reunion general"],
+  ["Miércoles", "Todas las semanas", "20:30 Reunión"],
+  ["Viernes", "2 veces al mes", "19:30 Adolescentes", "21:00hs Jóvenes"],
+  ["Sábados", "Todas las semanas", "18:00 Oración", "18:30 Merienda", "19:30 Reunion general"],
 
 ];
 export default function Horarios() {
