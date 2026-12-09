@@ -124,7 +124,13 @@ async function quitar(tipo: string, ids: string[], actorId: string) {
     await tx.event.deleteMany({ where: { id: { in: rows.map(({ id }) => id) } } });
   });
 }
-export async function borrarUno(f: FormData) { await requireAdmin(); const id = await adminId(); await quitar(txt(f, "tipo"), [txt(f, "id")], id); volver(f, "Eliminado"); }
+export async function borrarUno(itemId: string, f: FormData) {
+  await requireAdmin();
+  if (!/^[\w-]{1,64}$/.test(itemId)) throw new Error("Identificador de registro no valido.");
+  const actorId = await adminId();
+  await quitar(txt(f, "tipo"), [itemId], actorId);
+  volver(f, "Eliminado");
+}
 export async function borrarVarios(f: FormData) {
   await requireAdmin();
   const ids = [...new Set(f.getAll("ids").filter((v): v is string => typeof v === "string" && v.length <= 64))].slice(0, 100);

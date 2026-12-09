@@ -60,7 +60,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
         <input type="checkbox" name="ids" value={x.id} aria-label={`Seleccionar ${x.titulo}`} />
         <div className="info"><b>{x.titulo}</b><small>{x.detalle}</small></div>
         <div className="acc"><a className="btn linea chico" href={`/admin/editar/${tipo}/${x.id}`}>Editar</a>
-          <Confirmar mensaje="¿Eliminar este elemento? No se puede deshacer." className="btn linea chico peligro" formAction={borrarUno} name="id" value={x.id}>Eliminar</Confirmar></div></div>)}
+          <Confirmar mensaje="¿Eliminar este elemento? No se puede deshacer." className="btn linea chico peligro" formAction={borrarUno.bind(null, x.id)}>Eliminar</Confirmar></div></div>)}
       {!filas.length && <p>No hay resultados.</p>}
     </form>
     {paginas > 1 && <div className="pag">
