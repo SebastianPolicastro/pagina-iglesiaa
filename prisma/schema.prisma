@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Area {
+  MIEMBROS
+  LIDERES
+}
+model Admin {
+  id    String @id @default(cuid())
+  email String @unique
+  hash  String
+}
+model Material {
+  id      String   @id @default(cuid())
+  title   String
+  area    Area
+  url     String
+  formUrl String?
+  date    DateTime @default(now())
+}
+model Post {
+  id    String   @id @default(cuid())
+  title String
+  body  String
+  date  DateTime @default(now())
+}
+model Event {
+  id    String   @id @default(cuid())
+  title String
+  start DateTime
+  note  String
+}
