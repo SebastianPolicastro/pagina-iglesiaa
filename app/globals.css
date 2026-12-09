@@ -173,3 +173,16 @@ main .arco{animation:entrar .9s ease-out both,luz 6s ease-in-out 1s infinite}
 .peligro:hover{background:#b3261e;border-color:#b3261e;color:#fff}
 .pag{display:flex;justify-content:space-between;align-items:center;margin-top:24px}.pag .btn{margin:0}
 @media (max-width:600px){.item{flex-wrap:wrap}.acc{width:100%}.acc .btn{flex:1}.barra{flex-direction:column}.tabs a{padding:10px 12px}.cabeza .btn{width:auto}}
+
+/* Capacitaciones: tarjetas iguales, sin cortes */
+.puertas.cuatro{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;align-items:stretch;max-width:860px;margin:auto}
+.puertas a{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-height:260px;padding:84px 24px 40px;border-radius:170px 170px 4px 4px;font-size:1.05rem;line-height:1.4}
+.puertas a h2{font-size:clamp(1.8rem,3.4vw,2.3rem);margin:0;overflow-wrap:normal;hyphens:none}
+.puertas a h2::after{content:"";display:block;width:36px;height:2px;background:var(--oro);margin:10px auto 0}
+.puertas a>*:not(h2){opacity:.8}
+@media (max-width:640px){
+  .puertas.cuatro{grid-template-columns:1fr;gap:20px}
+  .puertas a{min-height:0;padding:64px 20px 32px;border-radius:110px 110px 4px 4px}
+}
+.puertas a{justify-content:center;min-height:240px;padding:70px 24px 44px}
+@media (max-width:640px){.puertas a{padding:60px 20px 32px}}
