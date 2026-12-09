@@ -7,6 +7,7 @@ const local = (d: Date) => d.toLocaleString("sv-SE", { timeZone: "America/Argent
 export default async function Editar({ params, searchParams }: { params: Promise<{ tipo: string; id: string }>; searchParams: Promise<{ error?: string }> }) {
   await requireAdmin();
   const { tipo, id } = await params;
+  if (!/^(material|anuncio|evento)$/.test(tipo) || !/^[\w-]{1,64}$/.test(id)) notFound();
   const volver = `/admin?tab=${tipo === "material" ? "material" : tipo === "anuncio" ? "anuncios" : "eventos"}`;
   const m = tipo === "material" ? await db.material.findUnique({ where: { id } }) : null;
   const p = tipo === "anuncio" ? await db.post.findUnique({ where: { id } }) : null;
@@ -18,8 +19,8 @@ export default async function Editar({ params, searchParams }: { params: Promise
       <label>Título<input name="title" defaultValue={(m ?? p ?? e)!.title} required /></label>
       {m && <><p>¿Para quién es?</p><fieldset className="opciones">{AREAS.map(a => <label key={a.id}><input type="radio" name="area" value={a.id} defaultChecked={m.area === a.id} />{a.nombre}</label>)}</fieldset>
         <label>Link del examen (Google Forms)<input type="url" name="formUrl" defaultValue={m.formUrl ?? ""} /></label></>}
-      {p && <label>Texto<textarea name="body" rows={6} defaultValue={p.body} required /></label>}
+      {p && <label>Texto<textarea name="body" rows={6} maxLength={10000} defaultValue={p.body} required /></label>}
       {e && <><label>Fecha y hora<input type="datetime-local" name="start" defaultValue={local(e.start)} required /></label>
-        <label>Descripción corta<input name="body" defaultValue={e.note} /></label></>}
+        <label>Descripción corta<input name="body" maxLength={1000} defaultValue={e.note} /></label></>}
       <button className="btn">Guardar cambios</button><a className="btn linea" href={volver}>Cancelar</a></form></div></section>;
 }

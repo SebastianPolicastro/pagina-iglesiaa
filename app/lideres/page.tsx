@@ -1,15 +1,26 @@
 import { redirect } from "next/navigation";
 import { login } from "@/lib/auth";
+import { createHash, timingSafeEqual } from "node:crypto";
+import { clearLoginFailures, loginBlocked, recordLoginFailure } from "@/lib/login-guard";
 async function entrar(f: FormData) {
   "use server";
-  const clave = process.env.LIDERES_CLAVE;
-  if (!clave || f.get("clave") !== clave) redirect("/lideres?error=1");
+  const configured = process.env.LIDERES_CLAVE ?? "";
+  const raw = f.get("clave"), value = typeof raw === "string" && new TextEncoder().encode(raw).length <= 1024 ? raw : "";
+  const account = "shared";
+  if (await loginBlocked("lider", account)) redirect("/lideres?error=1");
+  const equal = timingSafeEqual(createHash("sha256").update(value).digest(), createHash("sha256").update(configured).digest());
+  if (!configured || !equal) {
+    await recordLoginFailure("lider", account);
+    redirect("/lideres?error=1");
+  }
+  await clearLoginFailures("lider", account);
   await login("lideres", "lider");
   redirect("/capacitaciones/lideres");
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  if (!process.env.LIDERES_CLAVE) return <section><div className="in angosto"><h1>Acceso no disponible</h1><p>El acceso para lideres necesita configuracion.</p></div></section>;
   return <section><form className="in angosto" action={entrar}><h1>Acceso para líderes</h1>
-    {(await searchParams).error && <p>La clave no es correcta.</p>}
-    <input name="clave" type="password" placeholder="Clave de líderes" required />
+    {(await searchParams).error && <p role="alert">La clave no es correcta.</p>}
+    <label>Clave de lideres<input name="clave" type="password" autoComplete="current-password" maxLength={1024} required /></label>
     <button className="btn">Ingresar</button></form></section>;
 }

@@ -1,4 +1,5 @@
 import { db, fecha } from "@/lib/db";
+export const dynamic = "force-dynamic";
 export default async function Anuncios() {
   const posts = await db.post.findMany({ orderBy: { date: "desc" } });
   return <><section className="oscuro portada"><div className="in"><h1>Anuncios</h1><p className="bajada">Lo que está pasando en nuestra iglesia.</p></div></section>

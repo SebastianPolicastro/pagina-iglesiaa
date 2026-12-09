@@ -1,33 +1,48 @@
 # Una Puerta a la Esperanza
 
-## Arquitectura
-Next.js (front y back en un solo proyecto), Prisma + PostgreSQL (Neon), Vercel Blob (PDFs).
-`app/` páginas · `app/admin/` panel · `lib/` base y sesión · `prisma/` esquema · `public/` logos
+## Stack
 
-## Publicar (paso a paso)
-1. Instalá Node.js LTS. Creá cuentas en GitHub y Vercel.
-2. Subí esta carpeta a un repositorio privado de GitHub.
-3. En Vercel: Add New > Project > elegí el repositorio.
-4. En Storage agregá Neon (base de datos) y Blob con acceso **privado**, conectados al proyecto.
-5. En Settings > Environment Variables agregá AUTH_SECRET (32+ caracteres al azar) y LIDERES_CLAVE (la clave que usarán los líderes).
-6. En tu compu copiá `.env.example` a `.env`, completalo con los mismos valores y ejecutá:
+Next.js 16, React 19, Prisma 6, PostgreSQL (Neon) y Vercel Blob para PDFs.
 
-       npm install
-       npx prisma db push
-       node --env-file=.env prisma/crear-admin.mjs tu@email.com "UnaClaveLarga123"
-   Repetí el último comando para la pastora.
-7. En Vercel: Redeploy. El panel está en `/admin`.
+## Configuracion local
 
-Para probar en tu compu: `npm run dev` y abrí http://localhost:3000
+1. Usá Node.js 20.9 o superior y copiá `.env.example` a `.env`.
+2. Completá `DATABASE_URL`, `AUTH_SECRET`, `LIDERES_CLAVE` y `BLOB_READ_WRITE_TOKEN` si vas a usar archivos.
+3. Generá un valor aleatorio nuevo por entorno para `AUTH_SECRET` con `openssl rand -base64 48`.
+4. Aplicá las migraciones con `npm run prisma:deploy`.
+5. Creá una cuenta administrativa con `node --env-file=.env prisma/crear-admin.mjs admin@email.com "UnaClaveLarga123"`.
+6. Ejecutá `npm run dev` y abrí http://localhost:3000.
 
-## Material y exámenes
-En `/admin`: título, Miembros o Líderes, PDF y "Subir material". Después pegá el link del Google Form en ese material y tocá "Guardar link".
-En Google Forms: Configuración > "Convertir en cuestionario", marcá las respuestas correctas y agregá "Nombre completo" como pregunta obligatoria. Los resultados se ven en Google.
+`LIDERES_CLAVE` conserva el acceso compartido de líderes. Usá un valor largo y único, distinto de `AUTH_SECRET` y de las contraseñas administrativas. No lo compartas en Git ni en chats.
 
-## Dominio propio
-1. Elegí un nombre y registralo en nic.ar (.com.ar o .org.ar; revisá requisitos y arancel vigente). Se ingresa con Clave Fiscal y se renueva cada año.
-2. En Vercel: proyecto > Settings > Domains > agregá el dominio.
-3. Cargá en el DNS los registros que Vercel te muestre. NIC.ar solo delega, así que podés delegar a los nameservers que indique Vercel.
+## Variables de entorno
 
-## Cambiar textos y teléfono
-Editá `lib/sitio.ts` desde GitHub (ícono del lápiz) y guardá. Vercel publica solo.
+- `DATABASE_URL`: conexión PostgreSQL requerida por Prisma.
+- `AUTH_SECRET`: secreto aleatorio de al menos 32 caracteres para firmar sesiones. Usá valores distintos en desarrollo, preview y producción.
+- `LIDERES_CLAVE`: clave compartida que habilita `/lideres`.
+- `BLOB_READ_WRITE_TOKEN`: token de Vercel Blob requerido para subir, leer y borrar PDFs.
+
+`.env` está excluido por `.gitignore`. `.env.example` contiene marcadores, nunca secretos reales. Si una credencial real se publica, revocala y rotala en el proveedor.
+
+## Migraciones
+
+En una base nueva ejecutá `npm run prisma:deploy`.
+
+Para una base existente inicializada previamente con `prisma db push`, registrá el esquema anterior como baseline y luego aplicá la migración nueva:
+
+    npx prisma migrate resolve --applied 20261209000000_init
+    npm run prisma:deploy
+
+Verificá que `DATABASE_URL` apunte al entorno correcto antes de ejecutar cambios. Después de iniciar el historial de migraciones, no uses `prisma db push` en producción.
+
+## Operación
+
+- Configurá Neon y Vercel Blob en cada entorno de Vercel. Los blobs deben tener acceso privado.
+- Creá o restablecé administradores con `prisma/crear-admin.mjs`; al cambiar una contraseña se revocan sus sesiones.
+- El panel administrativo está en `/admin`; el acceso compartido de líderes está en `/lideres`.
+- El panel limita listados a diez elementos, muestra actividad reciente y permite revocar sesiones activas.
+- Para publicar material, subí PDFs de hasta 25 MB desde el panel y agregá un enlace de Google Forms si hace falta.
+
+## Dominio y contenido
+
+Editá los textos institucionales y datos de contacto en `lib/sitio.ts`. El dominio y los registros DNS se configuran en Vercel y el proveedor del dominio.

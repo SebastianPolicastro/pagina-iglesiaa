@@ -13,26 +13,66 @@ enum Area {
 }
 model Admin {
   id    String @id @default(cuid())
-  email String @unique
+  email String @unique @db.VarChar(254)
   hash  String
 }
 model Material {
   id      String   @id @default(cuid())
-  title   String
+  title   String   @db.VarChar(160)
   area    Area
-  url     String
-  formUrl String?
+  url     String   @db.VarChar(512)
+  formUrl String?  @db.VarChar(2048)
   date    DateTime @default(now())
+  @@index([area, date])
 }
 model Post {
   id    String   @id @default(cuid())
-  title String
-  body  String
+  title String   @db.VarChar(160)
+  body  String   @db.VarChar(10000)
   date  DateTime @default(now())
+  @@index([date])
 }
 model Event {
   id    String   @id @default(cuid())
-  title String
+  title String   @db.VarChar(160)
   start DateTime
-  note  String
+  note  String   @db.VarChar(1000)
+  @@index([start])
+}
+
+model LoginAttempt {
+  key             String   @id
+  count           Int      @default(0)
+  windowStartedAt DateTime @default(now())
+  blockedUntil    DateTime?
+  updatedAt       DateTime @updatedAt
+}
+model LoginFailure {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
+  @@index([key, createdAt])
+}
+
+model AuthSession {
+  id        String   @id
+  subject   String
+  role      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  revokedAt DateTime?
+  @@index([subject, role, revokedAt])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String
+  action    String
+  entity    String
+  entityId  String
+  createdAt DateTime @default(now())
+  @@index([entity, entityId])
+  @@index([actorId, createdAt])
 }
