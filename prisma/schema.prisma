@@ -8,6 +8,8 @@ datasource db {
 enum Area {
   MIEMBROS
   LIDERES
+  ENCUENTRISTAS
+  BAUTIZANTES
 }
 model Admin {
   id    String @id @default(cuid())

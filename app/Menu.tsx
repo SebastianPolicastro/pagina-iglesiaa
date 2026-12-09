@@ -1,7 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-const menu = [["/", "Inicio"], ["/horarios", "Horarios"], ["/capacitaciones", "Capacitaciones"], ["/jovenes", "Jóvenes"], ["/anuncios", "Anuncios"], ["/calendario", "Calendario"]];
+const menu = [["/", "Inicio"], ["/horarios", "Horarios"], ["/capacitaciones", "Capacitaciones"], ["/jovenes", "Jóvenes"], ["/anuncios", "Anuncios"], ["/calendario", "Calendario"], ["/admin", "Gestión"]];
 export default function Menu() {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);

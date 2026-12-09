@@ -138,3 +138,38 @@ main .arco{animation:entrar .9s ease-out both}
 .arco img{width:76%;margin:16% auto 12%;filter:none}
 main .arco{animation:entrar .9s ease-out both,luz 6s ease-in-out 1s infinite}
 @media (max-width:600px){.arco{width:min(260px,78%);padding:0}}
+
+/* Horarios alineados */
+.renglon li{display:grid;grid-template-columns:6.6em 1fr;align-items:baseline;gap:12px}
+.renglon time{min-width:0;white-space:nowrap}
+@media (max-width:540px){.renglon ul{max-width:300px;margin:0 auto}.renglon li{text-align:left}}
+/* Calendario suave */
+.mes div{display:flex;flex-direction:column;gap:3px;min-height:92px;text-align:left}
+.mes .cab{min-height:0;text-align:center;font-weight:600;color:var(--gris);background:none;border:0}
+.mes div.hay{background:#f8f0dc;color:#2a2110;border-color:#e3c987;font-weight:400}
+.ev{font-size:.72rem;line-height:1.25;background:#fff;border-left:3px solid var(--oro);padding:2px 5px;border-radius:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:600px){.mes div{min-height:48px;padding:4px}.ev{font-size:0;width:7px;height:7px;padding:0;border:0;border-radius:50%;background:var(--oro)}}
+/* Cuatro categorías */
+.cuatro{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:24px}
+/* Panel */
+.card{background:#fff;border:1px solid #ddd;border-radius:6px;padding:24px;box-shadow:0 20px 40px -32px #0006;margin-bottom:32px}
+.cabeza{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.cabeza .btn{margin:0}.chico{padding:8px 16px;font-size:.95rem;width:auto}
+.aviso{background:#f8f0dc;border-left:4px solid var(--oro);padding:10px 16px}
+.tabs{display:flex;gap:4px;border-bottom:2px solid #ddd;margin:16px 0 32px}
+.tabs a{padding:10px 20px;text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs a[aria-current]{border-color:var(--oro);font-weight:600}
+.barra{display:flex;gap:8px}.barra input{margin:0}.barra .btn{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chips a{padding:6px 16px;border:1px solid #bbb;border-radius:99px;text-decoration:none;font-size:.95rem}
+.chips a[aria-current]{background:#000;color:#fff;border-color:#000}
+.lista{margin-top:12px}
+.masivo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0}.masivo .btn{margin:0}
+.todos{display:flex;align-items:center;gap:8px}.todos input,.item input{width:auto;display:inline;margin:0;accent-color:var(--oro)}
+.item{display:flex;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid #ddd}
+.item:hover{background:#faf7ef}
+.info{flex:1;min-width:0}.info b,.info small{display:block;overflow-wrap:anywhere}.info small{color:var(--gris)}
+.acc{display:flex;gap:8px}.acc .btn{margin:0}
+.peligro:hover{background:#b3261e;border-color:#b3261e;color:#fff}
+.pag{display:flex;justify-content:space-between;align-items:center;margin-top:24px}.pag .btn{margin:0}
+@media (max-width:600px){.item{flex-wrap:wrap}.acc{width:100%}.acc .btn{flex:1}.barra{flex-direction:column}.tabs a{padding:10px 12px}.cabeza .btn{width:auto}}

@@ -10,9 +10,9 @@ async function entrar(f: FormData) {
   redirect("/admin");
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  return <section><form className="in angosto" action={entrar}><h1>Ingreso de administradores</h1>
+  return <section><form className="in angosto" action={entrar}><h1>Gestión</h1><p>Ingresá con tu usuario y contraseña.</p>
     {(await searchParams).error && <p>Email o contraseña incorrectos.</p>}
-    <input name="email" type="email" placeholder="Email" required />
+    <input name="email" type="email" placeholder="Usuario (email)" required />
     <input name="password" type="password" placeholder="Contraseña" required />
     <button className="btn">Ingresar</button></form></section>;
 }

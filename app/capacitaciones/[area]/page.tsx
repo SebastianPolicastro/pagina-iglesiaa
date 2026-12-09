@@ -1,13 +1,15 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireArea } from "@/lib/auth";
+import { AREAS } from "@/lib/areas";
 export default async function Page({ params }: { params: Promise<{ area: string }> }) {
   const { area } = await params;
-  if (area !== "miembros" && area !== "lideres") notFound();
-  const clave = area === "lideres" ? "LIDERES" as const : "MIEMBROS" as const;
+  const info = AREAS.find(x => x.slug === area);
+  if (!info) notFound();
+  const clave = info.id;
   await requireArea(clave);
   const lista = await db.material.findMany({ where: { area: clave }, orderBy: { date: "asc" } });
-  return <><section className="oscuro portada"><div className="in"><h1>Capacitaciones para {area === "lideres" ? "líderes" : "miembros"}</h1><p className="bajada">Leé el material y después rendí el examen.</p></div></section>
+  return <><section className="oscuro portada"><div className="in"><h1>Capacitaciones para {info.nombre.toLowerCase()}</h1><p className="bajada">Leé el material y después rendí el examen.</p></div></section>
     <section><div className="in">
     {lista.map(m => <div className="fila" key={m.id}><h2>{m.title}</h2><div>
       <a className="btn linea" href={`/pdf/${m.id}`} target="_blank">Ver PDF</a>

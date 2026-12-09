@@ -2,6 +2,7 @@
 import { upload } from "@vercel/blob/client";
 import { useState } from "react";
 import { guardarPdf } from "./actions";
+import { AREAS } from "@/lib/areas";
 export default function SubirPdf() {
   const [estado, setEstado] = useState("");
   async function subir(e: React.FormEvent<HTMLFormElement>) {
@@ -10,15 +11,15 @@ export default function SubirPdf() {
     try {
       setEstado("Subiendo…");
       const blob = await upload(`pdfs/${file.name}`, file, { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf" });
-      await guardarPdf(String(f.get("title")), String(f.get("area")), blob.pathname);
+      await guardarPdf(String(f.get("title")), String(f.get("area")), blob.pathname, String(f.get("formUrl") ?? ""));
       form.reset(); setEstado("Listo: el material ya está publicado.");
     } catch { setEstado("No se pudo subir. Revisá que sea un PDF de hasta 25 MB y que el almacenamiento (Blob) esté configurado."); }
   }
-  return <form onSubmit={subir}><h2>Subir material</h2>
+  return <form className="card" onSubmit={subir}><h2>Subir material</h2>
     <label>Título del material<input name="title" required /></label>
     <p>¿Para quién es?</p><fieldset className="opciones">
-      <label><input type="radio" name="area" value="MIEMBROS" required />Miembros</label>
-      <label><input type="radio" name="area" value="LIDERES" />Líderes</label></fieldset>
+      {AREAS.map((a, i) => <label key={a.id}><input type="radio" name="area" value={a.id} required={i === 0} />{a.nombre}</label>)}</fieldset>
     <label>Archivo PDF<input type="file" name="file" accept="application/pdf" required /></label>
+    <label>Link del examen en Google Forms (opcional)<input type="url" name="formUrl" pattern="https://(forms\.gle/|docs\.google\.com/forms/).*" title="Pegá el link de Google Forms" /></label>
     <button className="btn" disabled={estado === "Subiendo…"}>Subir material</button><p role="status">{estado}</p></form>;
 }
