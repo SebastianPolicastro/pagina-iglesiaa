@@ -10,8 +10,10 @@ const TABS = [["material", "Material"], ["anuncios", "Anuncios"], ["eventos", "E
 type SP = { tab?: string; q?: string; cat?: string; p?: string; ok?: string };
 export default async function Admin({ searchParams }: { searchParams: Promise<SP> }) {
   await requireAdmin();
-  const sessions = await activeSessions();
-  const auditLogs = await db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 });
+  const sessionsAndAudit = Promise.all([
+    activeSessions(),
+    db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 }),
+  ]);
   const sp = await searchParams;
   const tab = TABS.some(t => t[0] === sp.tab) ? sp.tab! : "material";
   const q = (typeof sp.q === "string" ? sp.q : "").slice(0, 100).trim(), cat = AREAS.find(a => a.id === sp.cat)?.id ?? "";
@@ -27,15 +29,30 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
   let total = 0, filas: { id: string; titulo: string; detalle: string }[] = [], tipo = "material";
   if (tab === "material") {
     const where = { ...filtro, ...(cat ? { area: cat as never } : {}) };
-    total = await db.material.count({ where });
-    filas = (await db.material.findMany({ where, orderBy: { date: "desc" }, ...page })).map(m => ({ id: m.id, titulo: m.title, detalle: `${nombreArea(m.area)}${m.formUrl ? " · con examen" : " · sin examen"}` }));
+    const [cantidad, materiales] = await Promise.all([
+      db.material.count({ where }),
+      db.material.findMany({ where, orderBy: { date: "desc" }, ...page }),
+    ]);
+    total = cantidad;
+    filas = materiales.map(m => ({ id: m.id, titulo: m.title, detalle: `${nombreArea(m.area)}${m.formUrl ? " · con examen" : " · sin examen"}` }));
   } else if (tab === "anuncios") {
-    tipo = "anuncio"; total = await db.post.count({ where: filtro });
-    filas = (await db.post.findMany({ where: filtro, orderBy: { date: "desc" }, ...page })).map(p => ({ id: p.id, titulo: p.title, detalle: fecha(p.date) }));
+    tipo = "anuncio";
+    const [cantidad, publicaciones] = await Promise.all([
+      db.post.count({ where: filtro }),
+      db.post.findMany({ where: filtro, orderBy: { date: "desc" }, ...page }),
+    ]);
+    total = cantidad;
+    filas = publicaciones.map(p => ({ id: p.id, titulo: p.title, detalle: fecha(p.date) }));
   } else {
-    tipo = "evento"; total = await db.event.count({ where: filtro });
-    filas = (await db.event.findMany({ where: filtro, orderBy: { start: "desc" }, ...page })).map(e => ({ id: e.id, titulo: e.title, detalle: fecha(e.start) }));
+    tipo = "evento";
+    const [cantidad, eventos] = await Promise.all([
+      db.event.count({ where: filtro }),
+      db.event.findMany({ where: filtro, orderBy: { start: "desc" }, ...page }),
+    ]);
+    total = cantidad;
+    filas = eventos.map(e => ({ id: e.id, titulo: e.title, detalle: fecha(e.start) }));
   }
+  const [sessions, auditLogs] = await sessionsAndAudit;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   return <section><div className="in">
     <div className="cabeza"><h1>Gestión</h1><form action={salir}><button className="btn linea chico">Cerrar sesión</button></form></div>
