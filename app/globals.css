@@ -186,3 +186,32 @@ main .arco{animation:entrar .9s ease-out both,luz 6s ease-in-out 1s infinite}
 }
 .puertas a{justify-content:center;min-height:240px;padding:70px 24px 44px}
 @media (max-width:640px){.puertas a{padding:60px 20px 32px}}
+
+/* Formularios de acceso: negro, blanco y dorado */
+form.login-card{
+  width:min(560px,calc(100% - 40px));
+  margin:clamp(24px,5vw,56px) auto;
+  padding:clamp(24px,5vw,40px);
+  background:linear-gradient(145deg,#fff 0%,#fbfaf7 100%);
+  border:1px solid #e5dfd2;
+  border-top:4px solid var(--oro);
+  border-radius:8px;
+  box-shadow:0 24px 64px -42px #0008;
+}
+form.login-card h1{font-size:clamp(2.25rem,6vw,3.25rem);margin-bottom:10px}
+form.login-card>p:not([role=alert]){color:var(--gris);margin:0 0 28px}
+form.login-card label{display:block;font-weight:600}
+form.login-card input{border-color:#c9c6bf;border-radius:4px;padding:13px 14px}
+form.login-card input:focus-visible{border-color:var(--oro);box-shadow:0 0 0 3px #d9a44133;outline:none}
+form.login-card .btn{min-width:150px;border-radius:4px}
+.password-field{position:relative;display:block}
+.password-field input{padding-right:92px!important}
+.password-toggle{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);
+  border:0;background:transparent;color:#30230a;padding:6px 8px;
+  font:600 .9rem "Source Sans 3",sans-serif;text-decoration:underline;
+  text-decoration-color:var(--oro);text-underline-offset:3px;cursor:pointer
+}
+.password-toggle:hover{color:#8a5b00}
+.password-toggle:focus-visible{outline:2px solid var(--oro);outline-offset:2px;border-radius:3px}
+@media (max-width:600px){form.login-card{width:calc(100% - 32px);margin:20px auto;padding:24px}}

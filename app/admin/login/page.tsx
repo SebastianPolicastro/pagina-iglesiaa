@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { login } from "@/lib/auth";
 import { clearLoginFailures, loginBlocked, recordLoginFailure } from "@/lib/login-guard";
 import { emailSchema, passwordSchema } from "@/lib/schemas.mjs";
+import PasswordInput from "@/app/PasswordInput";
 const DUMMY_HASH = "$2b$12$l9PCwpPGFbDnZDtd6/0BPeZm//7ntev8whEryNng1SF3rinIa0Hkm";
 async function entrar(f: FormData) {
   "use server";
@@ -24,9 +25,9 @@ async function entrar(f: FormData) {
   redirect("/admin");
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  return <section><form className="in angosto" action={entrar}><h1>Gestión</h1><p>Ingresá con tu usuario y contraseña.</p>
+  return <section><form className="in angosto login-card" action={entrar}><h1>Gestión</h1><p>Ingresá con tu usuario y contraseña.</p>
     {(await searchParams).error && <p role="alert">Email o contraseña incorrectos.</p>}
     <label>Email<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
-    <label>Contraseña<input name="password" type="password" autoComplete="current-password" minLength={12} maxLength={72} required /></label>
+    <label htmlFor="admin-password">Contraseña</label><PasswordInput id="admin-password" name="password" autoComplete="current-password" minLength={12} maxLength={72} required />
     <button className="btn">Ingresar</button></form></section>;
 }

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { login } from "@/lib/auth";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { clearLoginFailures, loginBlocked, recordLoginFailure } from "@/lib/login-guard";
+import PasswordInput from "@/app/PasswordInput";
 async function entrar(f: FormData) {
   "use server";
   const configured = process.env.LIDERES_CLAVE ?? "";
@@ -19,8 +20,8 @@ async function entrar(f: FormData) {
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (!process.env.LIDERES_CLAVE) return <section><div className="in angosto"><h1>Acceso no disponible</h1><p>El acceso para lideres necesita configuracion.</p></div></section>;
-  return <section><form className="in angosto" action={entrar}><h1>Acceso para líderes</h1>
+  return <section><form className="in angosto login-card" action={entrar}><h1>Acceso para líderes</h1>
     {(await searchParams).error && <p role="alert">La clave no es correcta.</p>}
-    <label>Clave de lideres<input name="clave" type="password" autoComplete="current-password" maxLength={1024} required /></label>
+    <label htmlFor="leaders-password">Clave de lideres</label><PasswordInput id="leaders-password" name="clave" autoComplete="current-password" maxLength={1024} required />
     <button className="btn">Ingresar</button></form></section>;
 }
