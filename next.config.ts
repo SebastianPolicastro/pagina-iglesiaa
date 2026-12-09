@@ -11,7 +11,7 @@ const contentSecurityPolicy = [
   "font-src 'self' https://fonts.gstatic.com data:",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   `script-src 'self' 'unsafe-inline'${production ? "" : " 'unsafe-eval'"}`,
-  "connect-src 'self' https://*.blob.vercel-storage.com",
+  "connect-src 'self' https://*.blob.vercel-storage.com https://vercel.com/api/blob/",
 ].join("; ");
 
 const config: NextConfig = {
