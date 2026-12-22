@@ -12,7 +12,7 @@ import Icono from "@/app/ui/Icono";
 import { Vacio } from "@/app/ui/Mensajes";
 import Vano from "@/app/ui/Vano";
 import Acciones from "./Acciones";
-import { Leido } from "./Leido";
+import { Leido, Sello } from "./Leido";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ area: string }> };
@@ -33,7 +33,7 @@ export default async function Page({ params }: Props) {
       antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}><Vano /></Encabezado>
     <section className="seccion"><div className="in">
       {clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}
-      {lista.length > 0 && <ul className="materiales">{lista.map(m => <li key={m.id}><div className="material-texto"><h2>{m.title}</h2>{m.description && <p>{m.description}</p>}<Leido id={m.id} /></div>
+      {lista.length > 0 && <ul className="materiales">{lista.map(m => <li key={m.id}><Sello id={m.id} /><div className="material-texto"><h2>{m.title} <Leido id={m.id} /></h2>{m.description && <p>{m.description}</p>}</div>
         <Acciones id={m.id} titulo={m.title} examenes={examenesDe(m)} ver={`/capacitaciones/${info.slug}/${m.id}`} /></li>)}</ul>}
       {!lista.length && <Vacio titulo="Todavía no hay material cargado."><p><Link href="/capacitaciones">Ver las otras capacitaciones</Link></p></Vacio>}
     </div></section></>;

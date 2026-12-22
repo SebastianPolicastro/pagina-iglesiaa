@@ -2,19 +2,29 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Icono from "@/app/ui/Icono";
+import Acciones from "./Acciones";
 import { anotar, claveLeido, useMarcas } from "./marcas";
 
-// En la lista: señala los materiales que la persona ya leyó.
+const useLeido = (id: string) => !!useMarcas()[claveLeido(id)]?.hecho;
+
+// En la lista: un sello delante de cada material, que se enciende cuando la persona ya lo leyó.
+export function Sello({ id }: { id: string }) {
+  const leido = useLeido(id);
+  return <span className={leido ? "sello leido" : "sello"} aria-hidden="true"><Icono nombre={leido ? "listo" : "archivo"} /></span>;
+}
 export function Leido({ id }: { id: string }) {
-  return useMarcas()[claveLeido(id)]?.hecho ? <p className="leido"><Icono nombre="listo" />Leído</p> : null;
+  return useLeido(id) ? <span className="etiqueta-leido">Leído</span> : null;
 }
 
-// Al final del material: lo marca como leído y vuelve a la lista.
-export function TermineDeLeer({ id, volver, principal }: { id: string; volver: string; principal: boolean }) {
-  const router = useRouter(), clave = claveLeido(id), leido = !!useMarcas()[clave]?.hecho;
-  if (leido) return <div className="acciones"><p className="leido" role="status"><Icono nombre="listo" />Ya lo marcaste como leído</p>
-    <Link className="btn linea" href={volver}>Volver a la lista</Link>
-    <button className="btn texto" type="button" onClick={() => anotar(clave, {})}>Quitar la marca</button></div>;
-  return <div className="acciones"><button className={principal ? "btn" : "btn linea"} type="button" onClick={() => { anotar(clave, { hecho: true }); router.push(volver); }}><Icono nombre="listo" />Terminé de leer</button>
-    <p>Lo marca como leído y te lleva a la lista.</p></div>;
+// Al final del material: ofrece el examen, si tiene, y marcarlo como leído, que vuelve solo a la lista.
+export function Cierre({ id, titulo, examenes, volver }: { id: string; titulo: string; examenes: string[]; volver: string }) {
+  const router = useRouter(), leido = useLeido(id), clave = claveLeido(id);
+  return <section className="in cierre"><Sello id={id} />
+    <h2>{leido ? "Ya leíste este material" : "¿Terminaste de leer?"}</h2>
+    <p>{leido ? "Quedó marcado como leído en este dispositivo." : examenes.length ? "Rendí el examen ahora, o marcalo como leído y rendilo cuando quieras." : "Marcalo como leído y volvés a la lista."}</p>
+    <div className="cierre-botones">
+      {examenes.length > 0 && <Acciones id={id} titulo={titulo} examenes={examenes} />}
+      {leido ? <Link className={examenes.length ? "btn linea" : "btn"} href={volver}>Volver a la lista</Link>
+        : <button className={examenes.length ? "btn linea" : "btn"} type="button" onClick={() => { anotar(clave, { hecho: true }); router.push(volver); }}><Icono nombre="listo" />Terminé de leer</button>}</div>
+    {leido && <button className="btn texto" type="button" onClick={() => anotar(clave, {})}>Quitar la marca de leído</button>}</section>;
 }
