@@ -5,22 +5,41 @@ import { Aviso } from "@/app/ui/Mensajes";
 
 type Documento = { doc: PDFDocumentProxy; proporcion: string };
 
+const PARTE = 131072;
+// Pide un tramo del archivo. Si el servidor responde con el archivo entero, `total` queda vacío.
+async function pedir(src: string, desde: number, hasta: number, signal: AbortSignal) {
+  const r = await fetch(src, { headers: { Range: `bytes=${desde}-${hasta - 1}` }, signal });
+  if (!r.ok) throw new Error(`El PDF respondió ${r.status}`);
+  return { datos: new Uint8Array(await r.arrayBuffer()), total: r.status === 206 ? Number(r.headers.get("content-range")?.split("/")[1]) || 0 : 0 };
+}
+
 // Muestra el PDF pidiendo solo las partes que hacen falta: la primera página aparece sin bajar el archivo entero.
 export default function Visor({ src }: { src: string }) {
   const [documento, setDocumento] = useState<Documento | null>(null), [error, setError] = useState(false), [actual, setActual] = useState(1);
   useEffect(() => {
     let vivo = true, cerrar = () => {};
+    const corte = new AbortController();
+    const fallar = (e: unknown) => { if (vivo) { console.error("No se pudo mostrar el PDF", e); setError(true); } };
     (async () => {
-      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+      const [pdfjs, inicio] = await Promise.all([import("pdfjs-dist/legacy/build/pdf.mjs"), pedir(src, 0, PARTE, corte.signal)]);
       if (!vivo) return;
       pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
       // Los archivos de /pdfjs/ son de la misma versión que la biblioteca: si se actualiza, hay que copiarlos de nuevo.
-      const tarea = pdfjs.getDocument({ url: src, rangeChunkSize: 131072, disableAutoFetch: true, disableStream: true, useWasm: false, wasmUrl: "/pdfjs/", standardFontDataUrl: "/pdfjs/" });
+      class Partes extends pdfjs.PDFDataRangeTransport {
+        async requestDataRange(desde: number, hasta: number) {
+          for (let intento = 1; ; intento++) {
+            try { this.onDataRange(desde, (await pedir(src, desde, hasta, corte.signal)).datos); return; }
+            catch (e) { if (corte.signal.aborted) return; if (intento === 3) return fallar(e); await new Promise(r => setTimeout(r, intento * 800)); }
+          }
+        }
+      }
+      const origen = inicio.total ? { range: new Partes(inicio.total, inicio.datos) } : { data: inicio.datos };
+      const tarea = pdfjs.getDocument({ ...origen, rangeChunkSize: PARTE, disableAutoFetch: true, disableStream: true, useWasm: false, wasmUrl: "/pdfjs/", standardFontDataUrl: "/pdfjs/" });
       cerrar = () => { void tarea.destroy(); };
       const doc = await tarea.promise, { width, height } = (await doc.getPage(1)).getViewport({ scale: 1 });
       if (vivo) setDocumento({ doc, proporcion: `${width} / ${height}` });
-    })().catch(e => { if (vivo) { console.error("No se pudo mostrar el PDF", e); setError(true); } });
-    return () => { vivo = false; cerrar(); };
+    })().catch(fallar);
+    return () => { vivo = false; corte.abort(); cerrar(); };
   }, [src]);
 
   if (error) return <Aviso tono="error">No se pudo mostrar el material acá. <a href={src} target="_blank">Abrir el PDF</a></Aviso>;
