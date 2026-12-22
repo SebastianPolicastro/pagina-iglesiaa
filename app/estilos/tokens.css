@@ -21,16 +21,17 @@
   --error-suave:#fae6e6;
   --error-fuerte:#7a0f23;    /* texto de error y rojo al pasar el puntero */
 
-  /* Letra: Libre Caslon Condensed para títulos y horas, angosta y vertical como las columnas del logotipo; Instrument Sans para todo lo demás */
-  --titulos:var(--fuente-titulos),"Titulos en espera",Georgia,serif;
+  /* Letra: Bricolage Grotesque para títulos y horas, moderna y redonda; Figtree para todo lo demás */
+  --titulos:var(--fuente-titulos),system-ui,sans-serif;
   --textos:var(--fuente-textos),system-ui,sans-serif;
+  /* Siete escalones: Inicio y horas > título > subtítulo > encabezado de lista > destacado > texto > chico. Nada se sale de acá: así ninguna página grita más que otra. */
   --t-chico:.9375rem;
   --t-base:1.125rem;
   --t-medio:clamp(1.25rem,1.1rem + .6vw,1.5rem);
   --t-3:clamp(1.5rem,1.35rem + .6vw,1.875rem);
   --t-2:clamp(2rem,1.6rem + 1.8vw,3rem);
-  --t-1:clamp(2.75rem,2.1rem + 3.6vw,5.25rem);
-  --t-portada:clamp(3rem,.9rem + 12.4vw,7.5rem);
+  --t-1:clamp(min(2.25rem,11.8vw),min(11.8vw,1.75rem + 4.6vw),5.25rem);   /* el título de todas las páginas */
+  --t-portada:calc(var(--t-1)*1.3);   /* el Inicio, siempre un 30 % más que el resto */
   --cartel:700 1em/.95 var(--titulos);   /* títulos y horas grandes */
 
   /* Espacio */
@@ -48,7 +49,7 @@
   --radio:4px;
   --ancho:75rem;
   --lectura:38rem;
-  --margen:clamp(1.25rem,.5rem + 3vw,3rem);
+  --margen:clamp(min(1.25rem,6.25vw),.5rem + 3vw,3rem);
   --alto-barra:5rem;
   --alto-chica:3.75rem;        /* la barra después de bajar */
   --sombra-dialogo:0 24px 64px #0005;

@@ -3,7 +3,6 @@
 .panel .btn:not(.linea,.texto,.peligro){border-color:var(--negro);background:var(--negro)}
 .panel .btn:not(.linea,.texto,.peligro):hover{border-color:var(--negro-suave);background:var(--negro-suave)}
 .panel{padding-block:var(--e-6) var(--e-7);font-size:1.0625rem}
-.panel h1{font-size:clamp(3rem,2.4rem + 2vw,4rem)}
 .panel h2{font-size:1.625rem}
 .panel-cabeza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3)}
 .panel .in>.aviso{margin-top:var(--e-4)}

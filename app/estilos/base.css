@@ -1,13 +1,11 @@
-/* Mientras baja la letra de los títulos se usa Times llevada al mismo ancho y alto, para que nada se mueva al cambiarla */
-@font-face{font-family:"Titulos en espera";src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),local("Noto Serif Bold"),local("NotoSerif-Bold");font-weight:400 900;size-adjust:95%;ascent-override:108.4%;descent-override:28.4%;line-gap-override:0%}
 *,*::before,*::after{box-sizing:border-box}
 dialog{background:var(--marfil);color:var(--tinta)}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--alto-barra) + 1rem);-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--marfil);color:var(--tinta);font:400 var(--t-base)/1.6 var(--textos);min-height:100dvh;display:flex;flex-direction:column}
 main{flex:1;min-width:0;outline:0}
 main:has(.esqueleto){min-height:100svh}
-h1,h2,h3{font-family:var(--titulos);font-weight:700;line-height:1.1;letter-spacing:-.005em;word-spacing:.08em;font-variant-numeric:lining-nums;margin:0;text-wrap:balance;overflow-wrap:break-word}
-h1{font-size:var(--t-1);line-height:.95;letter-spacing:-.01em}
+h1,h2,h3{font-family:var(--titulos);font-weight:700;line-height:1.1;letter-spacing:-.022em;font-variant-numeric:lining-nums;margin:0;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:var(--t-1);line-height:.98;letter-spacing:-.035em}
 h2{font-size:var(--t-2)}
 h3{font-size:var(--t-3)}
 p{margin:0;text-wrap:pretty;overflow-wrap:break-word}

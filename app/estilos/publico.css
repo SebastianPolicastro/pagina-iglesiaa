@@ -2,13 +2,12 @@
 .portada{position:relative;overflow:hidden}
 .portada .in{display:grid}
 .portada-texto{position:relative;z-index:1;padding-block:var(--e-5)}
-.portada h1{font-size:var(--t-portada);line-height:.9}
+.portada h1{font-size:var(--t-portada);line-height:.95}
 .portada-texto>p{max-width:32rem;margin-block:var(--e-4) var(--e-5);font-size:var(--t-medio);line-height:1.45;text-wrap:balance}
 .portada .puerta{width:min(13rem,54%);margin-inline:auto}
 .portada .haz{transform-origin:186px 497px;animation:abrir .9s .15s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes abrir{from{transform:scaleX(.04)}}
 @media (min-width:60rem){
-  .portada h1{font-size:clamp(5.5rem,1rem + 7.5vw,8.25rem)}
   .portada-texto>p{margin-top:var(--e-5)}
   .portada .in{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;column-gap:var(--e-6)}
   .portada-texto{align-self:start;padding-block:clamp(2.5rem,5vw,4.5rem) 9rem}
@@ -22,28 +21,32 @@
 .historia-texto{display:grid;justify-items:center;gap:var(--e-5);width:min(100%,46rem)}
 /* La primera frase va centrada; si hay más párrafos, el bloque sigue centrado pero se lee desde la izquierda */
 .historia p{width:min(100%,var(--lectura));line-height:1.7;white-space:pre-line}
-.historia p:first-child{width:auto;font-size:clamp(1.375rem,1.2rem + .8vw,1.75rem);line-height:1.5;text-align:center;text-wrap:balance}
+.historia p:first-child{width:auto;font-size:var(--t-medio);line-height:1.5;text-align:center;text-wrap:balance}
 .historia p+p+p{margin-top:calc(var(--e-3)*-1)}
 
 @media (max-width:39.99rem){
   .portada .acciones{grid-template-columns:1fr 1fr}
   .portada .btn{padding-inline:.5rem}.portada .btn .icono{display:none}
+  /* En celular todo el inicio se lee desde el mismo margen izquierdo */
+  .historia .in,.historia-texto{justify-items:start}
+  .historia :is(h2,p:first-child){text-align:left}
+  .historia .in,.historia-texto{gap:var(--e-3)}
 }
-/* El lema: la primera frase va entera en un renglón y la segunda, debajo, más adelante y más grande */
+/* El lema: la primera frase en tamaño de subtítulo y la segunda, debajo, en tamaño de título. En celular la primera ocupa dos renglones para no achicarse. */
 .lema{margin-top:calc(13.17vw*-1);padding-block:calc(13.17vw + var(--e-6)) var(--e-seccion);overflow:hidden}
-.lema p{font:var(--cartel);font-size:clamp(1.6rem,9vw,4.75rem);line-height:1.12;letter-spacing:-.01em;word-spacing:.09em}
+.lema p{font:var(--cartel);font-size:min(8.4vw,var(--t-2));line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
 .lema span{display:block}
-.lema span:last-child{font-size:1.36em;line-height:1.1;letter-spacing:-.015em;word-spacing:.13em;color:var(--acento)}
+.lema span:last-child{margin-top:var(--e-1);font-size:var(--t-1);line-height:1.05;letter-spacing:-.035em;color:var(--acento)}
 @media (min-width:40rem){
-  .lema p{font-size:min(4.8vw,4rem);white-space:nowrap}
-  .lema span:last-child{margin-left:min(12vw,11rem);font-size:1.7em}
+  .lema p{font-size:min(4.4vw,var(--t-2));white-space:nowrap}
+  .lema span:last-child{margin-left:min(12vw,11rem)}
 }
 
 /* Miércoles, sábados y el próximo encuentro: un renglón sobrio, con las mismas líneas finas del pie */
 .encuentros .in>*{border-top:1px solid var(--linea)}
 .encuentros dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-3);padding-block:var(--e-4)}
 .encuentros :is(dt,.proximo-inicio>span){color:var(--gris)}
-.encuentros dd{margin-top:var(--e-1);font:var(--cartel);font-size:clamp(2.5rem,2rem + 1.5vw,3.25rem);font-variant-numeric:lining-nums proportional-nums}
+.encuentros dd{margin-top:var(--e-1);font:var(--cartel);letter-spacing:-.022em;font-size:var(--t-2);font-variant-numeric:lining-nums proportional-nums}
 .encuentros small{font:400 1rem var(--textos);color:var(--gris)}
 .proximo-inicio{display:block;padding-block:var(--e-4) var(--e-5);text-decoration:none}
 .proximo-inicio h3{margin-block:var(--e-1);font-size:var(--t-3);line-height:1.15;overflow-wrap:anywhere}
@@ -60,28 +63,29 @@
 
 /* Horarios: las dos reuniones generales en grande; el resto, debajo */
 /* El miércoles es la hoja de la puerta, entreabierta; el sábado, la luz que hay detrás */
-.generales{display:grid;background:var(--luz);color:var(--negro)}
-.generales section{position:relative;padding:var(--e-5) var(--margen) var(--e-6)}
-.generales section:first-child{padding-bottom:var(--e-7);background:var(--marfil);clip-path:polygon(0 0,100% 0,100% calc(100% - 2rem),0 100%)}
-.generales section+section{padding-top:var(--e-3)}
-.generales h2{font:var(--cartel);font-size:clamp(2.25rem,1.8rem + 1.8vw,3.25rem)}
-.generales .hora{display:flex;flex-wrap:wrap;align-items:baseline;gap:.06em;margin-block:.08em .14em;font:var(--cartel);font-size:clamp(4.5rem,29vw,9rem);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.02em}
+.generales{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--luz);color:var(--negro)}
+.generales section{position:relative;padding:var(--e-6) var(--e-1) var(--e-6) var(--e-3)}
+.generales section:first-child{padding-left:var(--margen);background:var(--marfil);clip-path:polygon(0 0,100% 1.25rem,100% calc(100% - 1.25rem),0 100%)}
+.generales h2{font:var(--cartel);font-size:min(7.5vw,var(--t-3))}
+.generales .hora{display:flex;flex-wrap:wrap;align-items:baseline;gap:.06em;margin-block:.08em .14em;font:var(--cartel);font-size:var(--t-1);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.035em}
 .generales .hora time{font-variant-numeric:inherit}
-.generales .hora small{font-size:.3em;letter-spacing:0}
-.generales b{font-size:var(--t-medio);font-weight:600}
-.resto{display:grid;gap:var(--e-6);padding-block:var(--e-seccion)}
-.resto h2{font-size:clamp(1.375rem,1rem + .9vw,1.75rem);margin-bottom:var(--e-2);padding-top:var(--e-3);border-top:2px solid var(--negro)}
-.resto li{display:flex;align-items:baseline;gap:var(--e-3);padding-block:var(--e-1);font-size:var(--t-medio)}
-.resto time{min-width:7.5rem;font:var(--cartel);font-size:2.5rem;font-variant-numeric:lining-nums proportional-nums}
+.generales .hora small{font-size:min(5vw,max(.3em,1rem));letter-spacing:0}
+.generales p:not(.hora){font-size:min(4.4vw,var(--t-base))}
+.generales b{font-size:min(4.6vw,var(--t-medio));font-weight:600}
+.resto{display:grid;gap:var(--e-5);padding-block:var(--e-seccion)}
+.resto h2{font-size:var(--t-3);margin-bottom:var(--e-2);padding-top:var(--e-3);border-top:2px solid var(--negro)}
+.resto li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--e-3);padding-block:.3rem;font-size:var(--t-medio)}
+.resto time{min-width:6.75rem;font:var(--cartel);font-size:var(--t-3);letter-spacing:-.022em;font-variant-numeric:lining-nums proportional-nums}
 .resto time small{font:400 1rem var(--textos);color:var(--gris)}
 .resto section>p{margin-top:var(--e-2);color:var(--gris)}
 .resto dl div{padding-block:var(--e-1)}
 .resto dt{color:var(--gris)}
 .resto dd{font-size:var(--t-medio);line-height:1.35}
 @media (min-width:40rem){
-  .generales,.resto{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .generales .hora{font-size:clamp(5rem,13vw,12.5rem)}
-  .generales section,.generales section+section{padding-block:var(--e-7)}
+  .resto{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--e-6)}
+  .resto time{min-width:7.25rem}.resto li{padding-block:var(--e-1)}
+  .generales h2{font-size:var(--t-2)}.generales .hora{font-size:var(--t-portada)}
+  .generales section{padding-block:var(--e-7)}
   .generales section:first-child{padding-left:max(var(--margen),50vw - var(--ancho)/2);clip-path:polygon(0 0,100% 2.5rem,100% calc(100% - 2.5rem),0 100%)}
   .generales section:first-child::after{content:"";position:absolute;right:1.25rem;top:56%;width:1rem;height:1rem;border-radius:50%;background:var(--negro)}
   .generales section+section{padding-left:var(--e-6)}
@@ -105,47 +109,80 @@
   .con-anuncio .in,.anteriores .anuncio{grid-template-columns:var(--columnas);gap:var(--e-7)}
   .anteriores .anuncio{padding-block:var(--e-6)}
 }
-:is(.anteriores .anuncio,.eventos li,.materiales li):first-child{padding-top:0}
-:is(.anteriores .anuncio,.eventos li,.materiales li):last-child{padding-bottom:0}
+:is(.anteriores .anuncio,.materiales li):first-child{padding-top:0}
+:is(.anteriores .anuncio,.materiales li):last-child{padding-bottom:0}
 
-/* Calendario: los días con encuentro son ventanas encendidas */
-.con-mes .encabezado-texto{display:flex;flex-direction:column}
-.mes-barra{display:grid;gap:var(--e-3);margin-top:var(--e-5)}
-.mes-barra h2{color:var(--acento)}
+/* Calendario: el mes en una hoja, y al lado (o debajo, en celular) lo que viene. Encendido lo próximo, apagado lo que pasó. */
+main:has(.calendario){background:var(--niebla)}
+.calendario{padding-block:clamp(2rem,5vw,4.5rem) var(--e-seccion)}
+.calendario>.in{display:grid;gap:var(--e-5)}
+.mes-caja{padding:var(--e-3) .5rem;background:var(--marfil);border-radius:var(--radio)}
+.mes-barra{display:flex;align-items:center;justify-content:space-between;gap:var(--e-1);margin-bottom:var(--e-2);padding-inline:.25rem}
+.mes-barra h2{min-width:0;font-size:clamp(1rem,5.6vw,1.75rem);line-height:1.1;text-align:center}
 .mes-barra h2::first-letter{text-transform:uppercase}
-.mes-barra nav{display:flex;gap:var(--e-1)}
-.mes-barra .btn b{font-weight:inherit}
-.mes-barra .btn span{margin-right:-.3rem}
-.mes-espera{height:clamp(19rem,45vw,24rem)}
-.mes{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px}
+.mes-barra .btn{flex:none;width:2.75rem;min-height:2.75rem;padding:0}
+.mes-espera{height:clamp(24rem,45vw,30rem)}
+.mes{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px}
 .mes th{padding-block:.35rem;font-size:var(--t-chico);font-weight:400;color:var(--gris)}
-.mes td{height:clamp(2.9rem,6vw,4.25rem);padding:0;text-align:center;font-variant-numeric:tabular-nums;color:var(--gris)}
-.mes td.hoy{box-shadow:inset 0 0 0 2px var(--negro);border-radius:2px;color:var(--negro);font-weight:700}
-.mes a{position:relative;display:grid;place-items:center;height:100%;border-radius:2px;background:var(--acento);color:var(--marfil);font-weight:700;text-decoration:none;transition:background-color var(--mov)}
-.mes a:hover{background:var(--negro)}
-.mes td.hoy a{box-shadow:inset 0 0 0 3px var(--niebla);outline:2px solid var(--negro)}
+.mes td{height:2.9rem;padding:0;text-align:center;font-variant-numeric:tabular-nums}
+.mes td.antes{color:var(--gris)}
+.mes td.hoy{box-shadow:inset 0 0 0 2px var(--negro);border-radius:var(--radio);font-weight:700}
+.mes a{position:relative;display:grid;place-items:center;height:100%;border-radius:var(--radio);background:var(--acento);color:var(--marfil);font-weight:700;text-decoration:none;transition:background-color var(--mov)}
+.mes .antes a{background:var(--luz);color:var(--negro)}
+.mes a:hover{background:var(--negro);color:var(--marfil)}
+.mes td.hoy a{box-shadow:inset 0 0 0 2px var(--negro),inset 0 0 0 4px var(--marfil)}
 .mes a>i{position:absolute;inset:auto 0 .4rem;display:flex;justify-content:center;gap:3px}
 .mes a i i{width:5px;height:5px;border-radius:50%;background:currentColor}
-.eventos li{display:grid;gap:var(--e-2);padding-block:var(--e-4)}
-.eventos li+li{border-top:1px solid var(--linea)}
-.ya-pasaron{margin-block:var(--e-7) var(--e-5);padding-top:var(--e-4);border-top:2px solid var(--negro);font-size:var(--t-3)}
-.eventos li:target{background:linear-gradient(var(--acento),var(--acento)) left/4px 100% no-repeat;padding-left:var(--e-3)}
-.eventos .paso :is(b,h3){color:var(--gris);font-weight:600}
-.eventos li>div p{max-width:var(--lectura);margin-top:var(--e-1);color:var(--gris)}
-.eventos li>div .proximo{width:fit-content;margin:0 0 var(--e-1);padding:.15rem .6rem;background:var(--luz);color:var(--negro);font-size:1rem;font-weight:600}
-@media (min-width:40rem){.eventos li{grid-template-columns:minmax(12rem,1fr) 1.7fr;align-items:center;gap:var(--e-5)}}
+.mes-volver{margin-top:var(--e-2);text-align:center}
+.mes-volver a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
+.agenda{min-width:0}
+.agenda h2{font-size:var(--t-3)}
+.dias>li{display:grid;gap:var(--e-2);padding-block:var(--e-4);border-bottom:1px solid var(--linea)}
+.dias>li>div{display:grid;gap:var(--e-3);min-width:0}
+.dias h3{line-height:1.15}
+.dias .cuando{font-weight:600}
+.dias .encuentro p{max-width:var(--lectura)}
+.dias .encuentro p:not(.cuando){margin-top:.25rem;color:var(--gris)}
+.dias>li:target h3,.encuentro:target h3{color:var(--acento)}
+.vienen>li:first-child .fecha b{color:var(--acento)}
+.semanales{padding-block:var(--e-4);color:var(--gris)}
+.semanales+h2{margin-top:var(--e-4);padding-top:var(--e-4);border-top:2px solid var(--negro)}
+.pasaron>li{padding-block:var(--e-3)}
+.pasaron>li:last-child{border-bottom:0}
+.pasaron .fecha b{font-size:var(--t-3);color:var(--gris)}
+.pasaron h3{font-size:var(--t-base);font-family:var(--textos);font-weight:600;letter-spacing:0;color:var(--gris)}
+.pasaron .cuando{font-weight:400;color:var(--gris)}
+@media (min-width:40rem){.dias>li{grid-template-columns:12rem minmax(0,1fr);align-items:start;gap:var(--e-4)}.vienen .fecha{margin-top:-.35rem}.pasaron .fecha{margin-top:-.2rem}.mes-caja{padding:var(--e-4)}.mes td{height:3.5rem}}
 @media (min-width:60rem){
-  .con-mes .in{grid-template-columns:1fr minmax(0,34rem);gap:var(--e-7)}
-  .mes-barra{margin-top:auto}
-  .eventos li{grid-template-columns:var(--columnas);gap:var(--e-7)}
+  .calendario>.in{grid-template:"titulo mes" auto "agenda mes" 1fr/minmax(0,1.3fr) minmax(0,1fr);gap:var(--e-5)}
+  .calendario-titulo{grid-area:titulo}.agenda{grid-area:agenda}
+  .mes-caja{grid-area:mes;align-self:start;position:sticky;top:6rem}
 }
+@media (min-width:60rem) and (max-width:74.99rem){.dias>li{grid-template-columns:minmax(0,1fr);gap:var(--e-2)}.mes-caja{padding:var(--e-3)}.mes-barra h2{font-size:1.35rem}.dias>li .fecha{margin-top:0}}
+@media (min-width:75rem){.calendario>.in{column-gap:var(--e-7)}}
+/* En celular el mes va compacto, para que lo próximo asome en la primera pantalla, y cada día ocupa menos: la fecha a la izquierda y los encuentros al lado */
 @media (max-width:39.99rem){
-  .mes-barra nav{display:grid;grid-template-columns:1fr 1fr}
-  .mes-barra .btn{padding-inline:.5rem}.mes-barra .btn span{position:absolute;clip-path:inset(50%)}
-  .mes-barra .btn b{display:inline-block}.mes-barra .btn b::first-letter{text-transform:uppercase}
+  .calendario>.in{gap:var(--e-4)}
+  .mes-caja{padding:.5rem}
+  .mes-barra{margin-bottom:0}
+  .mes-barra .btn{border-color:transparent}
+  .mes{font-size:1rem}
+  .mes th{padding-block:.1rem}
+  .mes td{height:2.375rem}
+  .mes a>i{bottom:.2rem}
+  .mes a i i{width:4px;height:4px}
+  .mes-volver{margin-top:0}
+  .dias>li{grid-template-columns:4.75rem minmax(0,1fr);gap:var(--e-2);padding-block:var(--e-3)}
+  .dias .fecha{display:block;font-size:var(--t-chico)}
+  .dias .fecha b{display:block;line-height:1}
+  .dias .fecha span{display:block;margin-top:.25rem}
+  .dias .encuentro{font-size:1rem}
+  .dias.vienen h3{font-size:1.3125rem}
+  .semanales{padding-block:var(--e-3);font-size:1rem}
 }
 
 /* Capacitaciones: bajo la cabecera, cuatro puertas iguales y el piso de luz con los nombres. Líderes es la única cerrada. */
+main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz llega hasta el pie */
 .grupos{background:var(--luz);color:var(--negro)}
 .grupos a{display:grid;text-decoration:none}
 .grupos h2{font:var(--cartel)}
@@ -157,10 +194,10 @@
   .grupos li+li{border-top:1.5px solid var(--negro)}
   .grupos a{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--e-3);padding-top:var(--e-3)}
   .grupos a>div{order:-1;padding-bottom:var(--e-4)}
-  .grupos .vano{height:clamp(6.25rem,15vw,8.5rem);background:var(--marfil);perspective:20rem}
+  .grupos .vano{height:clamp(min(6.25rem,27vw),15vw,8.5rem);background:var(--marfil);perspective:20rem}
   .grupos .hoja{font-size:1.4rem}
   .grupos .hoja::after{width:.45rem;height:.45rem}
-  .grupos h2{font-size:clamp(1.75rem,.75rem + 6.5vw,4.25rem)}
+  .grupos h2{font-size:min(8.6vw,var(--t-2))}
 }
 @media (min-width:60rem){
   /* Pared clara y piso de luz; de cada puerta abierta la luz baja hasta el piso */
@@ -170,7 +207,7 @@
   .grupos a>div{position:relative;padding-block:calc(var(--caida) + var(--e-3)) var(--e-6)}
   .grupos a>div::before{content:"";position:absolute;inset:-1px calc(var(--gap)*-.5) auto;height:calc(var(--caida) + 1px);background:var(--luz);clip-path:polygon(calc(var(--gap)*.5) 0,calc(var(--gap)*.5 + var(--alto)*.75) 0,100% 100%,0 100%)}
   .grupos .con-clave>div::before{background:var(--linea)}
-  .grupos h2{font-size:clamp(2rem,3.5vw,3.1rem)}
+  .grupos h2{font-size:min(2.75vw,2.5rem)}
 }
 .con-vano .vano{display:none}
 @media (min-width:60rem){
@@ -199,6 +236,7 @@
   .materiales .material-texto{flex-basis:0}
   .materiales .acciones{grid-template-columns:1fr 1fr}
   .materiales .acciones.varios{grid-template-columns:1fr}
+  .materiales .acciones>:only-child{grid-column:1/-1}
   .materiales .acciones .btn{padding-inline:.25rem;font-size:clamp(.9375rem,4.2vw,1rem);white-space:nowrap}.materiales .btn .icono{display:none}
 }
 
@@ -230,18 +268,19 @@
 /* El logo de Jóvenes ya trae su rojo: acá el botón principal va en negro para no competir con él. */
 .jovenes .btn:not(.linea){background:var(--negro);border-color:var(--negro)}
 @media (hover:hover){.jovenes .btn:not(.linea):hover{background:var(--negro-suave);border-color:var(--negro-suave)}}
-.jovenes-portada{display:grid;gap:var(--e-5);align-items:center;padding-block:clamp(2.5rem,5vw,4.5rem)}
+.jovenes-portada{display:grid;gap:var(--e-5);align-items:center;padding-block:clamp(2rem,5vw,4.5rem)}
 .jovenes img{width:min(32rem,66%);margin-inline:auto;border-radius:50%}
 .jovenes-texto p{margin-block:var(--e-4) var(--e-5);max-width:26rem;font-size:var(--t-medio);line-height:1.4}
-.jovenes-texto p b{display:block;width:max-content;max-width:calc(100vw - var(--margen)*2);margin-bottom:var(--e-1);font:700 var(--t-2)/1.05 var(--titulos);word-spacing:.08em}
-.jovenes-horas{display:grid;grid-template-columns:1fr 1fr}
+.jovenes-texto p b{display:block;width:max-content;max-width:calc(100vw - var(--margen)*2);margin-bottom:var(--e-1);font:700 var(--t-3)/1.1 var(--titulos);letter-spacing:-.022em}
+.jovenes-horas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .jovenes-horas div{padding:var(--e-4) var(--margen) var(--e-5);background:var(--marfil);color:var(--negro)}
 .jovenes-horas div+div{padding-left:var(--e-3);background:var(--luz)}
-.jovenes-horas dt{font-size:var(--t-medio);font-weight:600}
-.jovenes-horas dd{font:var(--cartel);font-size:min(14.5vw,5.5rem);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.02em}
-.jovenes-horas dd small{margin-left:.15em;font-size:.3em;letter-spacing:0}
+.jovenes-horas dt{font-size:min(5.6vw,var(--t-medio));font-weight:600}
+.jovenes-horas dd{font:var(--cartel);font-size:var(--t-1);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.035em}
+.jovenes-horas dd small{margin-left:.15em;font-size:min(5vw,max(.3em,1rem));letter-spacing:0}
 @media (min-width:40rem){
-  .jovenes-horas dd{font-size:clamp(5.5rem,13vw,11.5rem)}
+  .jovenes-texto p b{font-size:var(--t-2)}
+  .jovenes-horas dd{font-size:var(--t-portada)}
   .jovenes-horas div:first-child{padding-left:max(var(--margen),50vw - var(--ancho)/2)}
   .jovenes-horas div+div{padding-left:var(--e-6)}
 }
@@ -253,7 +292,7 @@
 .acceso-puerta{display:grid;align-items:end;justify-items:center;overflow:hidden;background:var(--niebla);--hueco:var(--niebla)}
 .acceso-puerta .puerta{height:13rem;margin-top:var(--e-3)}
 .acceso-panel{align-self:start;width:min(28rem,100% - var(--margen)*2);margin-inline:auto;padding-block:var(--e-6)}
-.acceso-panel h1{font-size:clamp(3rem,2.4rem + 2.6vw,4.75rem)}
+.acceso-panel h1{margin-right:min(0px,var(--margen)*-.75)}   /* las palabras largas usan el margen libre en vez de partirse */
 .acceso-panel .suave{margin-top:var(--e-3)}
 .acceso-panel>:is(.formulario,.btn){margin-top:var(--e-5)}
 .acceso-panel .formulario>.btn{justify-self:stretch}
@@ -278,8 +317,7 @@
   .acceso{min-height:44rem}
   .acceso-puerta .puerta{height:34rem}
   .portada .puerta{height:32rem}
-  .portada h1{font-size:5.25rem}
   .resto{column-gap:var(--e-4)}
   .resto li{gap:var(--e-2)}
-  .resto time{min-width:6.4rem;font-size:2.25rem}
+  .resto time{min-width:6.4rem}
 }

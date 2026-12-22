@@ -1,7 +1,7 @@
 .icono{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 
 /* Botones */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.7rem 1.5rem;border:1.5px solid var(--acento);border-radius:var(--radio);background:var(--acento);color:var(--marfil);font:600 1.0625rem/1.2 var(--textos);text-align:center;text-decoration:none;cursor:pointer;transition:background-color var(--mov),color var(--mov),border-color var(--mov)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.7rem min(1.5rem,7.5vw);border:1.5px solid var(--acento);border-radius:var(--radio);background:var(--acento);color:var(--marfil);font:600 min(1.0625rem,5.4vw)/1.2 var(--textos);text-align:center;text-decoration:none;cursor:pointer;transition:background-color var(--mov),color var(--mov),border-color var(--mov)}
 .btn.linea{background:transparent;border-color:currentColor;color:inherit}
 .btn.chico{min-height:2.75rem;padding:.4rem 1rem;font-size:1rem}
 .btn.peligro{background:var(--error);border-color:var(--error);color:var(--marfil)}
@@ -45,7 +45,7 @@
 .compacta .menu-boton{transform:translateY(var(--sube))}
 .barra-sitio>.in{display:flex;align-items:center;justify-content:space-between;gap:var(--e-4);min-height:var(--alto-barra)}
 .marca{flex:none}
-.marca img{width:auto;height:3.75rem}
+.marca img{width:auto;height:min(3.75rem,19vw)}
 .menu a{text-decoration:none}
 .menu-boton{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;margin-right:-.25rem;padding:.4rem .25rem .4rem .75rem;border:0;background:none;color:inherit;font:600 1.0625rem var(--textos);cursor:pointer}
 .menu-gestion{display:inline-flex;align-items:center;gap:.4rem;color:var(--claro)}
@@ -72,7 +72,7 @@
 }
 
 /* Apertura de las páginas interiores. Cada página decide qué pone en la segunda columna. */
-.encabezado{background:var(--niebla);padding-block:clamp(2.5rem,5vw,4.5rem)}
+.encabezado{background:var(--niebla);padding-block:clamp(2rem,5vw,4.5rem)}
 .encabezado .in{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-6)}
 .bajada{max-width:34rem;margin-top:var(--e-4);font-size:var(--t-medio);line-height:1.4;color:var(--gris)}
 
@@ -85,11 +85,11 @@ a:is(:hover,:focus-visible) .hoja{transform:rotateY(-66deg)}
 a:is(:hover,:focus-visible) .cerrado .hoja{transform:rotateY(-14deg)}
 
 /* Fecha: el día en grande y su detalle al lado */
-.fecha{display:flex;align-items:center;gap:var(--e-3);line-height:1.35}
-.fecha b{min-width:1.05em;font:var(--cartel);font-size:clamp(3.25rem,2.8rem + 1.3vw,4rem);font-variant-numeric:tabular-nums}
+.fecha{display:flex;align-items:center;gap:var(--e-2);line-height:1.35}
+.fecha b{min-width:1.3em;letter-spacing:-.022em;font:var(--cartel);font-size:var(--t-2);font-variant-numeric:lining-nums proportional-nums}
 .fecha span{color:var(--gris)}
 .fecha span::first-letter{text-transform:uppercase}
-.volver{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;margin-left:-.3rem;font-weight:600;text-decoration:none}
+.volver{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;margin-left:-.42rem;font-weight:600;text-decoration:none}
 .ver-mas{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;font-weight:600;text-underline-offset:.3em}
 .ver-mas .icono{transition:translate var(--mov)}.ver-mas:hover .icono{translate:.25rem 0}
 .volver{margin-bottom:var(--e-2)}
@@ -99,12 +99,13 @@ a:is(:hover,:focus-visible) .cerrado .hoja{transform:rotateY(-14deg)}
 .pie{background:var(--negro);color:var(--marfil);padding-block:var(--e-6) var(--e-4)}
 .pie-visita{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-4) var(--e-6)}
 .pie h2{font:400 var(--t-base)/1.4 var(--textos);letter-spacing:0;word-spacing:0;color:var(--claro);margin-bottom:var(--e-1)}
-.pie-direccion{font:var(--cartel);font-size:clamp(1.9rem,1.35rem + 2.2vw,3rem);line-height:1.05}
+.pie-direccion{font:var(--cartel);font-size:clamp(min(1.35rem,6.9vw),6.9vw,2.5rem);line-height:1.05;letter-spacing:-.022em}
 .pie-reuniones{display:flex;flex-wrap:wrap;gap:0 var(--e-4);margin-top:var(--e-2);color:var(--claro)}
 body:has(.horarios,.encuentros) .pie-reuniones{display:none}
 @media (max-width:39.99rem){.pie nav{display:none}}
 .pie-enlaces{display:grid;gap:var(--e-3) var(--e-6);margin-top:var(--e-5);padding-top:var(--e-3);border-top:1px solid var(--linea-oscura)}
 .pie-enlaces a{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;text-decoration:none}
+.pie-enlaces .icono{margin-left:-.15em}   /* el dibujo, no su caja, cae sobre el margen */
 .pie-enlaces a:hover{text-decoration:underline}
 .pie-enlaces ul{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--e-3)}
 .pie-enlaces>ul{grid-template-columns:auto;justify-content:start}

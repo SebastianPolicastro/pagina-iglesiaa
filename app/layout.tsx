@@ -1,5 +1,5 @@
 import "./globals.css";
-import { Instrument_Sans, Libre_Caslon_Condensed } from "next/font/google";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import Menu from "./Menu";
@@ -8,8 +8,8 @@ import { sitio } from "@/lib/sitio";
 import { reuniones } from "@/lib/horarios";
 import { instagram, mapa, origen, secciones } from "@/lib/enlaces";
 
-const titulos = Libre_Caslon_Condensed({ subsets: ["latin"], variable: "--fuente-titulos", display: "swap", adjustFontFallback: false });
-const textos = Instrument_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--fuente-textos", display: "swap" });
+const titulos = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--fuente-titulos", display: "swap" });
+const textos = Figtree({ subsets: ["latin"], variable: "--fuente-textos", display: "swap" });
 
 export const metadata = {
   metadataBase: new URL(origen),
