@@ -27,19 +27,15 @@
 @media (max-width:39.99rem){
   .portada .acciones{grid-template-columns:1fr 1fr}
   .portada .btn{padding-inline:.5rem}.portada .btn .icono{display:none}
-  /* En celular todo el inicio se lee desde el mismo margen izquierdo */
-  .historia .in,.historia-texto{justify-items:start}
-  .historia :is(h2,p:first-child){text-align:left}
   .historia .in,.historia-texto{gap:var(--e-3)}
 }
 /* El lema: la primera frase en tamaño de subtítulo y la segunda, debajo, en tamaño de título. En celular la primera ocupa dos renglones para no achicarse. */
 .lema{margin-top:calc(13.17vw*-1);padding-block:calc(13.17vw + var(--e-6)) var(--e-seccion);overflow:hidden}
-.lema p{font:var(--cartel);font-size:min(8.4vw,var(--t-2));line-height:1.08;letter-spacing:-.03em;text-wrap:balance}
+.lema p{font:var(--cartel);font-size:min(8.4vw,var(--t-2));line-height:1.08;letter-spacing:-.03em;text-align:center;text-wrap:balance}
 .lema span{display:block}
-.lema span:last-child{margin-top:var(--e-1);font-size:var(--t-1);line-height:1.05;letter-spacing:-.035em;color:var(--acento)}
+.lema span:last-child{margin-top:var(--e-1);font-size:min(10.9vw,var(--t-1));white-space:nowrap;line-height:1.05;letter-spacing:-.035em;color:var(--acento)}
 @media (min-width:40rem){
   .lema p{font-size:min(4.4vw,var(--t-2));white-space:nowrap}
-  .lema span:last-child{margin-left:min(12vw,11rem)}
 }
 
 /* Miércoles, sábados y el próximo encuentro: un renglón sobrio, con las mismas líneas finas del pie */
