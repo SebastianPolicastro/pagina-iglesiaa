@@ -19,12 +19,14 @@ export default function SubirPdf() {
     if (!titleSchema.safeParse(f.get("title")).success) { setEstado("El título es obligatorio y admite hasta 160 caracteres."); return; }
     try {
       const blob = await upload(`pdfs/${crypto.randomUUID()}.pdf`, file, { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf", onUploadProgress: ({ percentage }) => setAvance(Math.round(percentage)) });
-      await guardarPdf(String(f.get("title")), String(f.get("area")), blob.pathname, String(f.get("formUrl") ?? ""));
+      await guardarPdf(String(f.get("title")), String(f.get("area")), blob.pathname, String(f.get("formUrl") ?? ""), String(f.get("description") ?? ""));
       form.reset(); setArchivo(""); setEstado("Listo: el material ya está publicado.");
     } catch { setEstado("No se pudo subir. Revisá que sea un PDF de hasta 25 MB y que el almacenamiento (Blob) esté configurado."); }
   }
   return <form className="formulario panel-form" onSubmit={subir} aria-busy={subiendo}><h2>Subir material</h2>
     <div className="campo"><label htmlFor="material-titulo">Título del material</label><input id="material-titulo" name="title" maxLength={160} required /></div>
+    <div className="campo"><label htmlFor="material-descripcion">Descripción (opcional)</label><small id="material-descripcion-ayuda">Una introducción corta: de qué trata o cómo usarlo.</small>
+      <textarea id="material-descripcion" name="description" rows={4} maxLength={1000} aria-describedby="material-descripcion-ayuda" /></div>
     <Areas />
     <div className="campo"><label htmlFor="material-archivo">Archivo PDF</label><small id="material-ayuda">Hasta 25 MB.</small>
       <div className="archivo"><b aria-hidden="true"><Icono nombre="archivo" />Elegir archivo</b><span id="material-elegido">{archivo || "Todavía no elegiste un archivo."}</span>

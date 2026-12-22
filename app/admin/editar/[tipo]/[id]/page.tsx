@@ -24,7 +24,8 @@ export default async function Editar({ params, searchParams }: { params: Promise
     {error && <Aviso tono="error">Ese link no es de Google Forms.</Aviso>}
     <form className="formulario panel-form" action={actualizar}><input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="id" value={id} /><input type="hidden" name="volver" value={volver} />
       <div className="campo"><label htmlFor="titulo">Título</label><input id="titulo" name="title" maxLength={160} defaultValue={(m ?? p ?? e)!.title} required /></div>
-      {m && <><Areas actual={m.area} />
+      {m && <><div className="campo"><label htmlFor="descripcion">Descripción (opcional)</label><textarea id="descripcion" name="description" rows={5} maxLength={1000} defaultValue={m.description ?? ""} /></div>
+        <Areas actual={m.area} />
         <div className="campo"><label htmlFor="examen">Link del examen (Google Forms)</label><input id="examen" type="url" name="formUrl" defaultValue={m.formUrl ?? ""} /></div></>}
       {p && <div className="campo"><label htmlFor="texto">Texto</label><textarea id="texto" name="body" rows={10} maxLength={10000} defaultValue={p.body} required /></div>}
       {e && <><div className="campo"><label htmlFor="inicio">Fecha y hora</label><input id="inicio" type="datetime-local" name="start" defaultValue={local(e.start)} required /></div>

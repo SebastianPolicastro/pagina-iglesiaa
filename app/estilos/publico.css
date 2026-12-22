@@ -176,7 +176,9 @@
 .cerrar-lideres{display:flex;justify-content:flex-end;margin-bottom:var(--e-4)}
 .materiales li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3) var(--e-5);padding-block:var(--e-4)}
 .materiales li+li{border-top:1px solid var(--linea)}
-.materiales h2{flex:1 1 20rem;font-size:var(--t-3)}
+.material-texto{flex:1 1 20rem;min-width:0;overflow-wrap:break-word}
+.materiales h2{font-size:var(--t-3)}
+.material-texto p{max-width:var(--lectura);margin-top:var(--e-1);color:var(--gris);white-space:pre-line}
 @media (max-width:39.99rem){
   .materiales .acciones{grid-template-columns:1fr 1fr}
   .materiales .btn{padding-inline:.25rem;font-size:clamp(.9375rem,4.2vw,1rem);white-space:nowrap}.materiales .btn .icono{display:none}

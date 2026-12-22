@@ -4,6 +4,7 @@ import { AREAS } from "../lib/areas.mjs";
 import {
   announcementSchema,
   areaSchema,
+  descriptionSchema,
   emailSchema,
   eventDateSchema,
   eventSchema,
@@ -53,9 +54,16 @@ test("accepts only HTTPS Google Forms URLs", () => {
 });
 
 test("validates material paths and actual PDF signatures", () => {
-  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/550e8400-e29b-41d4-a716-446655440000_123456.pdf", formUrl: "" }).success, true);
-  assert.equal(materialSchema.safeParse({ title: "Guide", area: "ROOT", pathname: "pdfs/guide.pdf", formUrl: "" }).success, false);
-  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/../secret", formUrl: "" }).success, false);
+  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/550e8400-e29b-41d4-a716-446655440000_123456.pdf", formUrl: "", description: "" }).success, true);
+  assert.equal(materialSchema.safeParse({ title: "Guide", area: "ROOT", pathname: "pdfs/guide.pdf", formUrl: "", description: "" }).success, false);
+  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/../secret", formUrl: "", description: "" }).success, false);
   assert.equal(hasPdfSignature(new TextEncoder().encode("%PDF-1.7\nrest")), true);
   assert.equal(hasPdfSignature(new TextEncoder().encode("not a PDF")), false);
+});
+
+test("keeps material descriptions optional and bounded", () => {
+  assert.equal(descriptionSchema.parse("  Uno\r\nDos  "), "Uno\nDos");
+  assert.equal(descriptionSchema.safeParse("").success, true);
+  assert.equal(descriptionSchema.safeParse("a\r\n".repeat(500)).success, true);
+  assert.equal(descriptionSchema.safeParse("x".repeat(1001)).success, false);
 });
