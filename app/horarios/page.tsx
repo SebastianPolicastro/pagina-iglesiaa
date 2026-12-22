@@ -2,7 +2,7 @@ import Link from "next/link";
 import { agenda, mensuales } from "@/lib/horarios";
 import Encabezado from "@/app/ui/Encabezado";
 
-export const metadata = { title: "Horarios y cultos" };
+export const metadata = { title: "Horarios y cultos", description: "Días y horarios de las reuniones, jóvenes, adolescentes y oración en Cochabamba 3116, Boedo." };
 
 const general = (que: string) => que.startsWith("Reunión");
 

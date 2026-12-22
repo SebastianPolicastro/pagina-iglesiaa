@@ -46,3 +46,8 @@ Verificá que `DATABASE_URL` apunte al entorno correcto antes de ejecutar cambio
 ## Dominio y contenido
 
 Editá los textos institucionales y datos de contacto en `lib/sitio.ts`. El dominio y los registros DNS se configuran en Vercel y el proveedor del dominio.
+
+## Pruebas
+
+- `npm run typecheck`, `npm run lint` y `npm test` no necesitan base de datos.
+- `npm run test:e2e` recorre los permisos con el sitio en marcha. Escribe datos, así que se niega a correr si el sitio o la base no son locales. Las variables que usa están al principio de `test/e2e/permisos.test.mjs`.

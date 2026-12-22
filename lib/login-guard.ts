@@ -1,71 +1,62 @@
-import { createHash } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { headers } from "next/headers";
 import { after } from "next/server";
+import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 
-const WINDOW_MS = 15 * 60 * 1000;
-const IP_FAILURE_LIMIT = 10;
-const ACCOUNT_FAILURE_LIMIT = 30;
-const PAIR_FAILURE_LIMIT = 5;
-const LOG_RETENTION_MS = 90 * 24 * 60 * 60 * 1000;
-let lastCleanup = 0;
-function digest(value: string) { return createHash("sha256").update(value).digest("hex"); }
+// Intentos permitidos cada 15 minutos. Un ingreso correcto vuelve a cero los contadores.
+const LIMITES = { conexion: 10, cuenta: 30, ambos: 5 };
+const RETENCION_MS = 90 * 24 * 60 * 60 * 1000;
+type Tipo = "admin" | "lider";
+let ultimaLimpieza = 0;
 
-async function keys(kind: "admin" | "lider", account: string) {
+// Se guarda una huella con clave secreta: con la base sola no se puede averiguar la dirección de internet ni el email.
+const huella = (texto: string) => createHmac("sha256", process.env.AUTH_SECRET!).update(texto).digest("hex");
+async function claves(tipo: Tipo, cuenta: string) {
   const h = await headers();
   const ip = (h.get("x-vercel-forwarded-for") ?? h.get("x-forwarded-for") ?? "").split(",")[0].trim();
-  return [
-    ...(ip ? [{ key: digest(`${kind}:ip:${ip}`), limit: IP_FAILURE_LIMIT }] : []),
-    { key: digest(`${kind}:account:${account}`), limit: ACCOUNT_FAILURE_LIMIT },
-    ...(ip ? [{ key: digest(`${kind}:pair:${ip}:${account}`), limit: PAIR_FAILURE_LIMIT }] : []),
-  ];
+  return {
+    cuenta: { key: huella(`${tipo}:account:${cuenta}`), limite: LIMITES.cuenta },
+    conexion: ip ? [{ key: huella(`${tipo}:ip:${ip}`), limite: LIMITES.conexion }, { key: huella(`${tipo}:pair:${ip}:${cuenta}`), limite: LIMITES.ambos }] : [],
+  };
 }
 
 // Se hace después de responder: quien ingresa no espera la limpieza.
-function cleanupOldAttempts(now: Date) {
-  if (Date.now() - lastCleanup < 12 * 60 * 60 * 1000) return;
-  lastCleanup = Date.now();
-  const cutoff = new Date(now.getTime() - LOG_RETENTION_MS);
+function limpiar() {
+  if (Date.now() - ultimaLimpieza < 12 * 60 * 60 * 1000) return;
+  ultimaLimpieza = Date.now();
+  const lt = new Date(Date.now() - RETENCION_MS);
   after(() => Promise.all([
-    db.loginFailure.deleteMany({ where: { createdAt: { lt: cutoff } } }),
-    db.loginAttempt.deleteMany({ where: { updatedAt: { lt: cutoff }, OR: [{ blockedUntil: null }, { blockedUntil: { lte: now } }] } }),
+    db.loginFailure.deleteMany({ where: { createdAt: { lt } } }),
+    db.loginAttempt.deleteMany({ where: { updatedAt: { lt } } }),
+    db.authSession.deleteMany({ where: { expiresAt: { lt } } }),
   ]).catch(error => console.error("No se pudo limpiar el registro de intentos", error)));
 }
 
-export async function loginBlocked(kind: "admin" | "lider", account: string) {
-  const now = new Date();
-  cleanupOldAttempts(now);
-  const attemptKeys = await keys(kind, account);
-  const records = await db.loginAttempt.findMany({ where: { key: { in: attemptKeys.map(({ key }) => key) } } });
-  return records.some((r) => r.blockedUntil && r.blockedUntil > now);
+// Suma el intento y lee el total en un solo paso: aunque lleguen muchos a la vez, ninguno se escapa de la cuenta.
+async function sumar(lista: { key: string; limite: number }[]) {
+  if (!lista.length) return true;
+  const ahora = Prisma.sql`(now() AT TIME ZONE 'UTC')`, vencida = Prisma.sql`a."windowStartedAt" <= ${ahora} - interval '15 minutes'`;
+  const filas = await db.$queryRaw<{ key: string; count: number }[]>`
+    INSERT INTO "LoginAttempt" AS a ("key", "count", "windowStartedAt", "updatedAt")
+    VALUES ${Prisma.join(lista.map(({ key }) => Prisma.sql`(${key}, 1, ${ahora}, ${ahora})`))}
+    ON CONFLICT ("key") DO UPDATE SET
+      "count" = CASE WHEN ${vencida} THEN 1 ELSE a."count" + 1 END,
+      "windowStartedAt" = CASE WHEN ${vencida} THEN ${ahora} ELSE a."windowStartedAt" END,
+      "updatedAt" = ${ahora}
+    RETURNING "key", "count"`;
+  return lista.every(({ key, limite }) => (filas.find(f => f.key === key)?.count ?? Infinity) <= limite);
 }
 
-export async function recordLoginFailure(kind: "admin" | "lider", account: string) {
-  const now = new Date(), cutoff = new Date(now.getTime() - WINDOW_MS);
-  cleanupOldAttempts(now);
-  const attemptKeys = await keys(kind, account);
-  for (const { key, limit } of attemptKeys) {
-    const previous = await db.loginAttempt.findUnique({ where: { key } });
-    if (!previous) {
-      try { await db.loginAttempt.create({ data: { key, count: 1, windowStartedAt: now } }); }
-      catch (error) {
-        if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
-          await db.loginAttempt.update({ where: { key }, data: { count: { increment: 1 } } });
-        } else throw error;
-      }
-    } else if (previous.windowStartedAt <= cutoff) {
-      const reset = await db.loginAttempt.updateMany({ where: { key, windowStartedAt: { lte: cutoff } }, data: { count: 1, windowStartedAt: now, blockedUntil: null } });
-      if (!reset.count) await db.loginAttempt.update({ where: { key }, data: { count: { increment: 1 } } });
-    } else {
-      await db.loginAttempt.update({ where: { key }, data: { count: { increment: 1 } } });
-    }
-    const current = await db.loginAttempt.findUnique({ where: { key }, select: { count: true, blockedUntil: true } });
-    if (current && current.count >= limit && !current.blockedUntil) await db.loginAttempt.updateMany({ where: { key, blockedUntil: null }, data: { blockedUntil: new Date(now.getTime() + WINDOW_MS) } });
-  }
-  await db.loginFailure.createMany({ data: attemptKeys.map(({ key }) => ({ key })) });
+// Llamar antes de comparar la clave. Devuelve false si hay que esperar.
+// Una conexión ya frenada no suma a la cuenta: así una sola persona no puede dejar afuera a todas.
+export async function puedeIntentar(tipo: Tipo, cuenta: string) {
+  limpiar();
+  const c = await claves(tipo, cuenta);
+  return (await sumar(c.conexion)) && (await sumar([c.cuenta]));
 }
 
-export async function clearLoginFailures(kind: "admin" | "lider", account: string) {
-  const attemptKeys = await keys(kind, account);
-  await db.loginAttempt.updateMany({ where: { key: { in: attemptKeys.map(({ key }) => key) } }, data: { count: 0, windowStartedAt: new Date(), blockedUntil: null } });
+export async function olvidarIntentos(tipo: Tipo, cuenta: string) {
+  const c = await claves(tipo, cuenta);
+  await db.loginAttempt.deleteMany({ where: { key: { in: [c.cuenta, ...c.conexion].map(({ key }) => key) } } });
 }

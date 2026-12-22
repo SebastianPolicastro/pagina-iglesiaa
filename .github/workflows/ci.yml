@@ -8,18 +8,38 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: una_puerta
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/una_puerta?schema=public
       AUTH_SECRET: ci-only-secret-not-used-outside-automation-0123456789
+      LIDERES_CLAVE: ci-clave-de-lideres
+      ADMIN_EMAIL: prueba@local.test
+      ADMIN_CLAVE: ci-Clave-De-Gestion-1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run prisma:validate
       - run: npx prisma generate
       - run: npm run typecheck
+      - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run prisma:deploy
+      - run: node prisma/crear-admin.mjs "$ADMIN_EMAIL" "$ADMIN_CLAVE"
+      - name: Pruebas de permisos con el sitio en marcha
+        run: |
+          npm start &
+          timeout 60 sh -c "until curl -sf http://localhost:3000/horarios > /dev/null; do sleep 1; done"
+          npm run test:e2e

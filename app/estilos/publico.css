@@ -265,3 +265,6 @@
   .acceso-panel{align-self:center}
   .acceso-puerta .puerta{height:min(38rem,75svh)}
 }
+
+/* Páginas de anuncios: aparecen cuando hay más de veinte */
+.anuncios-paginas{display:flex;flex-wrap:wrap;gap:var(--e-3);padding-block-end:var(--e-7)}

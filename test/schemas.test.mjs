@@ -40,6 +40,12 @@ test("validates announcements and bounds server text", () => {
   assert.equal(announcementSchema.safeParse({ title: "Aviso", body: "x".repeat(10001) }).success, false);
 });
 
+test("counts each line break once in long texts", () => {
+  const texto = "a\r\n".repeat(4000) + "b";
+  assert.equal(announcementSchema.parse({ title: "Aviso", body: texto }).body, "a\n".repeat(4000) + "b");
+  assert.equal(announcementSchema.safeParse({ title: "Aviso", body: "\r\n " }).success, false);
+});
+
 test("rejects impossible event dates", () => {
   assert.equal(eventDateSchema.safeParse("2026-12-09T19:30").success, true);
   assert.equal(eventDateSchema.safeParse("2026-02-30T19:30").success, false);

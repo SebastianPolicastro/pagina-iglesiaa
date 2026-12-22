@@ -1,16 +1,15 @@
 import Link from "next/link";
-import { db, hora } from "@/lib/db";
+import { db } from "@/lib/db";
+import { dia, hora, parte } from "@/lib/fechas";
 import Encabezado from "@/app/ui/Encabezado";
 import Fecha from "@/app/ui/Fecha";
 import Icono from "@/app/ui/Icono";
 import { Vacio } from "@/app/ui/Mensajes";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Calendario" };
+export const metadata = { title: "Calendario", description: "Encuentros y actividades de cada mes en la iglesia Una Puerta a la Esperanza, en Boedo." };
 
-const ZONA = "America/Argentina/Buenos_Aires";
 const SEMANA = [["Lu", "Lunes"], ["Ma", "Martes"], ["Mi", "Miércoles"], ["Ju", "Jueves"], ["Vi", "Viernes"], ["Sá", "Sábado"], ["Do", "Domingo"]];
-const dia = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: ZONA });
 
 export default async function Calendario({ searchParams }: { searchParams: Promise<{ mes?: string }> }) {
   const q = (await searchParams).mes, hoy = dia(new Date());
@@ -31,12 +30,12 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
 
   const ahora = new Date(), porVenir = eventos.filter(e => e.start >= ahora), pasados = eventos.filter(e => e.start < ahora);
   const lista = (es: typeof eventos) => <ol className="eventos">{es.map(e => <li key={e.id} id={`evento-${e.id}`} className={e.start < ahora ? "paso" : undefined}>
-    <Fecha dia={Number(dia(e.start).slice(8))}>{e.start.toLocaleDateString("es-AR", { weekday: "long", timeZone: ZONA })}<br /><time dateTime={e.start.toISOString()}>{hora(e.start)} hs</time></Fecha>
+    <Fecha dia={Number(dia(e.start).slice(8))}>{parte(e.start, { weekday: "long" })}<br /><time dateTime={e.start.toISOString()}>{hora(e.start)} hs</time></Fecha>
     <div>{e === porVenir[0] && mes === hoy.slice(0, 7) && <p className="proximo">Próximo encuentro</p>}<h3>{e.title}</h3>{e.note && <p>{e.note}</p>}</div></li>)}</ol>;
 
   return <><Encabezado className="con-mes" titulo="Calendario" bajada="Los encuentros de cada mes." pie={<div className="mes-barra"><h2 id="mes">{nombreMes}</h2>
-        <nav aria-label="Cambiar de mes"><Link className="btn linea" href={`?mes=${mover(-1)}`} scroll={false}><Icono nombre="anterior" /><span>Mes </span><b>anterior</b></Link>
-          <Link className="btn linea" href={`?mes=${mover(1)}`} scroll={false}><span>Mes </span><b>siguiente</b><Icono nombre="siguiente" /></Link></nav></div>}>
+        <nav aria-label="Cambiar de mes"><Link className="btn linea" href={`?mes=${mover(-1)}`} scroll={false} rel="nofollow"><Icono nombre="anterior" /><span>Mes </span><b>anterior</b></Link>
+          <Link className="btn linea" href={`?mes=${mover(1)}`} scroll={false} rel="nofollow"><span>Mes </span><b>siguiente</b><Icono nombre="siguiente" /></Link></nav></div>}>
       <table className="mes" aria-labelledby="mes">
         <thead><tr>{SEMANA.map(([corto, largo]) => <th scope="col" key={corto}><abbr title={largo}>{corto}</abbr></th>)}</tr></thead>
         <tbody>{semanas.map((semana, s) => <tr key={s}>{semana.map((n, i) => { const del = porDia.get(n); return n

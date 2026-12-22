@@ -20,7 +20,7 @@ const buscar = (slug: string) => AREAS.find(x => x.slug === slug);
 
 export async function generateMetadata({ params }: Props) {
   const info = buscar((await params).area);
-  return { title: info ? `Capacitaciones para ${info.nombre.toLowerCase()}` : "Capacitaciones" };
+  return info ? { title: `Capacitaciones para ${info.nombre.toLowerCase()}`, description: `${info.texto}: material en PDF y exámenes para ${info.nombre.toLowerCase()}.` } : { title: "Capacitaciones" };
 }
 
 export default async function Page({ params }: Props) {

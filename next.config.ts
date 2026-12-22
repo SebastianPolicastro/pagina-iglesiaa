@@ -8,14 +8,15 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
   "object-src 'none'",
   "img-src 'self' data: blob:",
-  "font-src 'self' https://fonts.gstatic.com data:",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data:",
+  "style-src 'self' 'unsafe-inline'",
   `script-src 'self' 'unsafe-inline'${production ? "" : " 'unsafe-eval'"}`,
   "connect-src 'self' https://*.blob.vercel-storage.com https://vercel.com/api/blob/",
 ].join("; ");
 
 const config: NextConfig = {
   experimental: { cpus: 1 },
+  poweredByHeader: false,
   // El dominio anterior lleva al principal, a la misma página.
   async redirects() {
     return [{ source: "/:path*", has: [{ type: "host", value: "(?:www\\.)?esperanzaboedo\\.site" }], destination: "https://www.esperanzaboedo.com/:path*", permanent: true }];

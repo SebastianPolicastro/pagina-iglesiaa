@@ -1,15 +1,16 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { paraCampo } from "@/lib/fechas";
 import { requireAdmin } from "@/lib/auth";
 import { actualizar } from "../../../actions";
+import { ERRORES } from "../../../avisos";
 import { examenesDe } from "@/lib/examenes";
 import Areas from "../../../Areas";
 import Examenes from "../../../Examenes";
 import BotonEnviar from "@/app/ui/BotonEnviar";
 import Icono from "@/app/ui/Icono";
 import { Aviso } from "@/app/ui/Mensajes";
-export const metadata = { title: "Editar" };
-const local = (d: Date) => d.toLocaleString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" }).slice(0, 16).replace(" ", "T");
+export const metadata = { title: "Editar", robots: { index: false } };
 export default async function Editar({ params, searchParams }: { params: Promise<{ tipo: string; id: string }>; searchParams: Promise<{ error?: string }> }) {
   await requireAdmin();
   const { tipo, id } = await params;
@@ -23,14 +24,14 @@ export default async function Editar({ params, searchParams }: { params: Promise
   return <section className="panel"><div className="in panel-editar">
     <a className="volver" href={volver}><Icono nombre="anterior" />Volver a Gestión</a>
     <h1>Editar {tipo}</h1>
-    {error && <Aviso tono="error">Ese link no es de Google Forms.</Aviso>}
+    {error && ERRORES[error] && <Aviso tono="error">{ERRORES[error]}</Aviso>}
     <form className="formulario panel-form" action={actualizar}><input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="id" value={id} /><input type="hidden" name="volver" value={volver} />
-      <div className="campo"><label htmlFor="titulo">Título</label><input id="titulo" name="title" maxLength={160} defaultValue={(m ?? p ?? e)!.title} required /></div>
+      <div className="campo"><label htmlFor="titulo">Título</label><input id="titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" defaultValue={(m ?? p ?? e)!.title} required /></div>
       {m && <><div className="campo"><label htmlFor="descripcion">Descripción (opcional)</label><textarea id="descripcion" name="description" rows={5} maxLength={1000} defaultValue={m.description ?? ""} /></div>
         <Areas actual={m.area} />
         <Examenes actuales={examenesDe(m)} /></>}
       {p && <div className="campo"><label htmlFor="texto">Texto</label><textarea id="texto" name="body" rows={10} maxLength={10000} defaultValue={p.body} required /></div>}
-      {e && <><div className="campo"><label htmlFor="inicio">Fecha y hora</label><input id="inicio" type="datetime-local" name="start" defaultValue={local(e.start)} required /></div>
+      {e && <><div className="campo"><label htmlFor="inicio">Fecha y hora</label><input id="inicio" type="datetime-local" name="start" defaultValue={paraCampo(e.start)} required /></div>
         <div className="campo"><label htmlFor="nota">Descripción corta</label><input id="nota" name="body" maxLength={1000} defaultValue={e.note} /></div></>}
       <div className="acciones"><BotonEnviar enviando="Guardando…">Guardar cambios</BotonEnviar><a className="btn linea" href={volver}>Cancelar</a></div></form></div></section>;
 }

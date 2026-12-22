@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { db, hora } from "@/lib/db";
+import { db } from "@/lib/db";
+import { dia, hora, parte } from "@/lib/fechas";
 import Fecha from "./Fecha";
 import Icono from "./Icono";
-
-const ZONA = "America/Argentina/Buenos_Aires";
-const dia = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: ZONA });
 
 // El próximo encuentro del calendario. Si no hay ninguno cargado, o la base no responde, no ocupa lugar en el inicio.
 export default async function Proximo() {
@@ -15,8 +13,8 @@ export default async function Proximo() {
     .catch(error => { console.error("No se pudo leer el próximo encuentro", error); return null; });
   if (!e) return null;
   const cuando = dia(e.start), manana = dia(new Date(ahora.getTime() + 864e5));
-  const semana = e.start.toLocaleDateString("es-AR", { weekday: "long", timeZone: ZONA });
-  const mes = e.start.toLocaleDateString("es-AR", { month: "long", timeZone: ZONA });
+  const semana = parte(e.start, { weekday: "long" });
+  const mes = parte(e.start, { month: "long" });
   return <section className="in proximo-inicio" aria-labelledby="proximo">
     <h2 id="proximo">Próximo encuentro</h2>
     <Link href={`/calendario?mes=${cuando.slice(0, 7)}#evento-${e.id}`} prefetch={false}>

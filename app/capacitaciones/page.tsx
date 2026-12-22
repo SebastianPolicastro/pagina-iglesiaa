@@ -3,7 +3,7 @@ import { AREAS } from "@/lib/areas";
 import Encabezado from "@/app/ui/Encabezado";
 import Vano from "@/app/ui/Vano";
 
-export const metadata = { title: "Capacitaciones" };
+export const metadata = { title: "Capacitaciones", description: "Material y exámenes para miembros, encuentristas, bautizantes y líderes de la iglesia." };
 
 // Cuatro puertas iguales sobre un piso de luz. La de líderes pide clave: es la única cerrada.
 export default function Capacitaciones() {

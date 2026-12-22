@@ -23,10 +23,10 @@ export default function SubirPdf() {
       const blob = await upload(`pdfs/${crypto.randomUUID()}.pdf`, await ordenarPdf(file, MAXIMO), { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf", onUploadProgress: ({ percentage }) => setAvance(Math.round(percentage)) });
       await guardarPdf(String(f.get("title")), String(f.get("area")), blob.pathname, f.getAll("formUrl").map(String), String(f.get("description") ?? ""));
       form.reset(); setTanda(tanda + 1); setArchivo(""); setEstado("Listo: el material ya está publicado.");
-    } catch { setEstado("No se pudo subir. Revisá que sea un PDF de hasta 25 MB y que el almacenamiento (Blob) esté configurado."); }
+    } catch { setEstado("No se pudo subir. Revisá la conexión y que sea un PDF de hasta 25 MB. Si pasaron varias horas desde que entraste, volvé a ingresar."); }
   }
   return <form className="formulario panel-form" onSubmit={subir} aria-busy={subiendo}><h2>Subir material</h2>
-    <div className="campo"><label htmlFor="material-titulo">Título del material</label><input id="material-titulo" name="title" maxLength={160} required /></div>
+    <div className="campo"><label htmlFor="material-titulo">Título del material</label><input id="material-titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" required /></div>
     <div className="campo"><label htmlFor="material-descripcion">Descripción (opcional)</label><small id="material-descripcion-ayuda">Una introducción corta: de qué trata o cómo usarlo.</small>
       <textarea id="material-descripcion" name="description" rows={4} maxLength={1000} aria-describedby="material-descripcion-ayuda" /></div>
     <Areas />

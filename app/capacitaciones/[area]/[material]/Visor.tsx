@@ -6,7 +6,8 @@ import { Aviso } from "@/app/ui/Mensajes";
 type Documento = { doc: PDFDocumentProxy; proporcion: string };
 type Abierto = Documento & { vertical: boolean };
 
-const PARTE = 131072;
+// El plan gratuito del almacenamiento cuenta las lecturas: con tramos de 512 KB, leer un libro entero usa la cuarta parte que con 128 KB.
+const PARTE = 524288;
 // Pide un tramo del archivo. Si el servidor responde con el archivo entero, `total` queda vacío.
 async function pedir(src: string, desde: number, hasta: number, signal: AbortSignal) {
   const r = await fetch(src, { headers: { Range: `bytes=${desde}-${hasta - 1}` }, signal });
@@ -64,7 +65,6 @@ function Pagina({ doc, proporcion, numero, total, alVer }: Documento & { numero:
   useEffect(() => {
     if (!cerca) return;
     let vivo = true, cortar = () => {};
-    setFalla(false);
     (async () => {
       const pagina = await doc.getPage(numero);
       if (!vivo || !lienzo.current) return;
@@ -78,7 +78,7 @@ function Pagina({ doc, proporcion, numero, total, alVer }: Documento & { numero:
       cortar = () => { dibujo.cancel(); };
       await dibujo.promise;
     })().catch(() => { if (vivo) setFalla(true); });
-    return () => { vivo = false; cortar(); };
+    return () => { vivo = false; cortar(); setFalla(false); };
   }, [cerca, doc, numero]);
   return <div className="visor-pagina" ref={caja} style={{ aspectRatio: medida }}>
     {cerca && <canvas ref={lienzo} role="img" aria-label={`Página ${numero} de ${total}`} />}

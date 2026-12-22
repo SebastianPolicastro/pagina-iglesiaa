@@ -1,4 +1,5 @@
-import { db, fechaBreve } from "@/lib/db";
+import { db } from "@/lib/db";
+import { fechaBreve } from "@/lib/fechas";
 import { activeSessions } from "@/lib/auth";
 import { revocarSesion } from "./actions";
 import BotonEnviar from "../ui/BotonEnviar";

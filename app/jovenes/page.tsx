@@ -5,7 +5,7 @@ import { instagram } from "@/lib/enlaces";
 import { agenda } from "@/lib/horarios";
 import Icono from "@/app/ui/Icono";
 
-export const metadata = { title: "Jóvenes y adolescentes" };
+export const metadata = { title: "Jóvenes y adolescentes", description: "Encuentros de jóvenes y adolescentes los viernes en la iglesia Una Puerta a la Esperanza, en Boedo." };
 const viernes = agenda.find(d => d.dia === "Viernes")!;
 
 export default function Jovenes() {

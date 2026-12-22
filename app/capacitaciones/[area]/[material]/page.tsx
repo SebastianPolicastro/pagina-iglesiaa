@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Area } from "@prisma/client";
@@ -9,14 +10,25 @@ import Icono from "@/app/ui/Icono";
 import { Cierre } from "../Leido";
 import Visor from "./Visor";
 
-export const metadata = { title: "Material de capacitación" };
 export const dynamic = "force-dynamic";
 
-export default async function Page({ params }: { params: Promise<{ area: string; material: string }> }) {
-  const { area, material } = await params, info = AREAS.find(a => a.slug === area);
-  if (!info || !/^[\w-]{1,64}$/.test(material)) notFound();
+type Props = { params: Promise<{ area: string; material: string }> };
+const buscar = (slug: string) => AREAS.find(a => a.slug === slug);
+// El título de la pestaña y la página usan la misma consulta.
+const leer = cache((id: string, area: string) => /^[\w-]{1,64}$/.test(id) ? db.material.findFirst({ where: { id, area: area as Area } }) : null);
+
+export async function generateMetadata({ params }: Props) {
+  const { area, material } = await params, info = buscar(area);
+  // El de líderes no se anticipa: esta función corre antes de saber si la persona tiene permiso.
+  const m = info && info.id !== "LIDERES" ? await leer(material, info.id) : null;
+  return { title: m?.title ?? "Material de capacitación", ...(m?.description ? { description: m.description.slice(0, 160) } : {}) };
+}
+
+export default async function Page({ params }: Props) {
+  const { area, material } = await params, info = buscar(area);
+  if (!info) notFound();
   await requireArea(info.id);
-  const m = await db.material.findFirst({ where: { id: material, area: info.id as Area } });
+  const m = await leer(material, info.id);
   if (!m) notFound();
   const examenes = examenesDe(m), src = `/pdf/${m.id}`;
   return <><div className="encabezado lectura"><div className="in">

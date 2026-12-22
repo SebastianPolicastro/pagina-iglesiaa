@@ -1,19 +1,22 @@
 import Registro from "./Registro";
-import { db, fecha } from "@/lib/db";
+import { redirect } from "next/navigation";
+import { db } from "@/lib/db";
+import { fecha } from "@/lib/fechas";
 import { requireAdmin } from "@/lib/auth";
 import { examenesDe } from "@/lib/examenes";
 import { AREAS, nombreArea } from "@/lib/areas";
 import { guardar, borrarUno, borrarVarios, salir } from "./actions";
+import { ERRORES, esConfirmacion } from "./avisos";
 import { Confirmar, Todos } from "./Controles";
 import SubirPdf from "./SubirPdf";
 import BotonEnviar from "../ui/BotonEnviar";
 import Icono from "../ui/Icono";
 import { Aviso, Vacio } from "../ui/Mensajes";
-export const metadata = { title: "Gestión" };
+export const metadata = { title: "Gestión", robots: { index: false } };
 export const dynamic = "force-dynamic";
 const POR_PAGINA = 10;
 const TABS = [["material", "Material"], ["anuncios", "Anuncios"], ["eventos", "Eventos"], ["registro", "Registro"]];
-type SP = { tab?: string; q?: string; cat?: string; p?: string; ok?: string };
+type SP = { tab?: string; q?: string; cat?: string; p?: string; ok?: string; error?: string };
 export default async function Admin({ searchParams }: { searchParams: Promise<SP> }) {
   await requireAdmin();
   const sp = await searchParams;
@@ -55,18 +58,21 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     filas = eventos.map(e => ({ id: e.id, titulo: e.title, detalle: fecha(e.start) }));
   }
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
+  // Pasa al eliminar todo lo de la última página: se vuelve a la última que existe.
+  if (pag > paginas) redirect(url({ p: String(paginas), ...(esConfirmacion(sp.ok) ? { ok: sp.ok } : {}) }));
   return <section className="panel"><div className="in">
     <div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
-    {sp.ok && <Aviso tono="listo">{sp.ok}</Aviso>}
+    {esConfirmacion(sp.ok) && <Aviso tono="listo">{sp.ok}</Aviso>}
+    {sp.error && ERRORES[sp.error] && <Aviso tono="error">{ERRORES[sp.error]}</Aviso>}
     <nav className="tabs" aria-label="Tipo de contenido">{TABS.map(([k, n]) => <a key={k} href={`/admin?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{n}</a>)}</nav>
     {tab === "registro" ? <Registro /> : <div className="panel-cuerpo">
       <div className="panel-alta">
         {tab === "material" && <SubirPdf />}
         {tab === "anuncios" && <form className="formulario panel-form" action={guardar}><h2>Nuevo anuncio</h2><input type="hidden" name="tipo" value="anuncio" /><input type="hidden" name="volver" value={url({})} />
-          <div className="campo"><label htmlFor="anuncio-titulo">Título</label><input id="anuncio-titulo" name="title" maxLength={160} required /></div>
+          <div className="campo"><label htmlFor="anuncio-titulo">Título</label><input id="anuncio-titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" required /></div>
           <div className="campo"><label htmlFor="anuncio-texto">Texto</label><textarea id="anuncio-texto" name="body" rows={7} maxLength={10000} required /></div><BotonEnviar enviando="Publicando…">Publicar anuncio</BotonEnviar></form>}
         {tab === "eventos" && <form className="formulario panel-form" action={guardar}><h2>Nuevo evento</h2><input type="hidden" name="tipo" value="evento" /><input type="hidden" name="volver" value={url({})} />
-          <div className="campo"><label htmlFor="evento-titulo">Título</label><input id="evento-titulo" name="title" maxLength={160} required /></div>
+          <div className="campo"><label htmlFor="evento-titulo">Título</label><input id="evento-titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" required /></div>
           <div className="campo"><label htmlFor="evento-inicio">Fecha y hora</label><input id="evento-inicio" type="datetime-local" name="start" required /></div>
           <div className="campo"><label htmlFor="evento-nota">Descripción corta</label><input id="evento-nota" name="body" maxLength={1000} /></div><BotonEnviar enviando="Agregando…">Agregar evento</BotonEnviar></form>}
       </div>
