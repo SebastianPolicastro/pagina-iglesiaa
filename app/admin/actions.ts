@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin, revokeCurrentSession } from "@/lib/auth";
 import { Area as AreaEnum } from "@prisma/client";
+import { guardarExamenes } from "@/lib/examenes";
 import { announcementSchema, areaSchema, eventSchema, hasPdfSignature, materialEditSchema, materialSchema } from "@/lib/schemas.mjs";
 const area = (v: string): AreaEnum | undefined => areaSchema.safeParse(v).success ? v as AreaEnum : undefined;
 const txt = (f: FormData, k: string) => { const v = f.get(k); return typeof v === "string" ? v.trim() : ""; };
@@ -32,11 +33,11 @@ const volver = (f: FormData, msg: string) => {
   redirect(`${v.startsWith("/admin") ? v : "/admin"}${v.includes("?") ? "&" : "?"}ok=${encodeURIComponent(msg)}`);
 };
 
-export async function guardarPdf(title: string, a: string, pathname: string, formUrl: string, description: string) {
+export async function guardarPdf(title: string, a: string, pathname: string, exams: string[], description: string) {
   await requireAdmin();
-  const parsed = materialSchema.safeParse({ title, area: a, pathname, formUrl, description });
+  const parsed = materialSchema.safeParse({ title, area: a, pathname, exams, description });
   if (!parsed.success) throw new Error("Datos del material no validos.");
-  const { title: normalizedTitle, formUrl: normalizedForm, pathname: validPath } = parsed.data;
+  const { title: normalizedTitle, pathname: validPath } = parsed.data;
   const validArea = area(parsed.data.area);
   if (!validArea) throw new Error("Area de material no valida.");
   let pdfValid = false;
@@ -45,7 +46,7 @@ export async function guardarPdf(title: string, a: string, pathname: string, for
   const actorId = await adminId();
   try {
     await db.$transaction(async (tx) => {
-      const material = await tx.material.create({ data: { title: normalizedTitle, area: validArea, url: validPath, formUrl: normalizedForm || null, description: parsed.data.description || null } });
+      const material = await tx.material.create({ data: { title: normalizedTitle, area: validArea, url: validPath, ...guardarExamenes(parsed.data.exams), description: parsed.data.description || null } });
       await tx.auditLog.create({ data: { actorId, action: "create", entity: "material", entityId: material.id } });
     });
   } catch { await del(validPath).catch(() => undefined); throw new Error("No se pudo guardar el material."); }
@@ -78,12 +79,12 @@ export async function actualizar(f: FormData) {
   if (!/^[\w-]{1,64}$/.test(id)) throw new Error("Identificador de registro no valido.");
   const actorId = await adminId();
   if (tipo === "material") {
-    const parsed = materialEditSchema.safeParse({ title, area: txt(f, "area"), formUrl: txt(f, "formUrl"), description: txt(f, "description") });
+    const parsed = materialEditSchema.safeParse({ title, area: txt(f, "area"), exams: f.getAll("formUrl"), description: txt(f, "description") });
     if (!parsed.success) redirect(`/admin/editar/material/${encodeURIComponent(id)}?error=1`);
     const validArea = area(parsed.data.area);
     if (!validArea) redirect(`/admin/editar/material/${encodeURIComponent(id)}?error=1`);
     await db.$transaction(async (tx) => {
-      await tx.material.update({ where: { id }, data: { title: parsed.data.title, area: validArea, formUrl: parsed.data.formUrl || null, description: parsed.data.description || null } });
+      await tx.material.update({ where: { id }, data: { title: parsed.data.title, area: validArea, ...guardarExamenes(parsed.data.exams), description: parsed.data.description || null } });
       await tx.auditLog.create({ data: { actorId, action: "update", entity: tipo, entityId: id } });
     });
   } else if (tipo === "anuncio") {

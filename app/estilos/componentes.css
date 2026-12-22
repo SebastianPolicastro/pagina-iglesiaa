@@ -98,6 +98,11 @@ body:has(.panel,.acceso) .pie-enlaces{margin:0;padding:0;border:0}
 input:not([type=checkbox],[type=radio],[type=hidden]),textarea{display:block;width:100%;min-height:3.25rem;padding:.7rem .9rem;border:1.5px solid var(--borde);border-radius:var(--radio);background:var(--blanco);color:inherit;font:inherit;font-size:1.0625rem}
 textarea{resize:vertical;line-height:1.5}
 input:not([type=checkbox],[type=radio]):focus-visible,textarea:focus-visible,input[type=datetime-local]:focus-within{outline:2px solid var(--negro);outline-offset:0;border-color:var(--negro)}
+.examenes{display:grid;gap:var(--e-2);justify-items:start;min-width:0;margin:0;padding:0;border:0}
+.examenes legend{padding:0;margin-bottom:.4rem;font-weight:600}
+.examen-campo{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.25rem;width:100%}
+.examen-campo input{grid-column:1/-1}
+.examen-campo .quitar{grid-area:1/2}
 .archivo{position:relative;display:grid;gap:var(--e-1);padding:.75rem;border:1.5px solid var(--borde);border-radius:var(--radio);background:var(--blanco)}
 .archivo input:not([type=checkbox]){position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
 .archivo:has(:focus-visible){outline:2px solid var(--negro)}

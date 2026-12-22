@@ -20,6 +20,7 @@ const config: NextConfig = {
   async redirects() {
     return [{ source: "/:path*", has: [{ type: "host", value: "(?:www\\.)?esperanzaboedo\\.site" }], destination: "https://www.esperanzaboedo.com/:path*", permanent: true }];
   },
+  async rewrites() { return [{ source: "/pdf/:id", destination: "/api/pdf/:id" }]; },
   async headers() {
     return [{
       source: "/:path*",

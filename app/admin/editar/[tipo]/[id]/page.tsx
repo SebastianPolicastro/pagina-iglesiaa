@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { actualizar } from "../../../actions";
+import { examenesDe } from "@/lib/examenes";
 import Areas from "../../../Areas";
+import Examenes from "../../../Examenes";
 import BotonEnviar from "@/app/ui/BotonEnviar";
 import Icono from "@/app/ui/Icono";
 import { Aviso } from "@/app/ui/Mensajes";
@@ -26,7 +28,7 @@ export default async function Editar({ params, searchParams }: { params: Promise
       <div className="campo"><label htmlFor="titulo">Título</label><input id="titulo" name="title" maxLength={160} defaultValue={(m ?? p ?? e)!.title} required /></div>
       {m && <><div className="campo"><label htmlFor="descripcion">Descripción (opcional)</label><textarea id="descripcion" name="description" rows={5} maxLength={1000} defaultValue={m.description ?? ""} /></div>
         <Areas actual={m.area} />
-        <div className="campo"><label htmlFor="examen">Link del examen (Google Forms)</label><input id="examen" type="url" name="formUrl" defaultValue={m.formUrl ?? ""} /></div></>}
+        <Examenes actuales={examenesDe(m)} /></>}
       {p && <div className="campo"><label htmlFor="texto">Texto</label><textarea id="texto" name="body" rows={10} maxLength={10000} defaultValue={p.body} required /></div>}
       {e && <><div className="campo"><label htmlFor="inicio">Fecha y hora</label><input id="inicio" type="datetime-local" name="start" defaultValue={local(e.start)} required /></div>
         <div className="campo"><label htmlFor="nota">Descripción corta</label><input id="nota" name="body" maxLength={1000} defaultValue={e.note} /></div></>}

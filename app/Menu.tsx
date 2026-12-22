@@ -6,7 +6,7 @@ import { secciones } from "@/lib/enlaces";
 import Icono from "./ui/Icono";
 
 export default function Menu() {
-  const ruta = usePathname();
+  const ruta = usePathname() ?? "";
   const [abierto, setAbierto] = useState(false);
   const boton = useRef<HTMLButtonElement>(null), nav = useRef<HTMLElement>(null);
   const cerrar = () => setAbierto(false);

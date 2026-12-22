@@ -8,6 +8,7 @@ import {
   emailSchema,
   eventDateSchema,
   eventSchema,
+  examsSchema,
   formsUrlSchema,
   hasPdfSignature,
   isGoogleFormsUrl,
@@ -54,9 +55,9 @@ test("accepts only HTTPS Google Forms URLs", () => {
 });
 
 test("validates material paths and actual PDF signatures", () => {
-  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/550e8400-e29b-41d4-a716-446655440000_123456.pdf", formUrl: "", description: "" }).success, true);
-  assert.equal(materialSchema.safeParse({ title: "Guide", area: "ROOT", pathname: "pdfs/guide.pdf", formUrl: "", description: "" }).success, false);
-  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/../secret", formUrl: "", description: "" }).success, false);
+  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/550e8400-e29b-41d4-a716-446655440000_123456.pdf", exams: [], description: "" }).success, true);
+  assert.equal(materialSchema.safeParse({ title: "Guide", area: "ROOT", pathname: "pdfs/guide.pdf", exams: [], description: "" }).success, false);
+  assert.equal(materialSchema.safeParse({ title: "Guide", area: "LIDERES", pathname: "pdfs/../secret", exams: [], description: "" }).success, false);
   assert.equal(hasPdfSignature(new TextEncoder().encode("%PDF-1.7\nrest")), true);
   assert.equal(hasPdfSignature(new TextEncoder().encode("not a PDF")), false);
 });
@@ -66,4 +67,10 @@ test("keeps material descriptions optional and bounded", () => {
   assert.equal(descriptionSchema.safeParse("").success, true);
   assert.equal(descriptionSchema.safeParse("a\r\n".repeat(500)).success, true);
   assert.equal(descriptionSchema.safeParse("x".repeat(1001)).success, false);
+});
+
+test("accepts several exams and drops empty or repeated links", () => {
+  assert.deepEqual(examsSchema.parse(["https://forms.gle/uno", "", "https://forms.gle/dos", "https://forms.gle/uno"]), ["https://forms.gle/uno", "https://forms.gle/dos"]);
+  assert.equal(examsSchema.safeParse(["https://forms.gle/uno", "https://example.com"]).success, false);
+  assert.equal(examsSchema.safeParse(Array(6).fill("")).success, false);
 });

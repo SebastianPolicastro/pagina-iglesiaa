@@ -1,6 +1,7 @@
 import Registro from "./Registro";
 import { db, fecha } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { examenesDe } from "@/lib/examenes";
 import { AREAS, nombreArea } from "@/lib/areas";
 import { guardar, borrarUno, borrarVarios, salir } from "./actions";
 import { Confirmar, Todos } from "./Controles";
@@ -35,7 +36,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
       db.material.findMany({ where, orderBy: { date: "desc" }, ...page }),
     ]);
     total = cantidad;
-    filas = materiales.map(m => ({ id: m.id, titulo: m.title, detalle: `${nombreArea(m.area)}${m.formUrl ? ", con examen" : ", sin examen"}` }));
+    filas = materiales.map(m => ({ id: m.id, titulo: m.title, detalle: `${nombreArea(m.area)}${[", sin examen", ", con examen"][examenesDe(m).length] ?? `, ${examenesDe(m).length} exámenes`}` }));
   } else if (tab === "anuncios") {
     tipo = "anuncio";
     const [cantidad, publicaciones] = await Promise.all([

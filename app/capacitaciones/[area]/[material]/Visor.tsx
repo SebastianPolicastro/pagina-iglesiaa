@@ -1,0 +1,66 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import { Aviso } from "@/app/ui/Mensajes";
+
+type Documento = { doc: PDFDocumentProxy; proporcion: string };
+
+// Muestra el PDF pidiendo solo las partes que hacen falta: la primera página aparece sin bajar el archivo entero.
+export default function Visor({ src }: { src: string }) {
+  const [documento, setDocumento] = useState<Documento | null>(null), [error, setError] = useState(false), [actual, setActual] = useState(1);
+  useEffect(() => {
+    let vivo = true, cerrar = () => {};
+    (async () => {
+      const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+      if (!vivo) return;
+      pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
+      // Los archivos de /pdfjs/ son de la misma versión que la biblioteca: si se actualiza, hay que copiarlos de nuevo.
+      const tarea = pdfjs.getDocument({ url: src, rangeChunkSize: 131072, disableAutoFetch: true, disableStream: true, useWasm: false, wasmUrl: "/pdfjs/", standardFontDataUrl: "/pdfjs/" });
+      cerrar = () => { void tarea.destroy(); };
+      const doc = await tarea.promise, { width, height } = (await doc.getPage(1)).getViewport({ scale: 1 });
+      if (vivo) setDocumento({ doc, proporcion: `${width} / ${height}` });
+    })().catch(e => { if (vivo) { console.error("No se pudo mostrar el PDF", e); setError(true); } });
+    return () => { vivo = false; cerrar(); };
+  }, [src]);
+
+  if (error) return <Aviso tono="error">No se pudo mostrar el material acá. <a href={src} target="_blank">Abrir el PDF</a></Aviso>;
+  if (!documento) return <div className="visor-espera" role="status"><div className="progreso" />Abriendo el material…</div>;
+  const total = documento.doc.numPages;
+  return <div className="visor">
+    {Array.from({ length: total }, (_, i) => <Pagina key={i} {...documento} numero={i + 1} total={total} alVer={setActual} />)}
+    <p className="visor-cuenta" aria-hidden="true">{actual} / {total}</p></div>;
+}
+
+function Pagina({ doc, proporcion, numero, total, alVer }: Documento & { numero: number; total: number; alVer: (n: number) => void }) {
+  const caja = useRef<HTMLDivElement>(null), lienzo = useRef<HTMLCanvasElement>(null);
+  const [cerca, setCerca] = useState(false), [medida, setMedida] = useState(proporcion), [falla, setFalla] = useState(false);
+  useEffect(() => {
+    // Se dibujan la página a la vista y las vecinas; las que quedan lejos se sueltan para no llenar la memoria del celular.
+    const vecinas = new IntersectionObserver(([e]) => setCerca(e.isIntersecting), { rootMargin: "100% 0px" });
+    const centro = new IntersectionObserver(([e]) => { if (e.isIntersecting) alVer(numero); }, { rootMargin: "-50% 0px" });
+    vecinas.observe(caja.current!); centro.observe(caja.current!);
+    return () => { vecinas.disconnect(); centro.disconnect(); };
+  }, [numero, alVer]);
+  useEffect(() => {
+    if (!cerca) return;
+    let vivo = true, cortar = () => {};
+    setFalla(false);
+    (async () => {
+      const pagina = await doc.getPage(numero);
+      if (!vivo || !lienzo.current) return;
+      const base = pagina.getViewport({ scale: 1 });
+      setMedida(`${base.width} / ${base.height}`);
+      // Con margen para que al acercar con los dedos se siga leyendo
+      const ancho = Math.min(1800, Math.max(1400, caja.current!.clientWidth * window.devicePixelRatio));
+      const viewport = pagina.getViewport({ scale: ancho / base.width });
+      lienzo.current.width = viewport.width; lienzo.current.height = viewport.height;
+      const dibujo = pagina.render({ canvas: lienzo.current, viewport });
+      cortar = () => { dibujo.cancel(); };
+      await dibujo.promise;
+    })().catch(() => { if (vivo) setFalla(true); });
+    return () => { vivo = false; cortar(); };
+  }, [cerca, doc, numero]);
+  return <div className="visor-pagina" ref={caja} style={{ aspectRatio: medida }}>
+    {cerca && <canvas ref={lienzo} role="img" aria-label={`Página ${numero} de ${total}`} />}
+    {falla && <p>No se pudo cargar la página {numero}. Revisá la conexión y volvé a esta página.</p>}</div>;
+}
