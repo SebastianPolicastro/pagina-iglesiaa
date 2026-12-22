@@ -1,14 +1,15 @@
 import "./globals.css";
-import { Archivo, Libre_Franklin } from "next/font/google";
+import { Instrument_Sans, Libre_Caslon_Condensed } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import Menu from "./Menu";
 import Icono from "./ui/Icono";
 import { sitio } from "@/lib/sitio";
+import { reuniones } from "@/lib/horarios";
 import { instagram, mapa, origen, secciones } from "@/lib/enlaces";
 
-const titulos = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--fuente-titulos", display: "swap", adjustFontFallback: false });
-const textos = Libre_Franklin({ subsets: ["latin"], variable: "--fuente-textos", display: "swap" });
+const titulos = Libre_Caslon_Condensed({ subsets: ["latin"], variable: "--fuente-titulos", display: "swap", adjustFontFallback: false });
+const textos = Instrument_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--fuente-textos", display: "swap" });
 
 export const metadata = {
   metadataBase: new URL(origen),
@@ -24,13 +25,14 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return <html lang="es" className={`${titulos.variable} ${textos.variable}`} data-scroll-behavior="smooth"><body>
     <a className="saltar" href="#contenido">Ir al contenido</a>
     <header className="barra-sitio"><div className="in">
-      <Link className="marca" href="/" aria-label="Una Puerta a la Esperanza, inicio"><Image src="/logo-header.webp" alt="" width={955} height={535} sizes="125px" loading="eager" /></Link>
+      <Link className="marca" href="/" aria-label="Una Puerta a la Esperanza, inicio"><Image src="/logo-claro.webp" alt="" width={955} height={535} sizes="125px" loading="eager" /></Link>
       <Menu /></div></header>
     <main id="contenido" tabIndex={-1}>{children}</main>
     <footer className="pie"><div className="in">
       <div className="pie-visita"><div><h2>Visitanos</h2><p className="pie-direccion">{sitio.direccion}</p>
+        <p className="pie-reuniones">{reuniones.map(({ dia, hora }) => <span key={dia}>{dia} {hora}&nbsp;hs</span>)}</p>
         {sitio.telefono && <p>Tel. {sitio.telefono}</p>}</div>
-        <a className="btn" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a></div>
+        <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a></div>
       <div className="pie-enlaces">
         <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}</ul></nav>
         <ul aria-label="Instagram">

@@ -1,4 +1,7 @@
-/* Gestión: misma identidad, con más densidad y letra un punto más chica */
+/* Gestión: misma identidad, con más densidad y letra un punto más chica.
+   Sus botones van en negro para que el terracota no se confunda con el rojo de eliminar. */
+.panel .btn:not(.linea,.texto,.peligro){border-color:var(--negro);background:var(--negro)}
+.panel .btn:not(.linea,.texto,.peligro):hover{border-color:var(--negro-suave);background:var(--negro-suave)}
 .panel{padding-block:var(--e-6) var(--e-7);font-size:1.0625rem}
 .panel h1{font-size:clamp(3rem,2.4rem + 2vw,4rem)}
 .panel h2{font-size:1.625rem}
@@ -7,7 +10,7 @@
 .tabs{display:flex;margin-block:var(--e-4) var(--e-5);border-bottom:1px solid var(--linea)}
 .tabs a{display:flex;align-items:center;min-height:3.25rem;padding-inline:clamp(.75rem,3vw,1.5rem);text-decoration:none}
 .tabs a:hover{background:var(--niebla)}
-.tabs a[aria-current]{box-shadow:inset 0 -4px 0 var(--luz);font-weight:700}
+.tabs a[aria-current]{box-shadow:inset 0 -4px 0 var(--acento);font-weight:700}
 .panel-cuerpo{display:grid;gap:var(--e-6)}
 .panel-form{padding:clamp(1.25rem,3vw,2rem);background:var(--niebla)}
 .panel-lista{min-width:0}
@@ -18,12 +21,12 @@
 .filtros a{display:flex;align-items:center;min-height:2.75rem;text-decoration:none;color:var(--gris)}
 .filtros .firme{justify-items:start}
 .filtros a:hover{color:var(--negro);text-decoration:underline}
-.filtros a[aria-current]{color:var(--negro);font-weight:700;text-decoration:underline;text-decoration-color:var(--luz);text-decoration-thickness:3px;text-underline-offset:.4em}
+.filtros a[aria-current]{color:var(--negro);font-weight:700;text-decoration:underline;text-decoration-color:var(--acento);text-decoration-thickness:3px;text-underline-offset:.4em}
 .masivo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-2);padding-block:var(--e-3)}
 .todos{display:flex;align-items:center;gap:.75rem;min-height:2.75rem;cursor:pointer}
 .masivo>.btn{border-color:var(--borde);color:var(--gris)}
-.masivo>.btn:hover{color:var(--blanco)}
-form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-color:var(--error);color:var(--blanco)}
+.masivo>.btn:hover{color:var(--marfil)}
+form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-color:var(--error);color:var(--marfil)}
 .item:has(:checked){background:var(--luz-suave);box-shadow:-.75rem 0 0 var(--luz-suave),.75rem 0 0 var(--luz-suave)}
 .item{display:flex;align-items:center;gap:.75rem var(--e-3);padding-block:.85rem;border-top:1px solid var(--linea)}
 .info{flex:1;min-width:0;line-height:1.4}

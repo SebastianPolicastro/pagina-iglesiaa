@@ -1,108 +1,102 @@
 /* Inicio */
-.portada{position:relative;overflow:hidden;background:var(--negro);color:var(--blanco)}
+.portada{position:relative;overflow:hidden}
 .portada .in{display:grid}
 .portada-texto{position:relative;z-index:1;padding-block:var(--e-5)}
-.portada h1{font-size:var(--t-portada);line-height:.82}
-.portada-texto>p{max-width:32rem;margin-block:var(--e-4) var(--e-5);font-size:var(--t-medio);line-height:1.45;color:var(--blanco)}
+.portada h1{font-size:var(--t-portada);line-height:.9}
+.portada-texto>p{max-width:32rem;margin-block:var(--e-4) var(--e-5);font-size:var(--t-medio);line-height:1.45;text-wrap:balance}
 .portada .puerta{width:min(13rem,54%);margin-inline:auto}
 .portada .haz{transform-origin:186px 497px;animation:abrir .9s .15s cubic-bezier(.2,.7,.2,1) backwards}
 @keyframes abrir{from{transform:scaleX(.04)}}
 @media (min-width:60rem){
-  .portada h1{font-size:clamp(6.5rem,1rem + 9.2vw,10.5rem)}
+  .portada h1{font-size:clamp(5.5rem,1rem + 7.5vw,8.25rem)}
+  .portada-texto>p{margin-top:var(--e-5)}
   .portada .in{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:end;column-gap:var(--e-6)}
   .portada-texto{align-self:start;padding-block:clamp(2.5rem,5vw,4.5rem) 9rem}
   .portada .puerta{width:auto;max-width:100%;height:min(40rem,calc(100svh - var(--alto-barra) - 9rem));min-height:30rem;margin:0 0 0 auto}
 }
 
-/* La luz que sale de la puerta ilumina la historia */
-.historia{background:var(--luz);color:var(--negro);padding-block:clamp(1.5rem,3vw,2.5rem) var(--e-seccion)}
-.historia .in{display:grid;gap:var(--e-4)}
-.historia h2{font:var(--cartel);font-size:var(--t-1);font-stretch:62%;letter-spacing:-.015em}
-.historia p{max-width:var(--lectura);white-space:pre-line}
-.historia p:first-child{max-width:44rem;font-size:clamp(1.375rem,1.15rem + 1vw,1.875rem);line-height:1.4}
-.historia p+p{margin-top:var(--e-3)}
-.historia p:first-child+p{margin-top:var(--e-4)}
-@media (min-width:60rem){.historia .in{grid-template-columns:var(--columnas);gap:var(--e-7)}}
+/* La luz que sale de la puerta ilumina la historia y termina en un corte con la misma inclinación con la que empieza */
+.historia{--corte:13.17vw;position:relative;margin-top:-1px;z-index:1;padding-block:clamp(1.5rem,3vw,3rem) calc(var(--e-6) + var(--corte));background:var(--luz);color:var(--negro);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--corte)),0 100%)}
+.historia .in{display:grid;justify-items:center;gap:var(--e-5)}
+.historia h2{font:var(--cartel);font-size:var(--t-1);text-align:center}
+.historia-texto{display:grid;justify-items:center;gap:var(--e-5);width:min(100%,46rem)}
+/* La primera frase va centrada; si hay más párrafos, el bloque sigue centrado pero se lee desde la izquierda */
+.historia p{width:min(100%,var(--lectura));line-height:1.7;white-space:pre-line}
+.historia p:first-child{width:auto;font-size:clamp(1.375rem,1.2rem + .8vw,1.75rem);line-height:1.5;text-align:center;text-wrap:balance}
+.historia p+p+p{margin-top:calc(var(--e-3)*-1)}
 
 @media (max-width:39.99rem){
   .portada .acciones{grid-template-columns:1fr 1fr}
   .portada .btn{padding-inline:.5rem}.portada .btn .icono{display:none}
 }
-/* El lema avanza: en escritorio cada frase arranca un paso más adelante */
-.lema{overflow:hidden;background:var(--negro);color:var(--blanco);padding-block:var(--e-seccion)}
-.lema p{font:var(--cartel);font-size:min(10.5vw,6rem);font-stretch:62%;line-height:1;letter-spacing:-.01em;word-spacing:.07em}
+/* El lema: la primera frase va entera en un renglón y la segunda, debajo, más adelante y más grande */
+.lema{margin-top:calc(13.17vw*-1);padding-block:calc(13.17vw + var(--e-6)) var(--e-seccion);overflow:hidden}
+.lema p{font:var(--cartel);font-size:clamp(1.6rem,9vw,4.75rem);line-height:1.12;letter-spacing:-.01em;word-spacing:.09em}
 .lema span{display:block}
-.lema span:last-child{color:var(--luz)}
-@media (min-width:60rem){
-  .lema span:nth-child(2){margin-left:min(10vw,9rem)}
-  .lema span:nth-child(3){margin-left:min(20vw,18rem)}
+.lema span:last-child{font-size:1.36em;line-height:1.1;letter-spacing:-.015em;word-spacing:.13em;color:var(--acento)}
+@media (min-width:40rem){
+  .lema p{font-size:min(4.8vw,4rem);white-space:nowrap}
+  .lema span:last-child{margin-left:min(12vw,11rem);font-size:1.7em}
 }
 
-/* El próximo encuentro del calendario: toda la fila es el enlace */
-.proximo-inicio{padding-top:var(--e-seccion)}
-.proximo-inicio h2{font-size:var(--t-medio)}
-.proximo-inicio a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e-2) var(--e-3);margin-top:var(--e-2);padding-block:var(--e-3) var(--e-4);border-block:2px solid var(--negro);text-decoration:none}
-.proximo-inicio .fecha{grid-column:1/-1}
-.proximo-inicio h3{font-size:var(--t-2);line-height:1.12;overflow-wrap:anywhere}
-.proximo-inicio .icono{width:1.75rem;height:1.75rem;transition:translate var(--mov)}
-.proximo-inicio a:hover .icono{translate:.35rem 0}
-.proximo-inicio a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+/* Miércoles, sábados y el próximo encuentro: un renglón sobrio, con las mismas líneas finas del pie */
+.encuentros .in>*{border-top:1px solid var(--linea)}
+.encuentros dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-3);padding-block:var(--e-4)}
+.encuentros :is(dt,.proximo-inicio>span){color:var(--gris)}
+.encuentros dd{margin-top:var(--e-1);font:var(--cartel);font-size:clamp(2.5rem,2rem + 1.5vw,3.25rem);font-variant-numeric:lining-nums proportional-nums}
+.encuentros small{font:400 1rem var(--textos);color:var(--gris)}
+.proximo-inicio{display:block;padding-block:var(--e-4) var(--e-5);text-decoration:none}
+.proximo-inicio h3{margin-block:var(--e-1);font-size:var(--t-3);line-height:1.15;overflow-wrap:anywhere}
+.proximo-inicio time{display:inline-flex;align-items:center;gap:.4rem;color:var(--acento)}
+.proximo-inicio .icono{transition:translate var(--mov)}
+.proximo-inicio:focus-visible{position:relative;z-index:1;outline-color:var(--acento);outline-offset:6px}
+.proximo-inicio:hover .icono{translate:.3rem 0}
+.proximo-inicio:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
+.encuentros .ver-mas{padding-block:var(--e-3)}
 @media (min-width:60rem){
-  .proximo-inicio a{position:relative;grid-template-columns:var(--columnas);gap:var(--e-7);padding-block:var(--e-4)}
-  .proximo-inicio h3{padding-right:var(--e-6)}
-  .proximo-inicio .icono{position:absolute;right:0}
-  .proximo-inicio .fecha{grid-column:auto}
+  .encuentros .in{display:grid;grid-template-columns:1fr 1fr}
+  .encuentros .in>*{padding-block:var(--e-5)}
 }
-.primera-vez{padding-block:var(--e-seccion)}
-.primera-vez .in{display:grid;gap:var(--e-6);align-items:start}
-.primera-vez-texto{font:700 var(--t-2)/1.12 var(--titulos);font-stretch:75%;letter-spacing:-.01em;word-spacing:.06em;text-wrap:balance}
-.primera-vez li{display:flex;align-items:center;justify-content:space-between;gap:var(--e-3);padding-block:var(--e-3);border-bottom:1px solid var(--linea)}
-.primera-vez li:first-child{border-top:2px solid var(--negro)}
-.primera-vez li b{display:block}
-.primera-vez time{font:var(--cartel);font-size:clamp(3rem,2.4rem + 2vw,4rem);font-stretch:62%}
-.primera-vez time small{font:400 1rem var(--textos);color:var(--gris)}
-.primera-vez .ver-mas{margin-top:var(--e-2)}
-@media (min-width:60rem){.primera-vez .in{grid-template-columns:3fr 2fr;gap:var(--e-7)}}
 
 /* Horarios: las dos reuniones generales en grande; el resto, debajo */
-.horarios{background:var(--negro);color:var(--blanco)}
 /* El miércoles es la hoja de la puerta, entreabierta; el sábado, la luz que hay detrás */
 .generales{display:grid;background:var(--luz);color:var(--negro)}
 .generales section{position:relative;padding:var(--e-5) var(--margen) var(--e-6)}
-.generales section:first-child{padding-bottom:var(--e-7);background:var(--blanco);clip-path:polygon(0 0,100% 0,100% calc(100% - 2rem),0 100%)}
+.generales section:first-child{padding-bottom:var(--e-7);background:var(--marfil);clip-path:polygon(0 0,100% 0,100% calc(100% - 2rem),0 100%)}
 .generales section+section{padding-top:var(--e-3)}
-.generales h2{font:var(--cartel);font-size:clamp(2.5rem,1.9rem + 2.4vw,4rem);font-stretch:62%}
-.generales .hora{display:flex;flex-wrap:wrap;align-items:baseline;gap:.06em;margin-block:.08em .14em;font:var(--cartel);font-size:clamp(5rem,34vw,10rem);font-stretch:62%;letter-spacing:-.02em}
+.generales h2{font:var(--cartel);font-size:clamp(2.25rem,1.8rem + 1.8vw,3.25rem)}
+.generales .hora{display:flex;flex-wrap:wrap;align-items:baseline;gap:.06em;margin-block:.08em .14em;font:var(--cartel);font-size:clamp(4.5rem,29vw,9rem);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.02em}
+.generales .hora time{font-variant-numeric:inherit}
 .generales .hora small{font-size:.3em;letter-spacing:0}
 .generales b{font-size:var(--t-medio);font-weight:600}
-.resto{display:grid;gap:var(--e-6);padding-block:var(--e-7)}
-.resto h2{font-size:var(--t-3);color:var(--luz);margin-bottom:var(--e-2)}
+.resto{display:grid;gap:var(--e-6);padding-block:var(--e-seccion)}
+.resto h2{font-size:clamp(1.375rem,1rem + .9vw,1.75rem);margin-bottom:var(--e-2);padding-top:var(--e-3);border-top:2px solid var(--negro)}
 .resto li{display:flex;align-items:baseline;gap:var(--e-3);padding-block:var(--e-1);font-size:var(--t-medio)}
-.resto time{min-width:7.5rem;font:var(--cartel);font-size:2.75rem;font-stretch:62%}
-.resto time small{font:400 1rem var(--textos);color:var(--claro)}
-.resto section>p{margin-top:var(--e-2);color:var(--claro)}
+.resto time{min-width:7.5rem;font:var(--cartel);font-size:2.5rem;font-variant-numeric:lining-nums proportional-nums}
+.resto time small{font:400 1rem var(--textos);color:var(--gris)}
+.resto section>p{margin-top:var(--e-2);color:var(--gris)}
 .resto dl div{padding-block:var(--e-1)}
-.resto dt{color:var(--claro)}
+.resto dt{color:var(--gris)}
 .resto dd{font-size:var(--t-medio);line-height:1.35}
-.horarios :focus-visible{outline-color:var(--luz)}
 @media (min-width:40rem){
   .generales,.resto{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .generales .hora{font-size:clamp(5.5rem,15.5vw,15rem)}
+  .generales .hora{font-size:clamp(5rem,13vw,12.5rem)}
   .generales section,.generales section+section{padding-block:var(--e-7)}
   .generales section:first-child{padding-left:max(var(--margen),50vw - var(--ancho)/2);clip-path:polygon(0 0,100% 2.5rem,100% calc(100% - 2.5rem),0 100%)}
   .generales section:first-child::after{content:"";position:absolute;right:1.25rem;top:56%;width:1rem;height:1rem;border-radius:50%;background:var(--negro)}
   .generales section+section{padding-left:var(--e-6)}
 }
-@media (min-width:60rem){.resto{grid-template-columns:repeat(3,auto);justify-content:space-between}}
+@media (min-width:40rem) and (max-width:59.99rem){.resto>:last-child{grid-column:1/-1}.resto dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-6)}}
+@media (min-width:60rem){.resto{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--e-5)}.resto li{gap:var(--e-2)}}
 
 /* Anuncios: el último abre la página; los anteriores siguen en lista */
 .anuncio{display:grid;gap:var(--e-3);align-items:start}
 .anuncio>div{min-width:0}
 .anuncio h2{max-width:20em;font-size:var(--t-3);line-height:1.12}
 .anuncio div>p{max-width:var(--lectura);margin-top:var(--e-2);white-space:pre-line}
-.encabezado .anuncio{align-content:start;padding-top:var(--e-4);border-top:3px solid var(--luz)}
+.encabezado .anuncio{align-content:start;padding-top:var(--e-4);border-top:3px solid var(--acento)}
 .encabezado .anuncio h2{font-size:var(--t-2);line-height:1.05}
-.encabezado .anuncio .fecha b{color:var(--luz)}
+.encabezado .anuncio .fecha b{color:var(--acento)}
 .anteriores{padding-block:var(--e-seccion)}
 .anteriores:has(+.anuncios-paginas){padding-bottom:var(--e-6)}
 .anteriores .anuncio{padding-block:var(--e-5)}
@@ -117,25 +111,25 @@
 /* Calendario: los días con encuentro son ventanas encendidas */
 .con-mes .encabezado-texto{display:flex;flex-direction:column}
 .mes-barra{display:grid;gap:var(--e-3);margin-top:var(--e-5)}
-.mes-barra h2{color:var(--luz)}
+.mes-barra h2{color:var(--acento)}
 .mes-barra h2::first-letter{text-transform:uppercase}
 .mes-barra nav{display:flex;gap:var(--e-1)}
 .mes-barra .btn b{font-weight:inherit}
 .mes-barra .btn span{margin-right:-.3rem}
 .mes-espera{height:clamp(19rem,45vw,24rem)}
 .mes{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:4px}
-.mes th{padding-block:.35rem;font-size:var(--t-chico);font-weight:400;color:var(--claro)}
-.mes td{height:clamp(2.9rem,6vw,4.25rem);padding:0;text-align:center;font-variant-numeric:tabular-nums;color:var(--claro)}
-.mes td.hoy{box-shadow:inset 0 0 0 2px var(--blanco);border-radius:2px;color:var(--blanco);font-weight:700}
-.mes a{position:relative;display:grid;place-items:center;height:100%;border-radius:2px;background:var(--luz);color:var(--negro);font-weight:700;text-decoration:none;transition:background-color var(--mov)}
-.mes a:hover{background:var(--blanco)}
-.mes td.hoy a{box-shadow:inset 0 0 0 3px var(--negro);outline:2px solid var(--blanco)}
+.mes th{padding-block:.35rem;font-size:var(--t-chico);font-weight:400;color:var(--gris)}
+.mes td{height:clamp(2.9rem,6vw,4.25rem);padding:0;text-align:center;font-variant-numeric:tabular-nums;color:var(--gris)}
+.mes td.hoy{box-shadow:inset 0 0 0 2px var(--negro);border-radius:2px;color:var(--negro);font-weight:700}
+.mes a{position:relative;display:grid;place-items:center;height:100%;border-radius:2px;background:var(--acento);color:var(--marfil);font-weight:700;text-decoration:none;transition:background-color var(--mov)}
+.mes a:hover{background:var(--negro)}
+.mes td.hoy a{box-shadow:inset 0 0 0 3px var(--niebla);outline:2px solid var(--negro)}
 .mes a>i{position:absolute;inset:auto 0 .4rem;display:flex;justify-content:center;gap:3px}
 .mes a i i{width:5px;height:5px;border-radius:50%;background:currentColor}
 .eventos li{display:grid;gap:var(--e-2);padding-block:var(--e-4)}
 .eventos li+li{border-top:1px solid var(--linea)}
-.ya-pasaron{margin-block:var(--e-7) var(--e-4);padding-top:var(--e-4);border-top:2px solid var(--negro);font-size:var(--t-3)}
-.eventos li:target{background:linear-gradient(var(--luz),var(--luz)) left/4px 100% no-repeat;padding-left:var(--e-3)}
+.ya-pasaron{margin-block:var(--e-7) var(--e-5);padding-top:var(--e-4);border-top:2px solid var(--negro);font-size:var(--t-3)}
+.eventos li:target{background:linear-gradient(var(--acento),var(--acento)) left/4px 100% no-repeat;padding-left:var(--e-3)}
 .eventos .paso :is(b,h3){color:var(--gris);font-weight:600}
 .eventos li>div p{max-width:var(--lectura);margin-top:var(--e-1);color:var(--gris)}
 .eventos li>div .proximo{width:fit-content;margin:0 0 var(--e-1);padding:.15rem .6rem;background:var(--luz);color:var(--negro);font-size:1rem;font-weight:600}
@@ -154,9 +148,8 @@
 /* Capacitaciones: bajo la cabecera, cuatro puertas iguales y el piso de luz con los nombres. Líderes es la única cerrada. */
 .grupos{background:var(--luz);color:var(--negro)}
 .grupos a{display:grid;text-decoration:none}
-.grupos h2{font:var(--cartel);font-stretch:62%;letter-spacing:-.015em}
+.grupos h2{font:var(--cartel)}
 .grupos p{margin-top:.4rem;font-size:1rem;line-height:1.35;text-wrap:balance}
-.grupos .hoja{border:2px solid var(--negro);border-bottom-width:0}
 .grupos a:not(.con-clave) .hoja{transform:rotateY(-58deg)}
 .grupos a:not(.con-clave):is(:hover,:focus-visible) .hoja{transform:rotateY(-78deg)}
 @media (max-width:59.99rem){
@@ -164,20 +157,20 @@
   .grupos li+li{border-top:1.5px solid var(--negro)}
   .grupos a{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--e-3);padding-top:var(--e-3)}
   .grupos a>div{order:-1;padding-bottom:var(--e-4)}
-  .grupos .vano{height:clamp(6.25rem,15vw,8.5rem);background:var(--blanco);perspective:20rem}
+  .grupos .vano{height:clamp(6.25rem,15vw,8.5rem);background:var(--marfil);perspective:20rem}
   .grupos .hoja{font-size:1.4rem}
   .grupos .hoja::after{width:.45rem;height:.45rem}
-  .grupos h2{font-size:clamp(2.25rem,.75rem + 9vw,5rem)}
+  .grupos h2{font-size:clamp(1.75rem,.75rem + 6.5vw,4.25rem)}
 }
 @media (min-width:60rem){
-  /* Pared blanca y piso amarillo; de cada puerta abierta la luz baja hasta el piso */
-  .grupos{--aire:var(--e-6);--alto:clamp(10rem,15.5vw,14rem);--caida:clamp(1.75rem,3vw,2.75rem);--gap:var(--e-5);padding-top:var(--aire);background:linear-gradient(var(--blanco) calc(var(--aire) + var(--alto) + var(--caida) - 1px),var(--luz) 0)}
+  /* Pared clara y piso de luz; de cada puerta abierta la luz baja hasta el piso */
+  .grupos{--aire:var(--e-6);--alto:clamp(10rem,15.5vw,14rem);--caida:clamp(1.75rem,3vw,2.75rem);--gap:var(--e-5);padding-top:var(--aire);background:linear-gradient(var(--marfil) calc(var(--aire) + var(--alto) + var(--caida) - 1px),var(--luz) 0)}
   .grupos ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
   .grupos .vano{height:var(--alto);width:calc(var(--alto)*.75);aspect-ratio:auto}
   .grupos a>div{position:relative;padding-block:calc(var(--caida) + var(--e-3)) var(--e-6)}
   .grupos a>div::before{content:"";position:absolute;inset:-1px calc(var(--gap)*-.5) auto;height:calc(var(--caida) + 1px);background:var(--luz);clip-path:polygon(calc(var(--gap)*.5) 0,calc(var(--gap)*.5 + var(--alto)*.75) 0,100% 100%,0 100%)}
   .grupos .con-clave>div::before{background:var(--linea)}
-  .grupos h2{font-size:clamp(2.25rem,4vw,3.6rem)}
+  .grupos h2{font-size:clamp(2rem,3.5vw,3.1rem)}
 }
 .con-vano .vano{display:none}
 @media (min-width:60rem){
@@ -190,11 +183,11 @@
 .materiales li{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--e-3) var(--e-4);padding-block:var(--e-4)}
 .materiales li+li{border-top:1px solid var(--linea)}
 .materiales .acciones{justify-content:flex-end;max-width:100%}
-.btn.hecho{border-color:var(--luz);background:var(--luz-suave)}
+.btn.hecho{border-color:var(--borde);background:var(--luz-suave);color:var(--negro)}
 .examen-pregunta{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-1) var(--e-3);padding:var(--e-2) var(--e-3);border-radius:var(--radio);background:var(--niebla)}
 .examen-pregunta p{margin-right:auto;font-weight:600}
 .sello{flex:none;display:grid;place-items:center;width:3rem;height:3rem;border:1.5px solid var(--linea);border-radius:50%;color:var(--gris);transition:background-color var(--mov),border-color var(--mov)}
-.sello.leido{border-color:var(--luz);background:var(--luz);color:var(--negro)}
+.sello.leido{border-color:var(--acento);background:var(--acento);color:var(--marfil)}
 .sello.leido .icono{width:1.6rem;height:1.6rem;stroke-width:2.5}
 .etiqueta-leido{display:inline-block;margin-left:var(--e-1);padding:.3rem .6rem;border-radius:var(--radio);background:var(--luz-suave);color:var(--negro);font:600 .9375rem/1 var(--textos);letter-spacing:0;word-spacing:0;vertical-align:middle}
 .material-texto{flex:1 1 9rem;display:grid;align-content:center;min-width:0;min-height:3.25rem;overflow-wrap:break-word}
@@ -217,11 +210,11 @@
 .lectura-cuerpo{background:var(--niebla);padding-block:var(--e-4) var(--e-6)}
 .visor{display:grid;gap:var(--e-3);max-width:60rem;margin-inline:auto}
 .visor.vertical{max-width:44rem}
-.visor-pagina{display:grid;place-items:center;overflow:hidden;background:var(--blanco);outline:1px solid var(--linea)}
+.visor-pagina{display:grid;place-items:center;overflow:hidden;background:var(--marfil);outline:1px solid var(--linea)}
 .visor-pagina>*{grid-area:1/1}
 .visor-pagina canvas{display:block;width:100%;height:100%}
 .visor-pagina p{padding:var(--e-3);text-align:center;color:var(--gris)}
-.visor-cuenta{position:sticky;bottom:var(--e-3);justify-self:center;padding:.35rem .9rem;border-radius:var(--radio);background:var(--negro);color:var(--blanco);font-weight:600;font-variant-numeric:tabular-nums}
+.visor-cuenta{position:sticky;bottom:var(--e-3);justify-self:center;padding:.35rem .9rem;border-radius:var(--radio);background:var(--negro);color:var(--marfil);font-weight:600;font-variant-numeric:tabular-nums}
 .lectura-cuerpo .aviso{max-width:60rem;margin-inline:auto}
 .visor-espera{display:grid;gap:var(--e-3);max-width:60rem;min-height:60svh;align-content:start;margin-inline:auto;text-align:center;color:var(--gris)}
 .cierre{display:grid;justify-items:center;gap:var(--e-2);padding-block:var(--e-6);text-align:center}
@@ -232,24 +225,23 @@
 .cierre .examen-pregunta{order:1;text-align:left}
 @media (max-width:39.99rem){.lectura-cuerpo .in{width:100%}.lectura-cuerpo .aviso{margin-inline:var(--margen)}}
 
-/* Jóvenes: usa los colores de su propio logotipo */
-.jovenes{--rojo:#e30613;--verde:#b6ee16}
-.jovenes{background:var(--negro);color:var(--blanco)}
+/* Jóvenes: el color propio lo pone su logotipo; el resto usa la paleta del sitio */
+.jovenes{background:var(--niebla)}
+/* El logo de Jóvenes ya trae su rojo: acá el botón principal va en negro para no competir con él. */
+.jovenes .btn:not(.linea){background:var(--negro);border-color:var(--negro)}
+@media (hover:hover){.jovenes .btn:not(.linea):hover{background:var(--negro-suave);border-color:var(--negro-suave)}}
 .jovenes-portada{display:grid;gap:var(--e-5);align-items:center;padding-block:clamp(2.5rem,5vw,4.5rem)}
 .jovenes img{width:min(32rem,66%);margin-inline:auto;border-radius:50%}
 .jovenes-texto p{margin-block:var(--e-4) var(--e-5);max-width:26rem;font-size:var(--t-medio);line-height:1.4}
-.jovenes .btn:not(.linea){background:var(--verde);border-color:var(--verde);color:var(--negro)}
-.jovenes .btn:not(.linea):hover{background:var(--blanco);border-color:var(--blanco)}
-.jovenes-texto p b{display:block;width:max-content;max-width:calc(100vw - var(--margen)*2);margin-bottom:var(--e-1);font:700 var(--t-2)/1.05 var(--titulos);font-stretch:75%}
-.jovenes-horas{display:grid}
-.jovenes-horas div{padding:var(--e-4) var(--margen) var(--e-5);background:var(--rojo)}
-.jovenes-horas div+div{background:var(--verde);color:var(--negro)}
+.jovenes-texto p b{display:block;width:max-content;max-width:calc(100vw - var(--margen)*2);margin-bottom:var(--e-1);font:700 var(--t-2)/1.05 var(--titulos);word-spacing:.08em}
+.jovenes-horas{display:grid;grid-template-columns:1fr 1fr}
+.jovenes-horas div{padding:var(--e-4) var(--margen) var(--e-5);background:var(--marfil);color:var(--negro)}
+.jovenes-horas div+div{padding-left:var(--e-3);background:var(--luz)}
 .jovenes-horas dt{font-size:var(--t-medio);font-weight:600}
-.jovenes-horas dd{font:var(--cartel);font-size:clamp(5rem,31vw,9rem);font-stretch:62%;letter-spacing:-.02em}
+.jovenes-horas dd{font:var(--cartel);font-size:min(14.5vw,5.5rem);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.02em}
 .jovenes-horas dd small{margin-left:.15em;font-size:.3em;letter-spacing:0}
 @media (min-width:40rem){
-  .jovenes-horas dd{font-size:clamp(5.5rem,15vw,13rem)}
-  .jovenes-horas{grid-template-columns:1fr 1fr}
+  .jovenes-horas dd{font-size:clamp(5.5rem,13vw,11.5rem)}
   .jovenes-horas div:first-child{padding-left:max(var(--margen),50vw - var(--ancho)/2)}
   .jovenes-horas div+div{padding-left:var(--e-6)}
 }
@@ -258,7 +250,7 @@
 /* Ingreso, página no encontrada y errores */
 .acceso{display:grid;min-height:calc(100svh - var(--alto-barra))}
 .acceso{grid-template-rows:auto 1fr}
-.acceso-puerta{display:grid;align-items:end;justify-items:center;overflow:hidden;background:var(--negro)}
+.acceso-puerta{display:grid;align-items:end;justify-items:center;overflow:hidden;background:var(--niebla);--hueco:var(--niebla)}
 .acceso-puerta .puerta{height:13rem;margin-top:var(--e-3)}
 .acceso-panel{align-self:start;width:min(28rem,100% - var(--margen)*2);margin-inline:auto;padding-block:var(--e-6)}
 .acceso-panel h1{font-size:clamp(3rem,2.4rem + 2.6vw,4.75rem)}
@@ -275,3 +267,19 @@
 
 /* Páginas de anuncios: aparecen cuando hay más de veinte */
 .anuncios-paginas{display:flex;flex-wrap:wrap;gap:var(--e-3);padding-bottom:var(--e-seccion)}
+
+/* Pantalla ancha pero mucho más alta: es un celular con "Sitio de escritorio", que arma la página a unos 980 × 2000 px y la achica.
+   Las alturas atadas a la pantalla se estiraban al doble. Acá las fija el contenido, el pie llega hasta abajo y la letra crece un poco. */
+@media (min-width:60rem) and (max-aspect-ratio:5/8){
+  html{font-size:112.5%}
+  body{background:var(--negro)}
+  main{flex:none;background:var(--marfil)}
+  main:has(.esqueleto){min-height:0}
+  .acceso{min-height:44rem}
+  .acceso-puerta .puerta{height:34rem}
+  .portada .puerta{height:32rem}
+  .portada h1{font-size:5.25rem}
+  .resto{column-gap:var(--e-4)}
+  .resto li{gap:var(--e-2)}
+  .resto time{min-width:6.4rem;font-size:2.25rem}
+}

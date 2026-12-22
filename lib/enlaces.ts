@@ -1,6 +1,4 @@
-import { sitio } from "./sitio";
-
-export const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sitio.direccion)}`;
+export const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Cochabamba 3116, Boedo, Buenos Aires")}`;
 export const instagram = (cuenta: string) => `https://instagram.com/${cuenta}`;
 
 export const secciones = [

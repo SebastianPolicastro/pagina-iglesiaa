@@ -10,7 +10,7 @@ export default function Acciones({ id, titulo, examenes, ver }: { id: string; ti
   const responder = (clave: string, enlace: string, hecho: boolean) => { anotar(clave, { hecho }); document.getElementById(enlace)?.focus(); };
   return <>
     <div className={`acciones${examenes.length > 1 ? " varios" : ""}`}>
-      {ver && <Link className="btn linea" href={ver} prefetch={false} aria-label={`Ver PDF: ${titulo}`}><Icono nombre="archivo" />Ver PDF</Link>}
+      {ver && <Link className="btn linea" href={ver} prefetch={false} aria-label={`Ver PDF: ${titulo}`}>Ver PDF</Link>}
       {lista.map(({ url, clave, enlace, nombre }) => {
         const hecho = !!estados[clave]?.hecho, texto = hecho ? `E${nombre.slice(1)} realizado` : `Realizar ${nombre}`;
         return <a className={hecho ? "btn hecho" : "btn"} id={enlace} key={clave} href={url} target="_blank" rel="noreferrer" aria-label={`${texto}: ${titulo}`} onClick={() => anotar(clave, { hecho, abierto: true })}>

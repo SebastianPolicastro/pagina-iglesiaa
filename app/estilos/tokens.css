@@ -1,33 +1,37 @@
 /* Sistema de diseño. Los cambios de color, letra, espacio o radio se hacen acá.
    Cortes de pantalla: 40rem (640px) para tablet y 60rem (960px) para escritorio. */
 :root{
-  /* Color: el negro y el blanco del logotipo, y la luz que sale por la puerta */
-  --negro:#000;
-  --tinta:#161616;
-  --gris:#595959;
-  --linea:#dcdcda;
-  --borde:#85857f;
-  --niebla:#f4f4f2;
-  --blanco:#fff;
-  --luz:#f4b72f;
-  --luz-suave:#fdf0cd;
-  --error:#b3261e;
-  --error-suave:#fcebe9;
-  --error-fuerte:#7d1710;    /* texto de error y rojo al pasar el puntero */
-  --claro:#c8c8c4;          /* texto secundario sobre negro */
-  --linea-oscura:#3a3a38;   /* líneas sobre negro */
+  /* Color: una casa clara. El papel y la luz ocupan casi todo; el negro del logotipo escribe, dibuja y enmarca arriba y abajo; el terracota, el del ladrillo, aparece poco y siempre marca algo. */
+  --negro:#000;              /* principal: el del logotipo; barra, pie, títulos y la puerta */
+  --negro-suave:#33302b;     /* los botones negros al pasar el puntero */
+  --acento:#a84a29;          /* acento: la acción principal, dónde estoy, lo próximo */
+  --acento-claro:#e8ab8c;    /* el mismo acento, legible sobre negro */
+  --marfil:#fbf7ef;          /* fondo principal y texto sobre oscuro */
+  --hueco:var(--marfil);     /* lo calado de la puerta: el mismo tono del fondo donde se apoya */
+  --niebla:#f5eee2;          /* fondo alternativo: aperturas, formularios y visor */
+  --luz:#f1dcbe;             /* fondo destacado: la luz que sale por la puerta */
+  --luz-suave:#f8ead6;       /* estados: elegido, leído, avisos */
+  --tinta:#161514;           /* texto principal */
+  --gris:#5d5850;            /* texto secundario */
+  --claro:#c9c3b8;           /* texto secundario sobre oscuro */
+  --linea:#e2d8c8;           /* separadores */
+  --linea-oscura:#3a3732;    /* separadores sobre oscuro */
+  --borde:#837c72;           /* contorno de campos */
+  --error:#a5142f;
+  --error-suave:#fae6e6;
+  --error-fuerte:#7a0f23;    /* texto de error y rojo al pasar el puntero */
 
-  /* Letra: Archivo angosta para títulos (como la del logotipo), Libre Franklin para todo lo demás */
-  --titulos:var(--fuente-titulos),"Titulos en espera","Arial Narrow",sans-serif;
+  /* Letra: Libre Caslon Condensed para títulos y horas, angosta y vertical como las columnas del logotipo; Instrument Sans para todo lo demás */
+  --titulos:var(--fuente-titulos),"Titulos en espera",Georgia,serif;
   --textos:var(--fuente-textos),system-ui,sans-serif;
   --t-chico:.9375rem;
   --t-base:1.125rem;
   --t-medio:clamp(1.25rem,1.1rem + .6vw,1.5rem);
   --t-3:clamp(1.5rem,1.35rem + .6vw,1.875rem);
   --t-2:clamp(2rem,1.6rem + 1.8vw,3rem);
-  --t-1:clamp(3rem,2.3rem + 5.2vw,6.75rem);
-  --t-portada:clamp(4rem,1.7rem + 11.5vw,8.25rem);
-  --cartel:800 1em/.88 var(--titulos);   /* títulos y horas grandes: la más angosta y pesada */
+  --t-1:clamp(2.75rem,2.1rem + 3.6vw,5.25rem);
+  --t-portada:clamp(3rem,.9rem + 12.4vw,7.5rem);
+  --cartel:700 1em/.95 var(--titulos);   /* títulos y horas grandes */
 
   /* Espacio */
   --e-1:.5rem;
@@ -46,6 +50,7 @@
   --lectura:38rem;
   --margen:clamp(1.25rem,.5rem + 3vw,3rem);
   --alto-barra:5rem;
-  --sombra-dialogo:0 24px 64px #0006;
+  --alto-chica:3.75rem;        /* la barra después de bajar */
+  --sombra-dialogo:0 24px 64px #0005;
   --mov:.2s ease-out;
 }

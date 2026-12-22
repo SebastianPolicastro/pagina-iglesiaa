@@ -32,7 +32,7 @@ export default async function Page({ params }: Props) {
   if (!m) notFound();
   const examenes = examenesDe(m), src = `/pdf/${m.id}`;
   return <><div className="encabezado lectura"><div className="in">
-      <div><Link className="volver" href={`/capacitaciones/${area}`}><Icono nombre="anterior" />Capacitaciones para {info.nombre.toLowerCase()}</Link><h1>{m.title}</h1></div>
+      <div><Link className="volver" href={`/capacitaciones/${area}`}><Icono nombre="anterior" />{info.nombre}</Link><h1>{m.title}</h1></div>
       <a className="btn linea" href={src} download={`${m.title}.pdf`}><Icono nombre="descargar" />Descargar PDF</a></div></div>
     <div className="lectura-cuerpo"><div className="in"><Visor src={src} /></div></div>
     <Cierre id={m.id} titulo={m.title} examenes={examenes} volver={`/capacitaciones/${area}`} /></>;

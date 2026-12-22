@@ -5,3 +5,6 @@ export const agenda = [
   { dia: "Sábados", cada: "Todas las semanas", varia: false, horas: [["18:00", "Oración"], ["18:30", "Merienda"], ["19:30", "Reunión general"]] },
 ];
 export const mensuales = [["Primer sábado del mes", "Santa Cena"], ["Primer domingo del mes", "Ayuno congregacional"]];
+
+// Las dos reuniones generales, para el pie de todas las páginas
+export const reuniones = agenda.flatMap(({ dia, horas }) => horas.filter(([, que]) => que.startsWith("Reunión")).map(([hora]) => ({ dia, hora })));

@@ -29,7 +29,7 @@ export default async function Page({ params }: Props) {
   const clave = info.id as Area;
   await requireArea(clave);
   const lista = await db.material.findMany({ where: { area: clave }, orderBy: { date: "asc" } });
-  return <><Encabezado className="con-vano" titulo={`Capacitaciones para ${info.nombre.toLowerCase()}`} bajada="Leé el material y después rendí el examen."
+  return <><Encabezado className="con-vano" titulo={info.nombre} bajada="Leé el material y después rendí el examen."
       antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}
       pie={clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}><Vano /></Encabezado>
     <section className="seccion"><div className="in">

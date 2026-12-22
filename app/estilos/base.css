@@ -1,12 +1,13 @@
-/* Mientras baja la letra de los títulos se usa Arial achicada al mismo ancho, para que nada se mueva al cambiarla */
-@font-face{font-family:"Titulos en espera";src:local("Arial Bold"),local("Arial-BoldMT"),local("Roboto Bold"),local("Roboto-Bold"),local("Helvetica-Bold");font-weight:400 900;size-adjust:71%;ascent-override:123.7%;descent-override:29.6%;line-gap-override:0%}
+/* Mientras baja la letra de los títulos se usa Times llevada al mismo ancho y alto, para que nada se mueva al cambiarla */
+@font-face{font-family:"Titulos en espera";src:local("Times New Roman Bold"),local("TimesNewRomanPS-BoldMT"),local("Noto Serif Bold"),local("NotoSerif-Bold");font-weight:400 900;size-adjust:95%;ascent-override:108.4%;descent-override:28.4%;line-gap-override:0%}
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--alto-barra) + 1rem);-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--blanco);color:var(--tinta);font:400 var(--t-base)/1.6 var(--textos);min-height:100dvh;display:flex;flex-direction:column}
+dialog{background:var(--marfil);color:var(--tinta)}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--alto-barra) + 1rem);-webkit-text-size-adjust:100%;-moz-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--marfil);color:var(--tinta);font:400 var(--t-base)/1.6 var(--textos);min-height:100dvh;display:flex;flex-direction:column}
 main{flex:1;min-width:0;outline:0}
 main:has(.esqueleto){min-height:100svh}
-h1,h2,h3{font-family:var(--titulos);font-stretch:75%;font-weight:700;line-height:1.05;letter-spacing:-.01em;word-spacing:.06em;margin:0;text-wrap:balance;overflow-wrap:break-word}
-h1{font-size:var(--t-1);font-weight:800;font-stretch:62%;line-height:.88;letter-spacing:-.015em}
+h1,h2,h3{font-family:var(--titulos);font-weight:700;line-height:1.1;letter-spacing:-.005em;word-spacing:.08em;font-variant-numeric:lining-nums;margin:0;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:var(--t-1);line-height:.95;letter-spacing:-.01em}
 h2{font-size:var(--t-2)}
 h3{font-size:var(--t-3)}
 p{margin:0;text-wrap:pretty;overflow-wrap:break-word}
@@ -20,7 +21,7 @@ time,dd{font-variant-numeric:tabular-nums}
 dl,dd{margin:0}
 abbr[title]{text-decoration:none}
 :focus-visible{outline:3px solid var(--tinta);outline-offset:3px;border-radius:2px}
-:is(.barra-sitio,.pie,.portada,.encabezado,.jovenes-portada) :focus-visible{outline-color:var(--luz)}
+:is(.barra-sitio,.pie) :focus-visible{outline-color:var(--luz)}
 
 .in{width:min(var(--ancho),100% - var(--margen)*2);margin-inline:auto}
 .seccion{padding-block:var(--e-seccion)}
@@ -30,7 +31,7 @@ abbr[title]{text-decoration:none}
 .firme{display:inline-grid;justify-items:center}
 .firme::after{content:attr(data-texto) / "";height:0;overflow:hidden;visibility:hidden;font-weight:700}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.saltar{position:fixed;left:1rem;top:-6rem;z-index:20;background:var(--luz);color:var(--negro);padding:.75rem 1.25rem;font-weight:600}
+.saltar{position:fixed;left:1rem;top:-6rem;z-index:20;background:var(--acento);color:var(--marfil);padding:.75rem 1.25rem;font-weight:600}
 .saltar:focus{top:1rem}
 
 @media (prefers-reduced-motion:reduce){
