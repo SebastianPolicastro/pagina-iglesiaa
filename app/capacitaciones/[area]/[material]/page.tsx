@@ -7,6 +7,7 @@ import { AREAS } from "@/lib/areas";
 import { examenesDe } from "@/lib/examenes";
 import Icono from "@/app/ui/Icono";
 import Acciones from "../Acciones";
+import { TermineDeLeer } from "../Leido";
 import Visor from "./Visor";
 
 export const metadata = { title: "Material de capacitación" };
@@ -23,5 +24,7 @@ export default async function Page({ params }: { params: Promise<{ area: string;
       <div><Link className="volver" href={`/capacitaciones/${area}`}><Icono nombre="anterior" />Capacitaciones para {info.nombre.toLowerCase()}</Link><h1>{m.title}</h1></div>
       <a className="btn linea" href={src} download={`${m.title}.pdf`}><Icono nombre="archivo" />Descargar PDF</a></div></div>
     <div className="lectura-cuerpo"><div className="in"><Visor src={src} /></div></div>
-    {examenes.length > 0 && <section className="in lectura-examen"><h2>¿Terminaste de leer?</h2><Acciones id={m.id} titulo={m.title} examenes={examenes} /></section>}</>;
+    <section className="in lectura-examen"><h2>¿Terminaste de leer?</h2>
+      {examenes.length > 0 && <Acciones id={m.id} titulo={m.title} examenes={examenes} />}
+      <TermineDeLeer id={m.id} volver={`/capacitaciones/${area}`} principal={!examenes.length} /></section></>;
 }

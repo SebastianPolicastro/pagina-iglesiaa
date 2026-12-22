@@ -190,6 +190,8 @@
 .btn.hecho{border-color:var(--luz);background:var(--luz-suave)}
 .examen-pregunta{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:var(--e-1) var(--e-3);padding:var(--e-2) var(--e-3);border-radius:var(--radio);background:var(--niebla)}
 .examen-pregunta p{margin-right:auto;font-weight:600}
+.leido,.material-texto .leido{display:flex;align-items:center;gap:var(--e-1);color:var(--negro);font-weight:600}
+.lectura-examen .acciones p:not(.leido){color:var(--gris)}
 .material-texto{flex:1 1 20rem;min-width:0;overflow-wrap:break-word}
 .materiales h2{font-size:var(--t-3)}
 .material-texto p{max-width:var(--lectura);margin-top:var(--e-1);color:var(--gris);white-space:pre-line}

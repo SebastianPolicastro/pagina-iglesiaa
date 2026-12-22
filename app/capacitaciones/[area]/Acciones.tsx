@@ -1,26 +1,11 @@
 "use client";
-import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import Icono from "@/app/ui/Icono";
+import { anotar, useMarcas } from "./marcas";
 
-// Google Forms no le avisa al sitio cuando alguien termina. Por eso, al volver, se pregunta, y la respuesta queda guardada en este dispositivo.
-type Estado = { abierto?: boolean; hecho?: boolean };
-const CLAVE = "examenes", CAMBIO = "examenes-cambio";
-let memoria = "{}";
-const leer = () => { try { return localStorage.getItem(CLAVE) ?? "{}"; } catch { return memoria; } };
-const interpretar = (texto: string): Record<string, Estado> => { try { return JSON.parse(texto) ?? {}; } catch { return {}; } };
-const anotar = (id: string, estado: Estado) => {
-  memoria = JSON.stringify({ ...interpretar(leer()), [id]: estado });
-  try { localStorage.setItem(CLAVE, memoria); } catch { /* Sin almacenamiento, vale mientras la página esté abierta. */ }
-  window.dispatchEvent(new Event(CAMBIO));
-};
-const escuchar = (avisar: () => void) => {
-  window.addEventListener("storage", avisar); window.addEventListener(CAMBIO, avisar);
-  return () => { window.removeEventListener("storage", avisar); window.removeEventListener(CAMBIO, avisar); };
-};
-
+// Google Forms no le avisa al sitio cuando alguien termina. Por eso, al volver, se pregunta.
 export default function Acciones({ id, titulo, examenes, ver }: { id: string; titulo: string; examenes: string[]; ver?: string }) {
-  const estados = interpretar(useSyncExternalStore(escuchar, leer, () => "{}"));
+  const estados = useMarcas();
   const lista = examenes.map((url, i) => ({ url, clave: examenes.indexOf(url) === i ? `${id} ${url}` : `${id} ${url} ${i + 1}`, enlace: `examen-${id}-${i}`, nombre: examenes.length > 1 ? `examen ${i + 1}` : "examen" }));
   const responder = (clave: string, enlace: string, hecho: boolean) => { anotar(clave, { hecho }); document.getElementById(enlace)?.focus(); };
   return <>
