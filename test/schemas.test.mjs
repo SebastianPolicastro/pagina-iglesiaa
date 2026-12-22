@@ -69,8 +69,8 @@ test("keeps material descriptions optional and bounded", () => {
   assert.equal(descriptionSchema.safeParse("x".repeat(1001)).success, false);
 });
 
-test("accepts several exams and drops empty or repeated links", () => {
-  assert.deepEqual(examsSchema.parse(["https://forms.gle/uno", "", "https://forms.gle/dos", "https://forms.gle/uno"]), ["https://forms.gle/uno", "https://forms.gle/dos"]);
+test("accepts several exams and drops only the empty links", () => {
+  assert.deepEqual(examsSchema.parse(["https://forms.gle/uno", "", "https://forms.gle/dos", "https://forms.gle/uno"]), ["https://forms.gle/uno", "https://forms.gle/dos", "https://forms.gle/uno"]);
   assert.equal(examsSchema.safeParse(["https://forms.gle/uno", "https://example.com"]).success, false);
   assert.equal(examsSchema.safeParse(Array(6).fill("")).success, false);
 });

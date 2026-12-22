@@ -21,7 +21,7 @@ const escuchar = (avisar: () => void) => {
 
 export default function Acciones({ id, titulo, examenes, ver }: { id: string; titulo: string; examenes: string[]; ver?: string }) {
   const estados = interpretar(useSyncExternalStore(escuchar, leer, () => "{}"));
-  const lista = examenes.map((url, i) => ({ url, clave: `${id} ${url}`, enlace: `examen-${id}-${i}`, nombre: examenes.length > 1 ? `examen ${i + 1}` : "examen" }));
+  const lista = examenes.map((url, i) => ({ url, clave: examenes.indexOf(url) === i ? `${id} ${url}` : `${id} ${url} ${i + 1}`, enlace: `examen-${id}-${i}`, nombre: examenes.length > 1 ? `examen ${i + 1}` : "examen" }));
   const responder = (clave: string, enlace: string, hecho: boolean) => { anotar(clave, { hecho }); document.getElementById(enlace)?.focus(); };
   return <>
     <div className={`acciones${examenes.length > 1 ? " varios" : ""}`}>

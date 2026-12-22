@@ -4,6 +4,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Aviso } from "@/app/ui/Mensajes";
 
 type Documento = { doc: PDFDocumentProxy; proporcion: string };
+type Abierto = Documento & { vertical: boolean };
 
 const PARTE = 131072;
 // Pide un tramo del archivo. Si el servidor responde con el archivo entero, `total` queda vacío.
@@ -15,7 +16,7 @@ async function pedir(src: string, desde: number, hasta: number, signal: AbortSig
 
 // Muestra el PDF pidiendo solo las partes que hacen falta: la primera página aparece sin bajar el archivo entero.
 export default function Visor({ src }: { src: string }) {
-  const [documento, setDocumento] = useState<Documento | null>(null), [error, setError] = useState(false), [actual, setActual] = useState(1);
+  const [documento, setDocumento] = useState<Abierto | null>(null), [error, setError] = useState(false), [actual, setActual] = useState(1);
   useEffect(() => {
     let vivo = true, cerrar = () => {};
     const corte = new AbortController();
@@ -35,18 +36,18 @@ export default function Visor({ src }: { src: string }) {
       }
       const origen = inicio.total ? { range: new Partes(inicio.total, inicio.datos) } : { data: inicio.datos };
       const tarea = pdfjs.getDocument({ ...origen, rangeChunkSize: PARTE, disableAutoFetch: true, disableStream: true, useWasm: false, wasmUrl: "/pdfjs/", standardFontDataUrl: "/pdfjs/" });
-      cerrar = () => { void tarea.destroy(); };
+      cerrar = () => { tarea.destroy().catch(() => {}); };
       const doc = await tarea.promise, { width, height } = (await doc.getPage(1)).getViewport({ scale: 1 });
-      if (vivo) setDocumento({ doc, proporcion: `${width} / ${height}` });
+      if (vivo) setDocumento({ doc, proporcion: `${width} / ${height}`, vertical: height > width });
     })().catch(fallar);
     return () => { vivo = false; corte.abort(); cerrar(); };
   }, [src]);
 
   if (error) return <Aviso tono="error">No se pudo mostrar el material acá. <a href={src} target="_blank">Abrir el PDF</a></Aviso>;
   if (!documento) return <div className="visor-espera" role="status"><div className="progreso" />Abriendo el material…</div>;
-  const total = documento.doc.numPages;
-  return <div className="visor">
-    {Array.from({ length: total }, (_, i) => <Pagina key={i} {...documento} numero={i + 1} total={total} alVer={setActual} />)}
+  const { doc, proporcion, vertical } = documento, total = doc.numPages;
+  return <div className={vertical ? "visor vertical" : "visor"}>
+    {Array.from({ length: total }, (_, i) => <Pagina key={i} doc={doc} proporcion={proporcion} numero={i + 1} total={total} alVer={setActual} />)}
     <p className="visor-cuenta" aria-hidden="true">{actual} / {total}</p></div>;
 }
 
