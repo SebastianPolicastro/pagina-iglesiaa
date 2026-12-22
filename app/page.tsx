@@ -30,6 +30,8 @@ export default function Inicio() {
       <div>{historia.map((parrafo, i) => <p key={i}>{parrafo}</p>)}</div>
     </div></section>
 
+    <section className="lema" aria-label="Nuestro lema"><p className="in">{sitio.lema.map(frase => <span key={frase}>{frase} </span>)}</p></section>
+
     {/* Llega después que el resto: la portada no espera a la base */}
     <Suspense><Proximo /></Suspense>
 

@@ -29,6 +29,16 @@
   .portada .btn{padding-inline:.5rem}.portada .btn .icono{display:none}
 }
 /* El próximo encuentro del calendario: toda la fila es el enlace */
+/* El lema avanza: en escritorio cada frase arranca un paso más adelante */
+.lema{overflow:hidden;background:var(--negro);color:var(--blanco);padding-block:var(--e-seccion)}
+.lema p{font:var(--cartel);font-size:min(10.5vw,6rem);font-stretch:62%;line-height:1;letter-spacing:-.01em;word-spacing:.07em}
+.lema span{display:block}
+.lema span:last-child{color:var(--luz)}
+@media (min-width:60rem){
+  .lema span:nth-child(2){margin-left:min(10vw,9rem)}
+  .lema span:nth-child(3){margin-left:min(20vw,18rem)}
+}
+
 .proximo-inicio{padding-top:var(--e-seccion)}
 .proximo-inicio h2{font-size:var(--t-medio)}
 .proximo-inicio a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e-2) var(--e-3);margin-top:var(--e-2);padding-block:var(--e-3) var(--e-4);border-block:2px solid var(--negro);text-decoration:none}
