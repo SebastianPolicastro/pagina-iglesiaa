@@ -1,0 +1,35 @@
+import { db, fechaBreve } from "@/lib/db";
+import { activeSessions } from "@/lib/auth";
+import { revocarSesion } from "./actions";
+import BotonEnviar from "../ui/BotonEnviar";
+
+const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró" };
+const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", session: "una sesión" };
+
+// Sesiones abiertas y últimos cambios. Muestra emails y títulos en lugar de códigos internos cuando existen.
+export default async function Registro() {
+  const [sesiones, cambios] = await Promise.all([activeSessions(), db.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 20 })]);
+  const ids = cambios.map(c => c.entityId), donde = { where: { id: { in: ids } }, select: { id: true, title: true } };
+  const [admins, ...contenidos] = await Promise.all([
+    db.admin.findMany({ where: { id: { in: [...sesiones.map(s => s.subject), ...cambios.map(c => c.actorId)] } }, select: { id: true, email: true } }),
+    db.material.findMany(donde), db.post.findMany(donde), db.event.findMany(donde),
+  ]);
+  const email = new Map(admins.map(a => [a.id, a.email])), titulo = new Map(contenidos.flat().map(c => [c.id, c.title]));
+  return <div className="panel-registro">
+    <section><h2>Sesiones activas</h2>
+      {!sesiones.length && <p>No hay sesiones activas.</p>}
+      {sesiones.map(s => <form className="item" action={revocarSesion} key={s.id}>
+        <input type="hidden" name="sessionId" value={s.id} />
+        <div className="info"><b>{s.role === "admin" ? email.get(s.subject) ?? s.subject : "Líderes"}</b><small>{s.role === "admin" ? "Administrador" : "Acceso con clave compartida"}</small><small>Desde el {fechaBreve(s.createdAt)}, vence el {fechaBreve(s.expiresAt)}</small></div>
+        <BotonEnviar className="btn linea chico" enviando="Cerrando…" aria-label={`Cerrar la sesión de ${s.role === "admin" ? email.get(s.subject) ?? s.subject : "Líderes"}`}>Cerrar</BotonEnviar>
+      </form>)}
+    </section>
+    <section><h2>Actividad reciente</h2>
+      {!cambios.length && <p>Todavía no hay actividad registrada.</p>}
+      {cambios.map(c => <div className="item" key={c.id} title={`Código ${c.entityId}`}>
+        <div className="info"><b>{ACCIONES[c.action] ?? c.action} {ENTIDADES[c.entity] ?? c.entity}{titulo.has(c.entityId) && `: ${titulo.get(c.entityId)}`}</b>
+          <small>{email.get(c.actorId) ?? c.actorId}, {fechaBreve(c.createdAt)}</small></div>
+      </div>)}
+    </section>
+  </div>;
+}

@@ -1,28 +1,36 @@
 "use client";
-import { upload } from "@vercel/blob/client";
 import { useState } from "react";
 import { guardarPdf } from "./actions";
-import { AREAS } from "@/lib/areas";
-import { titleSchema } from "@/lib/schemas.mjs";
+import Areas from "./Areas";
+import Icono from "../ui/Icono";
+import { Aviso } from "../ui/Mensajes";
 export default function SubirPdf() {
-  const [estado, setEstado] = useState("");
+  const [estado, setEstado] = useState(""), [archivo, setArchivo] = useState("");
+  const subiendo = estado === "Subiendo…", listo = estado.startsWith("Listo");
   async function subir(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget, f = new FormData(form), file = f.get("file") as File;
     if (!file || file.size > 25 * 1024 * 1024 || file.size < 5 || !file.name.toLowerCase().endsWith(".pdf")) { setEstado("Elegí un PDF de hasta 25 MB."); return; }
+    setEstado("Subiendo…");
+    // Se descargan recién al subir: así Gestión abre más liviana.
+    let titleSchema, upload;
+    try { [{ titleSchema }, { upload }] = await Promise.all([import("@/lib/schemas.mjs"), import("@vercel/blob/client")]); }
+    catch { setEstado("No se pudo preparar la subida. Revisá la conexión y probá de nuevo."); return; }
     if (!titleSchema.safeParse(f.get("title")).success) { setEstado("El título es obligatorio y admite hasta 160 caracteres."); return; }
     try {
-      setEstado("Subiendo…");
       const blob = await upload(`pdfs/${crypto.randomUUID()}.pdf`, file, { access: "private", handleUploadUrl: "/api/subir", contentType: "application/pdf" });
       await guardarPdf(String(f.get("title")), String(f.get("area")), blob.pathname, String(f.get("formUrl") ?? ""));
-      form.reset(); setEstado("Listo: el material ya está publicado.");
+      form.reset(); setArchivo(""); setEstado("Listo: el material ya está publicado.");
     } catch { setEstado("No se pudo subir. Revisá que sea un PDF de hasta 25 MB y que el almacenamiento (Blob) esté configurado."); }
   }
-  return <form className="card" onSubmit={subir}><h2>Subir material</h2>
-    <label>Título del material<input name="title" maxLength={160} required /></label>
-    <p>¿Para quién es?</p><fieldset className="opciones">
-      {AREAS.map((a, i) => <label key={a.id}><input type="radio" name="area" value={a.id} required={i === 0} />{a.nombre}</label>)}</fieldset>
-    <label>Archivo PDF<input type="file" name="file" accept="application/pdf" required /></label>
-    <label>Link del examen en Google Forms (opcional)<input type="url" name="formUrl" pattern="https://(forms\.gle/|docs\.google\.com/forms/).*" title="Pegá el link de Google Forms" /></label>
-    <button className="btn" disabled={estado === "Subiendo…"}>Subir material</button><p role="status">{estado}</p></form>;
+  return <form className="formulario panel-form" onSubmit={subir} aria-busy={subiendo}><h2>Subir material</h2>
+    <div className="campo"><label htmlFor="material-titulo">Título del material</label><input id="material-titulo" name="title" maxLength={160} required /></div>
+    <Areas />
+    <div className="campo"><label htmlFor="material-archivo">Archivo PDF</label><small id="material-ayuda">Hasta 25 MB.</small>
+      <div className="archivo"><b aria-hidden="true"><Icono nombre="archivo" />Elegir archivo</b><span id="material-elegido">{archivo || "Todavía no elegiste un archivo."}</span>
+        <input id="material-archivo" type="file" name="file" accept="application/pdf" aria-describedby="material-ayuda material-elegido" onChange={e => setArchivo(e.currentTarget.files?.[0]?.name ?? "")} required /></div></div>
+    <div className="campo"><label htmlFor="material-examen">Link del examen en Google Forms (opcional)</label><input id="material-examen" type="url" name="formUrl" pattern="https://(forms\.gle/|docs\.google\.com/forms/).*" title="Pegá el link de Google Forms" /></div>
+    <button className="btn" disabled={subiendo}>{subiendo ? "Subiendo…" : "Subir material"}</button>
+    {subiendo && <div className="progreso" role="status"><span className="oculto">Subiendo el archivo</span></div>}
+    {estado && !subiendo && <Aviso tono={listo ? "listo" : "error"}>{estado}</Aviso>}</form>;
 }

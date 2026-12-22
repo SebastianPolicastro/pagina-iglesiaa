@@ -1,13 +1,37 @@
+import { Suspense } from "react";
+import Link from "next/link";
 import { sitio } from "@/lib/sitio";
-import Image from "next/image";
+import { agenda } from "@/lib/horarios";
+import { mapa } from "@/lib/enlaces";
+import Icono from "./ui/Icono";
+import Proximo from "./ui/Proximo";
+import Puerta from "./ui/Puerta";
+
+// Un renglón en blanco en el texto de la historia separa párrafos; el primero se lee más grande.
+const historia = sitio.historia.split(/\n\s*\n/);
+const reuniones = agenda.flatMap(({ dia, horas }) => horas.filter(([, que]) => que.startsWith("Reunión")).map(([hora, que]) => ({ dia, hora, que })));
 
 export default function Inicio() {
   return <>
-    <section className="oscuro"><div className="in dos"><div><h1>Bienvenidos a casa</h1><p>{sitio.presentacion}</p>
-      <a className="btn" href="/horarios">Ver horarios</a>
-      <a className="btn linea" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(sitio.direccion)}`} target="_blank" rel="noreferrer">Cómo llegar</a></div>
-      <div className="arco"><Image src="/puerta.webp" alt="" width={437} height={545} priority sizes="(max-width: 600px) 220px, 340px" /></div></div></section>
-    <section><div className="in angosto portada"><h2>Nuestra historia</h2><p>{sitio.historia}</p>
-      <p className="bajada">Si es tu primera vez, acercate: va a haber alguien para recibirte. También nos reunimos en células.</p></div></section>
+    <section className="portada"><div className="in">
+      <div className="portada-texto"><h1>Bienvenidos a&nbsp;casa</h1><p>{sitio.presentacion}</p>
+        <div className="acciones"><Link className="btn" href="/horarios">Ver horarios</Link>
+          <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a></div></div>
+      <Puerta luz />
+    </div></section>
+
+    <section className="historia" aria-labelledby="historia"><div className="in">
+      <h2 id="historia">Nuestra historia</h2>
+      <div>{historia.map((parrafo, i) => <p key={i}>{parrafo}</p>)}</div>
+    </div></section>
+
+    {/* Llega después que el resto: la portada no espera a la base */}
+    <Suspense><Proximo /></Suspense>
+
+    <section className="primera-vez"><div className="in">
+      <p className="primera-vez-texto">Si es tu primera vez, acercate: va a haber alguien para recibirte. También nos reunimos en células.</p>
+      <div><ul>{reuniones.map(({ dia, hora, que }) => <li key={dia}><span><b>{dia}</b>{que}</span><time>{hora} <small>hs</small></time></li>)}</ul>
+        <Link className="ver-mas" href="/horarios">Todos los horarios<Icono nombre="siguiente" /></Link></div>
+    </div></section>
   </>;
 }

@@ -1,6 +1,14 @@
+import Link from "next/link";
 import { AREAS } from "@/lib/areas";
+import Encabezado from "@/app/ui/Encabezado";
+import Vano from "@/app/ui/Vano";
+
+export const metadata = { title: "Capacitaciones" };
+
+// Cuatro puertas iguales sobre un piso de luz. La de líderes pide clave: es la única cerrada.
 export default function Capacitaciones() {
-  return <><section className="oscuro portada"><div className="in"><h1>Capacitaciones</h1><p className="bajada">Crecer en la fe, paso a paso.</p></div></section>
-    <section><div className="in dos puertas cuatro">{AREAS.map(a =>
-      <a key={a.slug} href={`/capacitaciones/${a.slug}`}><h2>{a.nombre}</h2>{a.texto}</a>)}</div></section></>;
+  return <><Encabezado titulo="Capacitaciones" bajada="Crecer en la fe, paso a paso." />
+    <div className="grupos"><ul className="in">{AREAS.map(a => <li key={a.slug}>
+      <Link href={`/capacitaciones/${a.slug}`} prefetch={false} className={a.id === "LIDERES" ? "con-clave" : undefined}>
+        <Vano cerrado={a.id === "LIDERES"} /><div><h2>{a.nombre}</h2><p>{a.texto}</p></div></Link></li>)}</ul></div></>;
 }

@@ -1,7 +1,8 @@
+import Link from "next/link";
+import Acceso from "./ui/Acceso";
+
+export const metadata = { title: "Página no encontrada" };
+
 export default function NotFound() {
-  return <section className="oscuro portada"><div className="in angosto">
-    <h1>No encontramos esa pagina</h1>
-    <p>Puede que el enlace haya cambiado.</p>
-    <a className="btn" href="/">Volver al inicio</a>
-  </div></section>;
+  return <Acceso cerrada titulo="No encontramos esa página" bajada="Puede que el enlace haya cambiado."><Link className="btn" href="/">Volver al inicio</Link></Acceso>;
 }

@@ -1,8 +1,12 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { AREAS } from "@/lib/areas";
 import { actualizar } from "../../../actions";
+import Areas from "../../../Areas";
+import BotonEnviar from "@/app/ui/BotonEnviar";
+import Icono from "@/app/ui/Icono";
+import { Aviso } from "@/app/ui/Mensajes";
+export const metadata = { title: "Editar" };
 const local = (d: Date) => d.toLocaleString("sv-SE", { timeZone: "America/Argentina/Buenos_Aires" }).slice(0, 16).replace(" ", "T");
 export default async function Editar({ params, searchParams }: { params: Promise<{ tipo: string; id: string }>; searchParams: Promise<{ error?: string }> }) {
   await requireAdmin();
@@ -13,14 +17,17 @@ export default async function Editar({ params, searchParams }: { params: Promise
   const p = tipo === "anuncio" ? await db.post.findUnique({ where: { id } }) : null;
   const e = tipo === "evento" ? await db.event.findUnique({ where: { id } }) : null;
   if (!m && !p && !e) notFound();
-  return <section><div className="in angosto"><h1>Editar</h1>
-    {(await searchParams).error && <p role="alert">Ese link no es de Google Forms.</p>}
-    <form className="card" action={actualizar}><input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="id" value={id} /><input type="hidden" name="volver" value={volver} />
-      <label>Título<input name="title" defaultValue={(m ?? p ?? e)!.title} required /></label>
-      {m && <><p>¿Para quién es?</p><fieldset className="opciones">{AREAS.map(a => <label key={a.id}><input type="radio" name="area" value={a.id} defaultChecked={m.area === a.id} />{a.nombre}</label>)}</fieldset>
-        <label>Link del examen (Google Forms)<input type="url" name="formUrl" defaultValue={m.formUrl ?? ""} /></label></>}
-      {p && <label>Texto<textarea name="body" rows={6} maxLength={10000} defaultValue={p.body} required /></label>}
-      {e && <><label>Fecha y hora<input type="datetime-local" name="start" defaultValue={local(e.start)} required /></label>
-        <label>Descripción corta<input name="body" maxLength={1000} defaultValue={e.note} /></label></>}
-      <button className="btn">Guardar cambios</button><a className="btn linea" href={volver}>Cancelar</a></form></div></section>;
+  const { error } = await searchParams;
+  return <section className="panel"><div className="in panel-editar">
+    <a className="volver" href={volver}><Icono nombre="anterior" />Volver a Gestión</a>
+    <h1>Editar {tipo}</h1>
+    {error && <Aviso tono="error">Ese link no es de Google Forms.</Aviso>}
+    <form className="formulario panel-form" action={actualizar}><input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="id" value={id} /><input type="hidden" name="volver" value={volver} />
+      <div className="campo"><label htmlFor="titulo">Título</label><input id="titulo" name="title" maxLength={160} defaultValue={(m ?? p ?? e)!.title} required /></div>
+      {m && <><Areas actual={m.area} />
+        <div className="campo"><label htmlFor="examen">Link del examen (Google Forms)</label><input id="examen" type="url" name="formUrl" defaultValue={m.formUrl ?? ""} /></div></>}
+      {p && <div className="campo"><label htmlFor="texto">Texto</label><textarea id="texto" name="body" rows={10} maxLength={10000} defaultValue={p.body} required /></div>}
+      {e && <><div className="campo"><label htmlFor="inicio">Fecha y hora</label><input id="inicio" type="datetime-local" name="start" defaultValue={local(e.start)} required /></div>
+        <div className="campo"><label htmlFor="nota">Descripción corta</label><input id="nota" name="body" maxLength={1000} defaultValue={e.note} /></div></>}
+      <div className="acciones"><BotonEnviar enviando="Guardando…">Guardar cambios</BotonEnviar><a className="btn linea" href={volver}>Cancelar</a></div></form></div></section>;
 }

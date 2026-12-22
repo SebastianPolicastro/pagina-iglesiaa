@@ -5,6 +5,10 @@ import { login } from "@/lib/auth";
 import { clearLoginFailures, loginBlocked, recordLoginFailure } from "@/lib/login-guard";
 import { emailSchema, passwordSchema } from "@/lib/schemas.mjs";
 import PasswordInput from "@/app/PasswordInput";
+import Acceso from "@/app/ui/Acceso";
+import BotonEnviar from "@/app/ui/BotonEnviar";
+import { Aviso } from "@/app/ui/Mensajes";
+export const metadata = { title: "Ingresar a Gestión" };
 const DUMMY_HASH = "$2b$12$l9PCwpPGFbDnZDtd6/0BPeZm//7ntev8whEryNng1SF3rinIa0Hkm";
 async function entrar(f: FormData) {
   "use server";
@@ -25,9 +29,10 @@ async function entrar(f: FormData) {
   redirect("/admin");
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  return <section><form className="in angosto login-card" action={entrar}><h1>Gestión</h1><p>Ingresá con tu usuario y contraseña.</p>
-    {(await searchParams).error && <p role="alert">Email o contraseña incorrectos.</p>}
-    <label>Email<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
-    <label htmlFor="admin-password">Contraseña</label><PasswordInput id="admin-password" name="password" autoComplete="current-password" minLength={12} maxLength={72} required />
-    <button className="btn">Ingresar</button></form></section>;
+  const { error } = await searchParams;
+  return <Acceso titulo="Gestión" bajada="Ingresá con tu usuario y contraseña."><form className="formulario" action={entrar}>
+    {error && <Aviso id="admin-error" tono="error">Email o contraseña incorrectos.</Aviso>}
+    <div className="campo"><label htmlFor="admin-email">Email</label><input id="admin-email" name="email" type="email" autoComplete="username" maxLength={254} required aria-invalid={error ? true : undefined} aria-describedby={error ? "admin-error" : undefined} autoFocus={!!error} /></div>
+    <div className="campo"><label htmlFor="admin-password">Contraseña</label><PasswordInput id="admin-password" name="password" autoComplete="current-password" minLength={12} maxLength={72} required /></div>
+    <BotonEnviar enviando="Ingresando…">Ingresar</BotonEnviar></form></Acceso>;
 }

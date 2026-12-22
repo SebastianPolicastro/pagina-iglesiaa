@@ -3,6 +3,10 @@ import { login } from "@/lib/auth";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { clearLoginFailures, loginBlocked, recordLoginFailure } from "@/lib/login-guard";
 import PasswordInput from "@/app/PasswordInput";
+import Acceso from "@/app/ui/Acceso";
+import BotonEnviar from "@/app/ui/BotonEnviar";
+import { Aviso } from "@/app/ui/Mensajes";
+export const metadata = { title: "Acceso para líderes" };
 async function entrar(f: FormData) {
   "use server";
   const configured = process.env.LIDERES_CLAVE ?? "";
@@ -19,9 +23,10 @@ async function entrar(f: FormData) {
   redirect("/capacitaciones/lideres");
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  if (!process.env.LIDERES_CLAVE) return <section><div className="in angosto"><h1>Acceso no disponible</h1><p>El acceso para lideres necesita configuracion.</p></div></section>;
-  return <section><form className="in angosto login-card" action={entrar}><h1>Acceso para líderes</h1>
-    {(await searchParams).error && <p role="alert">La clave no es correcta.</p>}
-    <label htmlFor="leaders-password">Clave de lideres</label><PasswordInput id="leaders-password" name="clave" autoComplete="current-password" maxLength={1024} required />
-    <button className="btn">Ingresar</button></form></section>;
+  if (!process.env.LIDERES_CLAVE) return <Acceso titulo="Acceso no disponible" bajada="El acceso para líderes necesita configuración." />;
+  const { error } = await searchParams;
+  return <Acceso titulo="Acceso para líderes"><form className="formulario" action={entrar}>
+    {error && <Aviso id="leaders-error" tono="error">La clave no es correcta.</Aviso>}
+    <div className="campo"><label htmlFor="leaders-password">Clave de líderes</label><PasswordInput id="leaders-password" name="clave" autoComplete="current-password" maxLength={1024} required aria-invalid={error ? true : undefined} aria-describedby={error ? "leaders-error" : undefined} autoFocus={!!error} /></div>
+    <BotonEnviar enviando="Ingresando…">Ingresar</BotonEnviar></form></Acceso>;
 }

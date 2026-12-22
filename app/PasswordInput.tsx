@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type InputHTMLAttributes } from "react";
+import Icono from "./ui/Icono";
 
 type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 
@@ -13,8 +14,7 @@ export default function PasswordInput(props: Props) {
       className="password-toggle"
       type="button"
       aria-label={visible ? "Ocultar contraseña" : "Mostrar contraseña"}
-      aria-pressed={visible}
       onClick={() => setVisible((value) => !value)}
-    >{visible ? "Ocultar" : "Mostrar"}</button>
+    ><Icono nombre={visible ? "ocultar" : "ver"} /></button>
   </span>;
 }

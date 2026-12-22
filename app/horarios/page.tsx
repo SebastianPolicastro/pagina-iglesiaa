@@ -1,17 +1,21 @@
-const agenda: [string, string, string[][]][] = [
-  ["Miércoles", "Todas las semanas", [["20:30", "Reunión"]]],
-  ["Viernes", "2 veces al mes", [["19:30", "Adolescentes"], ["21:00", "Jóvenes"]]],
-  ["Sábados", "Todas las semanas", [["18:00", "Oración"], ["18:30", "Merienda"], ["19:30", "Reunión general"]]],
-];
+import Link from "next/link";
+import { agenda, mensuales } from "@/lib/horarios";
+import Encabezado from "@/app/ui/Encabezado";
+
+export const metadata = { title: "Horarios y cultos" };
+
+const general = (que: string) => que.startsWith("Reunión");
+
+// Primero, las dos reuniones generales en grande. Debajo, lo que pasa el resto de la semana y del mes.
 export default function Horarios() {
-  return <>
-    <section className="oscuro portada"><div className="in"><h1>Horarios y cultos</h1><p className="bajada">Hay un lugar para vos. Te esperamos.</p></div></section>
-    <section className="piedra"><div className="in"><div className="hoja">
-      {agenda.map(([dia, cada, horas]) => <div className="renglon" key={dia}>
-        <div><h2>{dia}</h2><small>{cada}</small></div>
-        <ul>{horas.map(([h, t]) => <li key={h}><time>{h} hs</time><span>{t}</span></li>)}</ul></div>)}
-      <p className="nota"><strong>Cada mes:</strong> Santa Cena el primer sábado y ayuno congregacional el primer domingo.<br />
-        La fecha de los viernes puede variar: <a href="/calendario">mirá el calendario</a>.</p>
-    </div></div></section>
-  </>;
+  return <div className="horarios"><Encabezado titulo="Horarios y cultos" bajada="Hay un lugar para vos. Te esperamos." />
+    <div className="generales">{agenda.flatMap(({ dia, cada, horas }) => horas.filter(([, que]) => general(que)).map(([hora, que]) => <section key={dia}>
+      <h2>{dia}</h2><p className="hora"><time>{hora}</time><small>hs</small></p><p><b>{que}</b><br />{cada}</p></section>))}</div>
+    <div className="in resto">
+      {agenda.map(({ dia, cada, varia, horas }) => ({ dia, cada, varia, otras: horas.filter(([, que]) => !general(que)), previas: horas.some(([, que]) => general(que)) })).filter(d => d.otras.length).map(({ dia, cada, varia, otras, previas }) => <section key={dia}>
+        <h2>{previas ? `${dia}, antes de la reunión` : `${dia}, ${cada}`}</h2>
+        <ul>{otras.map(([hora, que]) => <li key={hora}><time>{hora}<small> hs</small></time><span>{que}</span></li>)}</ul>
+        {varia && <p>La fecha puede variar: <Link href="/calendario">mirá el calendario</Link>.</p>}</section>)}
+      <section><h2>Una vez al mes</h2><dl>{mensuales.map(([cuando, que]) => <div key={que}><dt>{cuando}</dt><dd>{que}</dd></div>)}</dl></section>
+    </div></div>;
 }

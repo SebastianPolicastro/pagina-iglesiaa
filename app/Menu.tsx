@@ -1,13 +1,40 @@
 "use client";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-const menu = [["/", "Inicio"], ["/horarios", "Horarios"], ["/capacitaciones", "Capacitaciones"], ["/jovenes", "Jóvenes"], ["/anuncios", "Anuncios"], ["/calendario", "Calendario"], ["/admin", "Gestión"]];
+import { useEffect, useRef, useState } from "react";
+import { secciones } from "@/lib/enlaces";
+import Icono from "./ui/Icono";
+
 export default function Menu() {
   const ruta = usePathname();
   const [abierto, setAbierto] = useState(false);
+  const boton = useRef<HTMLButtonElement>(null), nav = useRef<HTMLElement>(null);
+  const cerrar = () => setAbierto(false);
+  const actual = (href: string) => (href === "/" ? ruta === href : ruta.startsWith(href)) ? "page" as const : undefined;
+
+  useEffect(() => {
+    if (!abierto) return;
+    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { setAbierto(false); boton.current?.focus(); } };
+    const foco = (e: FocusEvent) => { const t = e.target as Node; if (!nav.current?.contains(t) && !boton.current?.contains(t)) setAbierto(false); };
+    const ancho = window.matchMedia("(min-width: 60rem)");
+    document.documentElement.classList.add("menu-abierto");
+    document.addEventListener("keydown", tecla);
+    document.addEventListener("focusin", foco);
+    ancho.addEventListener("change", cerrar);
+    return () => {
+      document.documentElement.classList.remove("menu-abierto");
+      document.removeEventListener("keydown", tecla);
+      document.removeEventListener("focusin", foco);
+      ancho.removeEventListener("change", cerrar);
+    };
+  }, [abierto]);
+
   return <>
-    <button className="hamburguesa" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>{abierto ? "Cerrar" : "Menú"}</button>
-    <nav className={abierto ? "abierto" : ""}>{menu.map(([h, t]) =>
-      <a key={h} href={h} aria-current={(h === "/" ? ruta === h : ruta.startsWith(h)) ? "page" : undefined}>{t}</a>)}</nav>
+    <button ref={boton} className="menu-boton" type="button" aria-expanded={abierto} aria-controls="menu-principal" onClick={() => setAbierto(!abierto)}>
+      <Icono nombre={abierto ? "cerrar" : "menu"} />{abierto ? "Cerrar" : "Menú"}</button>
+    <nav ref={nav} id="menu-principal" className={`menu${abierto ? " abierto" : ""}`} aria-label="Principal">
+      {secciones.map(({ href, nombre }) => <Link key={href} href={href} aria-current={actual(href)} onClick={cerrar}>{nombre}</Link>)}
+      <Link className="menu-gestion" href="/admin" prefetch={false} aria-current={actual("/admin")} onClick={cerrar}><Icono nombre="candado" />Gestión</Link>
+    </nav>
   </>;
 }

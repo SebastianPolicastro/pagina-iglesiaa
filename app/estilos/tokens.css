@@ -1,0 +1,48 @@
+/* Sistema de diseño. Los cambios de color, letra, espacio o radio se hacen acá.
+   Cortes de pantalla: 40rem (640px) para tablet y 60rem (960px) para escritorio. */
+:root{
+  /* Color: el negro y el blanco del logotipo, y la luz que sale por la puerta */
+  --negro:#000;
+  --tinta:#161616;
+  --gris:#595959;
+  --linea:#dcdcda;
+  --borde:#85857f;
+  --niebla:#f4f4f2;
+  --blanco:#fff;
+  --luz:#f4b72f;
+  --luz-suave:#fdf0cd;
+  --error:#b3261e;
+  --error-suave:#fcebe9;
+  --claro:#c8c8c4;          /* texto secundario sobre negro */
+  --linea-oscura:#3a3a38;   /* líneas sobre negro */
+
+  /* Letra: Archivo angosta para títulos (como la del logotipo), Libre Franklin para todo lo demás */
+  --titulos:var(--fuente-titulos),"Titulos en espera","Arial Narrow",sans-serif;
+  --textos:var(--fuente-textos),system-ui,sans-serif;
+  --t-chico:.9375rem;
+  --t-base:1.125rem;
+  --t-medio:clamp(1.25rem,1.1rem + .6vw,1.5rem);
+  --t-3:clamp(1.5rem,1.35rem + .6vw,1.875rem);
+  --t-2:clamp(2rem,1.6rem + 1.8vw,3rem);
+  --t-1:clamp(3rem,2.3rem + 5.2vw,6.75rem);
+  --t-portada:clamp(4rem,1.7rem + 11.5vw,8.25rem);
+  --cartel:800 1em/.88 var(--titulos);   /* títulos y horas grandes: la más angosta y pesada */
+
+  /* Espacio */
+  --e-1:.5rem;
+  --e-2:.75rem;
+  --e-3:1rem;
+  --e-4:1.5rem;
+  --e-5:2rem;
+  --e-6:3rem;
+  --e-7:4rem;
+  --e-seccion:clamp(3.5rem,2.5rem + 5vw,7rem);
+
+  --radio:4px;
+  --ancho:75rem;
+  --lectura:38rem;
+  --margen:clamp(1.25rem,.5rem + 3vw,3rem);
+  --alto-barra:5rem;
+  --sombra-dialogo:0 24px 64px #0006;
+  --mov:.2s ease-out;
+}
