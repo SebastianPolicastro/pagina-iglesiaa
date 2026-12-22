@@ -30,9 +30,9 @@ export default async function Page({ params }: Props) {
   await requireArea(clave);
   const lista = await db.material.findMany({ where: { area: clave }, orderBy: { date: "asc" } });
   return <><Encabezado className="con-vano" titulo={`Capacitaciones para ${info.nombre.toLowerCase()}`} bajada="Leé el material y después rendí el examen."
-      antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}><Vano /></Encabezado>
+      antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}
+      pie={clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}><Vano /></Encabezado>
     <section className="seccion"><div className="in">
-      {clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}
       {lista.length > 0 && <ul className="materiales">{lista.map(m => <li key={m.id}><Sello id={m.id} /><div className="material-texto"><h2>{m.title} <Leido id={m.id} /></h2>{m.description && <p>{m.description}</p>}</div>
         <Acciones id={m.id} titulo={m.title} examenes={examenesDe(m)} ver={`/capacitaciones/${info.slug}/${m.id}`} /></li>)}</ul>}
       {!lista.length && <Vacio titulo="Todavía no hay material cargado."><p><Link href="/capacitaciones">Ver las otras capacitaciones</Link></p></Vacio>}

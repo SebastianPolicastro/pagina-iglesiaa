@@ -15,7 +15,7 @@ export default function Horarios() {
       {agenda.map(({ dia, cada, varia, horas }) => ({ dia, cada, varia, otras: horas.filter(([, que]) => !general(que)), previas: horas.some(([, que]) => general(que)) })).filter(d => d.otras.length).map(({ dia, cada, varia, otras, previas }) => <section key={dia}>
         <h2>{previas ? `${dia}, antes de la reunión` : `${dia}, ${cada}`}</h2>
         <ul>{otras.map(([hora, que]) => <li key={hora}><time>{hora}<small> hs</small></time><span>{que}</span></li>)}</ul>
-        {varia && <p>La fecha puede variar: <Link href="/calendario">mirá el calendario</Link>.</p>}</section>)}
+        {varia && <p>La fecha puede variar: <Link className="junto" href="/calendario">mirá el calendario</Link>.</p>}</section>)}
       <section><h2>Una vez al mes</h2><dl>{mensuales.map(([cuando, que]) => <div key={que}><dt>{cuando}</dt><dd>{que}</dd></div>)}</dl></section>
     </div></div>;
 }

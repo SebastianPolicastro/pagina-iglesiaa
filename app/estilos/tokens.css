@@ -13,6 +13,7 @@
   --luz-suave:#fdf0cd;
   --error:#b3261e;
   --error-suave:#fcebe9;
+  --error-fuerte:#7d1710;    /* texto de error y rojo al pasar el puntero */
   --claro:#c8c8c4;          /* texto secundario sobre negro */
   --linea-oscura:#3a3a38;   /* líneas sobre negro */
 
@@ -37,6 +38,8 @@
   --e-6:3rem;
   --e-7:4rem;
   --e-seccion:clamp(3.5rem,2.5rem + 5vw,7rem);
+
+  --columnas:minmax(0,1fr) minmax(0,1.7fr);   /* eje común: fecha o título a la izquierda, contenido a la derecha */
 
   --radio:4px;
   --ancho:75rem;

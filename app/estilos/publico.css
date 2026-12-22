@@ -22,13 +22,12 @@
 .historia p:first-child{max-width:44rem;font-size:clamp(1.375rem,1.15rem + 1vw,1.875rem);line-height:1.4}
 .historia p+p{margin-top:var(--e-3)}
 .historia p:first-child+p{margin-top:var(--e-4)}
-@media (min-width:60rem){.historia .in{grid-template-columns:2fr 3fr;gap:var(--e-6)}}
+@media (min-width:60rem){.historia .in{grid-template-columns:var(--columnas);gap:var(--e-7)}}
 
 @media (max-width:39.99rem){
   .portada .acciones{grid-template-columns:1fr 1fr}
   .portada .btn{padding-inline:.5rem}.portada .btn .icono{display:none}
 }
-/* El próximo encuentro del calendario: toda la fila es el enlace */
 /* El lema avanza: en escritorio cada frase arranca un paso más adelante */
 .lema{overflow:hidden;background:var(--negro);color:var(--blanco);padding-block:var(--e-seccion)}
 .lema p{font:var(--cartel);font-size:min(10.5vw,6rem);font-stretch:62%;line-height:1;letter-spacing:-.01em;word-spacing:.07em}
@@ -39,6 +38,7 @@
   .lema span:nth-child(3){margin-left:min(20vw,18rem)}
 }
 
+/* El próximo encuentro del calendario: toda la fila es el enlace */
 .proximo-inicio{padding-top:var(--e-seccion)}
 .proximo-inicio h2{font-size:var(--t-medio)}
 .proximo-inicio a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--e-2) var(--e-3);margin-top:var(--e-2);padding-block:var(--e-3) var(--e-4);border-block:2px solid var(--negro);text-decoration:none}
@@ -48,7 +48,9 @@
 .proximo-inicio a:hover .icono{translate:.35rem 0}
 .proximo-inicio a:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 @media (min-width:60rem){
-  .proximo-inicio a{grid-template-columns:2fr 3fr auto;gap:var(--e-6);padding-block:var(--e-4)}
+  .proximo-inicio a{position:relative;grid-template-columns:var(--columnas);gap:var(--e-7);padding-block:var(--e-4)}
+  .proximo-inicio h3{padding-right:var(--e-6)}
+  .proximo-inicio .icono{position:absolute;right:0}
   .proximo-inicio .fecha{grid-column:auto}
 }
 .primera-vez{padding-block:var(--e-seccion)}
@@ -64,7 +66,6 @@
 
 /* Horarios: las dos reuniones generales en grande; el resto, debajo */
 .horarios{background:var(--negro);color:var(--blanco)}
-.horarios .encabezado{padding-bottom:var(--e-6)}
 /* El miércoles es la hoja de la puerta, entreabierta; el sábado, la luz que hay detrás */
 .generales{display:grid;background:var(--luz);color:var(--negro)}
 .generales section{position:relative;padding:var(--e-5) var(--margen) var(--e-6)}
@@ -102,13 +103,16 @@
 .encabezado .anuncio{align-content:start;padding-top:var(--e-4);border-top:3px solid var(--luz)}
 .encabezado .anuncio h2{font-size:var(--t-2);line-height:1.05}
 .encabezado .anuncio .fecha b{color:var(--luz)}
-.anteriores{padding-block:var(--e-3) var(--e-seccion)}
+.anteriores{padding-block:var(--e-seccion)}
+.anteriores:has(+.anuncios-paginas){padding-bottom:var(--e-6)}
 .anteriores .anuncio{padding-block:var(--e-5)}
 .anteriores .anuncio+.anuncio{border-top:1px solid var(--linea)}
 @media (min-width:60rem){
-  .con-anuncio .in,.anteriores .anuncio{grid-template-columns:1fr 1.7fr;gap:var(--e-7)}
+  .con-anuncio .in,.anteriores .anuncio{grid-template-columns:var(--columnas);gap:var(--e-7)}
   .anteriores .anuncio{padding-block:var(--e-6)}
 }
+:is(.anteriores .anuncio,.eventos li,.materiales li):first-child{padding-top:0}
+:is(.anteriores .anuncio,.eventos li,.materiales li):last-child{padding-bottom:0}
 
 /* Calendario: los días con encuentro son ventanas encendidas */
 .con-mes .encabezado-texto{display:flex;flex-direction:column}
@@ -130,7 +134,6 @@
 .mes a i i{width:5px;height:5px;border-radius:50%;background:currentColor}
 .eventos li{display:grid;gap:var(--e-2);padding-block:var(--e-4)}
 .eventos li+li{border-top:1px solid var(--linea)}
-.eventos li:first-child{padding-top:0}
 .ya-pasaron{margin-block:var(--e-7) var(--e-4);padding-top:var(--e-4);border-top:2px solid var(--negro);font-size:var(--t-3)}
 .eventos li:target{background:linear-gradient(var(--luz),var(--luz)) left/4px 100% no-repeat;padding-left:var(--e-3)}
 .eventos .paso :is(b,h3){color:var(--gris);font-weight:600}
@@ -140,7 +143,7 @@
 @media (min-width:60rem){
   .con-mes .in{grid-template-columns:1fr minmax(0,34rem);gap:var(--e-7)}
   .mes-barra{margin-top:auto}
-  .eventos li{gap:var(--e-7)}
+  .eventos li{grid-template-columns:var(--columnas);gap:var(--e-7)}
 }
 @media (max-width:39.99rem){
   .mes-barra nav{display:grid;grid-template-columns:1fr 1fr}
@@ -152,7 +155,7 @@
 .grupos{background:var(--luz);color:var(--negro)}
 .grupos a{display:grid;text-decoration:none}
 .grupos h2{font:var(--cartel);font-stretch:62%;letter-spacing:-.015em}
-.grupos p{margin-top:.4rem;line-height:1.35;text-wrap:balance}
+.grupos p{margin-top:.4rem;font-size:1rem;line-height:1.35;text-wrap:balance}
 .grupos .hoja{border:2px solid var(--negro);border-bottom-width:0}
 .grupos a:not(.con-clave) .hoja{transform:rotateY(-58deg)}
 .grupos a:not(.con-clave):is(:hover,:focus-visible) .hoja{transform:rotateY(-78deg)}
@@ -183,8 +186,8 @@
   .con-vano .encabezado-texto{padding-bottom:clamp(2.5rem,5vw,4.5rem)}
   .con-vano .vano{display:block}
 }
-.cerrar-lideres{display:flex;justify-content:flex-end;margin-bottom:var(--e-4)}
-.materiales li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3) var(--e-5);padding-block:var(--e-4)}
+.cerrar-lideres{margin-top:var(--e-4)}
+.materiales li{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--e-3) var(--e-4);padding-block:var(--e-4)}
 .materiales li+li{border-top:1px solid var(--linea)}
 .materiales .acciones{justify-content:flex-end;max-width:100%}
 .btn.hecho{border-color:var(--luz);background:var(--luz-suave)}
@@ -194,7 +197,8 @@
 .sello.leido{border-color:var(--luz);background:var(--luz);color:var(--negro)}
 .sello.leido .icono{width:1.6rem;height:1.6rem;stroke-width:2.5}
 .etiqueta-leido{display:inline-block;margin-left:var(--e-1);padding:.3rem .6rem;border-radius:var(--radio);background:var(--luz-suave);color:var(--negro);font:600 .9375rem/1 var(--textos);letter-spacing:0;word-spacing:0;vertical-align:middle}
-.material-texto{flex:1 1 20rem;min-width:0;overflow-wrap:break-word}
+.material-texto{flex:1 1 9rem;display:grid;align-content:center;min-width:0;min-height:3.25rem;overflow-wrap:break-word}
+.materiales .sello{margin-top:.125rem}
 .materiales h2{font-size:var(--t-3)}
 .material-texto p{max-width:var(--lectura);margin-top:var(--e-1);color:var(--gris);white-space:pre-line}
 @media (max-width:39.99rem){
@@ -218,6 +222,7 @@
 .visor-pagina canvas{display:block;width:100%;height:100%}
 .visor-pagina p{padding:var(--e-3);text-align:center;color:var(--gris)}
 .visor-cuenta{position:sticky;bottom:var(--e-3);justify-self:center;padding:.35rem .9rem;border-radius:var(--radio);background:var(--negro);color:var(--blanco);font-weight:600;font-variant-numeric:tabular-nums}
+.lectura-cuerpo .aviso{max-width:60rem;margin-inline:auto}
 .visor-espera{display:grid;gap:var(--e-3);max-width:60rem;min-height:60svh;align-content:start;margin-inline:auto;text-align:center;color:var(--gris)}
 .cierre{display:grid;justify-items:center;gap:var(--e-2);padding-block:var(--e-6);text-align:center}
 .cierre .sello{width:4rem;height:4rem}
@@ -257,9 +262,11 @@
 .acceso-puerta .puerta{height:13rem;margin-top:var(--e-3)}
 .acceso-panel{align-self:start;width:min(28rem,100% - var(--margen)*2);margin-inline:auto;padding-block:var(--e-6)}
 .acceso-panel h1{font-size:clamp(3rem,2.4rem + 2.6vw,4.75rem)}
-.acceso-panel .suave{margin-top:var(--e-2)}
+.acceso-panel .suave{margin-top:var(--e-3)}
 .acceso-panel>:is(.formulario,.btn){margin-top:var(--e-5)}
 .acceso-panel .formulario>.btn{justify-self:stretch}
+/* En tablet la puerta crece para que la luz llegue a los dos bordes */
+@media (min-width:40rem) and (max-width:59.99rem) and (min-height:40rem){.acceso-puerta .puerta{height:38vw}}
 @media (min-width:60rem){
   .acceso{grid-template:1fr/1fr 1fr}
   .acceso-panel{align-self:center}
@@ -267,4 +274,4 @@
 }
 
 /* Páginas de anuncios: aparecen cuando hay más de veinte */
-.anuncios-paginas{display:flex;flex-wrap:wrap;gap:var(--e-3);padding-block-end:var(--e-7)}
+.anuncios-paginas{display:flex;flex-wrap:wrap;gap:var(--e-3);padding-bottom:var(--e-seccion)}

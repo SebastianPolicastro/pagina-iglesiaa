@@ -16,6 +16,7 @@
 .panel-buscar input:not([type=hidden]){min-height:2.75rem;padding-block:.4rem}
 .filtros{display:flex;flex-wrap:wrap;gap:0 var(--e-4);margin-top:var(--e-3)}
 .filtros a{display:flex;align-items:center;min-height:2.75rem;text-decoration:none;color:var(--gris)}
+.filtros .firme{justify-items:start}
 .filtros a:hover{color:var(--negro);text-decoration:underline}
 .filtros a[aria-current]{color:var(--negro);font-weight:700;text-decoration:underline;text-decoration-color:var(--luz);text-decoration-thickness:3px;text-underline-offset:.4em}
 .masivo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-2);padding-block:var(--e-3)}
@@ -29,7 +30,7 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
 .info b,.info small{display:block;overflow-wrap:anywhere}
 .info b{font-weight:600}
 .info small{color:var(--gris)}
-.acc{display:flex}
+.acc{display:flex;margin-right:-.75rem}
 .panel-lista .vacio{padding-block:var(--e-5)}
 .paginas{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--e-2);padding-top:var(--e-4);border-top:1px solid var(--linea)}
 .paginas>:last-child{justify-self:end}.paginas>:first-child{justify-self:start}
@@ -40,6 +41,8 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
 @media (max-width:39.99rem){
   .panel-buscar form{flex-basis:100%;max-width:none}
   .masivo .btn{width:100%}
+  .paginas{display:flex;justify-content:space-between}
+  .paginas>:empty{display:none}
   .panel-lista .item{flex-wrap:wrap;gap:0 var(--e-3)}
   .panel-lista .acc{width:100%;padding-left:1.6rem}
   .tabs{justify-content:space-between}

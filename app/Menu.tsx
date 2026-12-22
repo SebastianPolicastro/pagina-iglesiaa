@@ -33,8 +33,8 @@ export default function Menu() {
     <button ref={boton} className="menu-boton" type="button" aria-expanded={abierto} aria-controls="menu-principal" onClick={() => setAbierto(!abierto)}>
       <Icono nombre={abierto ? "cerrar" : "menu"} />{abierto ? "Cerrar" : "Menú"}</button>
     <nav ref={nav} id="menu-principal" className={`menu${abierto ? " abierto" : ""}`} aria-label="Principal">
-      {secciones.map(({ href, nombre }) => <Link key={href} href={href} aria-current={actual(href)} onClick={cerrar}>{nombre}</Link>)}
-      <Link className="menu-gestion" href="/admin" prefetch={false} aria-current={actual("/admin")} onClick={cerrar}><Icono nombre="candado" />Gestión</Link>
+      {secciones.map(({ href, nombre }) => <Link key={href} href={href} aria-current={actual(href)} onClick={cerrar}><span className="firme" data-texto={nombre}>{nombre}</span></Link>)}
+      <Link className="menu-gestion" href="/admin" prefetch={false} aria-current={actual("/admin")} onClick={cerrar}><Icono nombre="candado" /><span className="firme" data-texto="Gestión">Gestión</span></Link>
     </nav>
   </>;
 }

@@ -21,7 +21,7 @@ export default async function Registro() {
       {!sesiones.length && <p>No hay sesiones activas.</p>}
       {sesiones.map(s => <form className="item" action={revocarSesion} key={s.id}>
         <input type="hidden" name="sessionId" value={s.id} />
-        <div className="info"><b>{s.role === "admin" ? email.get(s.subject) ?? s.subject : "Líderes"}</b><small>{s.role === "admin" ? "Administrador" : "Acceso con clave compartida"}</small><small>Desde el {fechaBreve(s.createdAt)}, vence el {fechaBreve(s.expiresAt)}</small></div>
+        <div className="info"><b>{s.role === "admin" ? email.get(s.subject) ?? s.subject : "Líderes"}</b><small>{s.role === "admin" ? "Administrador" : "Acceso con clave compartida"}</small><small><span className="junto">Desde el {fechaBreve(s.createdAt)},</span> <span className="junto">vence el {fechaBreve(s.expiresAt)}</span></small></div>
         <BotonEnviar className="btn linea chico" enviando="Cerrando…" aria-label={`Cerrar la sesión de ${s.role === "admin" ? email.get(s.subject) ?? s.subject : "Líderes"}`}>Cerrar</BotonEnviar>
       </form>)}
     </section>

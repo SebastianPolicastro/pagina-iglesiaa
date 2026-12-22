@@ -64,7 +64,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     <div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
     {esConfirmacion(sp.ok) && <Aviso tono="listo">{sp.ok}</Aviso>}
     {sp.error && ERRORES[sp.error] && <Aviso tono="error">{ERRORES[sp.error]}</Aviso>}
-    <nav className="tabs" aria-label="Tipo de contenido">{TABS.map(([k, n]) => <a key={k} href={`/admin?tab=${k}`} aria-current={tab === k ? "page" : undefined}>{n}</a>)}</nav>
+    <nav className="tabs" aria-label="Tipo de contenido">{TABS.map(([k, n]) => <a key={k} href={`/admin?tab=${k}`} aria-current={tab === k ? "page" : undefined}><span className="firme" data-texto={n}>{n}</span></a>)}</nav>
     {tab === "registro" ? <Registro /> : <div className="panel-cuerpo">
       <div className="panel-alta">
         {tab === "material" && <SubirPdf />}
@@ -80,8 +80,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
         <div className="panel-buscar"><h2>{total} {tipo === "material" ? (total === 1 ? "material" : "materiales") : `${tipo}${total === 1 ? "" : "s"}`}</h2>
           <form method="get" role="search"><input type="hidden" name="tab" value={tab} />{cat && <input type="hidden" name="cat" value={cat} />}
             <input type="search" name="q" defaultValue={q} placeholder="Buscar por título" aria-label="Buscar por título" /><button className="btn linea chico"><Icono nombre="buscar" />Buscar</button></form></div>
-        {tab === "material" && <nav className="filtros" aria-label="Filtrar por destinatario"><a href={url({ cat: "", p: "1" })} aria-current={!cat ? "true" : undefined}>Todos</a>
-          {AREAS.map(a => <a key={a.id} href={url({ cat: a.id, p: "1" })} aria-current={cat === a.id ? "true" : undefined}>{a.nombre}</a>)}</nav>}
+        {tab === "material" && <nav className="filtros" aria-label="Filtrar por destinatario"><a href={url({ cat: "", p: "1" })} aria-current={!cat ? "true" : undefined}><span className="firme" data-texto="Todos">Todos</span></a>
+          {AREAS.map(a => <a key={a.id} href={url({ cat: a.id, p: "1" })} aria-current={cat === a.id ? "true" : undefined}><span className="firme" data-texto={a.nombre}>{a.nombre}</span></a>)}</nav>}
         <form>
           <button type="submit" disabled hidden aria-hidden="true" />
           <input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="volver" value={url({ p: String(pag) })} />
@@ -92,7 +92,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
             <div className="info"><b>{x.titulo}</b><small>{x.detalle}</small></div>
             <div className="acc"><a className="btn texto" href={`/admin/editar/${tipo}/${x.id}`} aria-label={`Editar ${x.titulo}`}>Editar</a>
               <Confirmar accion={borrarUno.bind(null, x.id)} titulo={`¿Eliminar “${x.titulo}”?`} mensaje="Esta acción no se puede deshacer." className="btn texto quitar" aria-label={`Eliminar ${x.titulo}`}>Eliminar</Confirmar></div></div>)}
-          {!filas.length && <Vacio titulo="No hay resultados.">{(q || cat) && <p><a href={`/admin?tab=${tab}`}>Quitar la búsqueda y los filtros</a></p>}</Vacio>}
+          {!filas.length && <Vacio titulo={q || cat ? "No hay resultados." : `Todavía no hay ${tab === "material" ? "materiales" : tab}.`}>
+            {q || cat ? <p><a href={`/admin?tab=${tab}`}>Quitar la búsqueda y los filtros</a></p> : <p>Cargá el primero con el formulario.</p>}</Vacio>}
         </form>
         {paginas > 1 && <nav className="paginas" aria-label="Páginas">
           {pag > 1 ? <a className="btn linea chico" href={url({ p: String(pag - 1) })}><Icono nombre="anterior" />Anterior</a> : <span />}
