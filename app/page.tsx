@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { sitio } from "@/lib/sitio";
 import { agenda } from "@/lib/horarios";
-import { mapa } from "@/lib/enlaces";
+import { instagram, mapa, origen } from "@/lib/enlaces";
 import Icono from "./ui/Icono";
 import Proximo from "./ui/Proximo";
 import Puerta from "./ui/Puerta";
@@ -11,8 +11,13 @@ import Puerta from "./ui/Puerta";
 const historia = sitio.historia.split(/\n\s*\n/);
 const reuniones = agenda.flatMap(({ dia, horas }) => horas.filter(([, que]) => que.startsWith("Reunión")).map(([hora, que]) => ({ dia, hora, que })));
 
+// Ficha para los buscadores, con los mismos datos que muestra el sitio
+const ficha = { "@context": "https://schema.org", "@type": "Church", name: "Una Puerta a la Esperanza", url: origen, image: `${origen}/opengraph-image.jpg`,
+  address: { "@type": "PostalAddress", streetAddress: "Cochabamba 3116", addressLocality: "Boedo, Buenos Aires", addressCountry: "AR" }, sameAs: [instagram(sitio.instagram)] };
+
 export default function Inicio() {
   return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha).replace(/</g, "\\u003c") }} />
     <section className="portada"><div className="in">
       <div className="portada-texto"><h1>Bienvenidos a&nbsp;casa</h1><p>{sitio.presentacion}</p>
         <div className="acciones"><Link className="btn" href="/horarios">Ver horarios</Link>

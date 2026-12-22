@@ -16,6 +16,10 @@ const contentSecurityPolicy = [
 
 const config: NextConfig = {
   experimental: { cpus: 1 },
+  // El dominio anterior lleva al principal, a la misma página.
+  async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host", value: "(?:www\\.)?esperanzaboedo\\.site" }], destination: "https://www.esperanzaboedo.com/:path*", permanent: true }];
+  },
   async headers() {
     return [{
       source: "/:path*",

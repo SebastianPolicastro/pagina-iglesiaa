@@ -11,3 +11,5 @@ export const secciones = [
   { href: "/anuncios", nombre: "Anuncios" },
   { href: "/calendario", nombre: "Calendario" },
 ] as const;
+// Dirección principal del sitio: la usan Google y la vista previa al compartir.
+export const origen = "https://www.esperanzaboedo.com";

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { db } from "@/lib/db";
 
 const WINDOW_MS = 15 * 60 * 1000;
@@ -20,19 +21,20 @@ async function keys(kind: "admin" | "lider", account: string) {
   ];
 }
 
-async function cleanupOldAttempts(now: Date) {
+// Se hace después de responder: quien ingresa no espera la limpieza.
+function cleanupOldAttempts(now: Date) {
   if (Date.now() - lastCleanup < 12 * 60 * 60 * 1000) return;
   lastCleanup = Date.now();
   const cutoff = new Date(now.getTime() - LOG_RETENTION_MS);
-  await Promise.all([
+  after(() => Promise.all([
     db.loginFailure.deleteMany({ where: { createdAt: { lt: cutoff } } }),
     db.loginAttempt.deleteMany({ where: { updatedAt: { lt: cutoff }, OR: [{ blockedUntil: null }, { blockedUntil: { lte: now } }] } }),
-  ]);
+  ]).catch(error => console.error("No se pudo limpiar el registro de intentos", error)));
 }
 
 export async function loginBlocked(kind: "admin" | "lider", account: string) {
   const now = new Date();
-  await cleanupOldAttempts(now);
+  cleanupOldAttempts(now);
   const attemptKeys = await keys(kind, account);
   const records = await db.loginAttempt.findMany({ where: { key: { in: attemptKeys.map(({ key }) => key) } } });
   return records.some((r) => r.blockedUntil && r.blockedUntil > now);
@@ -40,7 +42,7 @@ export async function loginBlocked(kind: "admin" | "lider", account: string) {
 
 export async function recordLoginFailure(kind: "admin" | "lider", account: string) {
   const now = new Date(), cutoff = new Date(now.getTime() - WINDOW_MS);
-  await cleanupOldAttempts(now);
+  cleanupOldAttempts(now);
   const attemptKeys = await keys(kind, account);
   for (const { key, limit } of attemptKeys) {
     const previous = await db.loginAttempt.findUnique({ where: { key } });

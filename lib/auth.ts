@@ -12,8 +12,11 @@ type Rol = "admin" | "lider";
 export async function login(id: string, role: Rol = "admin") {
   const sessionId = randomUUID();
   const expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000);
-  await db.authSession.updateMany({ where: { subject: id, role, revokedAt: null }, data: { revokedAt: new Date() } });
-  await db.authSession.create({ data: { id: sessionId, subject: id, role, expiresAt } });
+  // A la vez, para no sumar esperas: se cierran las sesiones anteriores (nunca la nueva) y se crea esta.
+  await Promise.all([
+    db.authSession.updateMany({ where: { subject: id, role, revokedAt: null, id: { not: sessionId } }, data: { revokedAt: new Date() } }),
+    db.authSession.create({ data: { id: sessionId, subject: id, role, expiresAt } }),
+  ]);
   const token = await new SignJWT({ role }).setProtectedHeader({ alg: "HS256" })
     .setJti(sessionId).setSubject(id).setExpirationTime("8h").sign(key());
   (await cookies()).set(role, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 28800 });

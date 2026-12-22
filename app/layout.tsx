@@ -5,16 +5,18 @@ import Link from "next/link";
 import Menu from "./Menu";
 import Icono from "./ui/Icono";
 import { sitio } from "@/lib/sitio";
-import { instagram, mapa, secciones } from "@/lib/enlaces";
+import { instagram, mapa, origen, secciones } from "@/lib/enlaces";
 
 const titulos = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--fuente-titulos", display: "swap", adjustFontFallback: false });
 const textos = Libre_Franklin({ subsets: ["latin"], variable: "--fuente-textos", display: "swap" });
 
 export const metadata = {
+  metadataBase: new URL(origen),
+  alternates: { canonical: "./" },
   title: { default: "Una Puerta a la Esperanza", template: "%s | Una Puerta a la Esperanza" },
   description: "Una iglesia cristiana con las puertas abiertas en Boedo, Buenos Aires.",
-  openGraph: { type: "website", locale: "es_AR", siteName: "Una Puerta a la Esperanza", title: "Una Puerta a la Esperanza" },
-  twitter: { card: "summary" },
+  openGraph: { type: "website", locale: "es_AR", siteName: "Una Puerta a la Esperanza", url: "./" },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport = { themeColor: "#000000" };
 
