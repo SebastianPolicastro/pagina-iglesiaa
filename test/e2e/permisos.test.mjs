@@ -82,6 +82,12 @@ test("la clave de líderes abre líderes, pero no gestión", async () => {
   assert.match(destino(await p.ir("/admin")), /\/admin\/login$/);
 });
 
+test("la clave de líderes entra con mayúsculas o minúsculas, y una distinta no", async () => {
+  const conInicial = LIDERES_CLAVE[0].toUpperCase() + LIDERES_CLAVE.slice(1);
+  for (const clave of [LIDERES_CLAVE.toUpperCase(), LIDERES_CLAVE.toLowerCase(), conInicial]) assert.match(destino(await persona().comoLider(clave)), /\/capacitaciones\/lideres$/);
+  for (const clave of [`${LIDERES_CLAVE}x`, LIDERES_CLAVE.slice(1)]) assert.match(destino(await persona().comoLider(clave)), /error=1$/);
+});
+
 test("que entre un líder no saca a los demás", async () => {
   const [a, b] = [persona(), persona()];
   await a.comoLider(); await b.comoLider();
