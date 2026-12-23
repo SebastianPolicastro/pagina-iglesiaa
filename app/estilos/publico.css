@@ -111,12 +111,12 @@
 /* Calendario: el mes en una hoja, y al lado (o debajo, en celular) lo que viene. Encendido lo próximo, apagado lo que pasó. */
 main:has(.calendario){background:var(--niebla)}
 .calendario{padding-block:clamp(2rem,5vw,4.5rem) var(--e-seccion)}
-.calendario>.in{display:grid;gap:var(--e-5)}
+.calendario>.in{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-5)}
 .mes-caja{padding:var(--e-3) .5rem;background:var(--marfil);border-radius:var(--radio)}
 .mes-barra{display:flex;align-items:center;justify-content:space-between;gap:var(--e-1);margin-bottom:var(--e-2);padding-inline:.25rem}
-.mes-barra h2{min-width:0;font-size:clamp(1rem,5.6vw,1.75rem);line-height:1.1;text-align:center}
+.mes-barra h2{min-width:0;font-size:clamp(min(1rem,5.6vw),5.6vw,1.75rem);line-height:1.1;text-align:center}
 .mes-barra h2::first-letter{text-transform:uppercase}
-.mes-barra .btn{flex:none;width:2.75rem;min-height:2.75rem;padding:0}
+.mes-barra .btn{flex:none;width:min(2.75rem,13.75vw);min-height:2.75rem;padding:0}
 .mes-espera{height:clamp(24rem,45vw,30rem)}
 .mes{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:2px}
 .mes th{padding-block:.35rem;font-size:var(--t-chico);font-weight:400;color:var(--gris)}

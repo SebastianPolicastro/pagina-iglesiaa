@@ -56,7 +56,7 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
     </div>
     <section className="agenda" aria-label="Encuentros del mes">
       {vienen.length > 0 && <>{mes === esteMes && <h2>Lo que viene</h2>}{lista(vienen, "vienen")}</>}
-      {!eventos.length && <Vacio titulo="No hay eventos este mes."><p>Todas las semanas nos reunimos: {semanales}. <Link href="/horarios">Ver horarios</Link></p></Vacio>}
+      {!eventos.length && <Vacio titulo="No hay encuentros este mes."><p>Todas las semanas nos reunimos: {semanales}. <Link href="/horarios">Ver horarios</Link></p></Vacio>}
       {eventos.length > 0 && <p className="semanales">Además, todas las semanas: {semanales}. <Link className="junto" href="/horarios">Ver horarios</Link></p>}
       {pasaron.length > 0 && <><h2>Ya pasaron</h2>{lista(pasaron, "pasaron")}</>}
     </section>

@@ -57,6 +57,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     total = cantidad;
     filas = eventos.map(e => ({ id: e.id, titulo: e.title, detalle: fecha(e.start) }));
   }
+  const aviso = `${tipo === "material" ? "También se borra el PDF. " : ""}Esta acción no se puede deshacer.`;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   // Pasa al eliminar todo lo de la última página: se vuelve a la última que existe.
   if (pag > paginas) redirect(url({ p: String(paginas), ...(esConfirmacion(sp.ok) ? { ok: sp.ok } : {}) }));
@@ -66,7 +67,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     {sp.error && ERRORES[sp.error] && <Aviso tono="error">{ERRORES[sp.error]}</Aviso>}
     <nav className="tabs" aria-label="Tipo de contenido">{TABS.map(([k, n]) => <a key={k} href={`/admin?tab=${k}`} aria-current={tab === k ? "page" : undefined}><span className="firme" data-texto={n}>{n}</span></a>)}</nav>
     {tab === "registro" ? <Registro /> : <div className="panel-cuerpo">
-      <div className="panel-alta">
+      <div>
         {tab === "material" && <SubirPdf />}
         {tab === "anuncios" && <form className="formulario panel-form" action={guardar}><h2>Nuevo anuncio</h2><input type="hidden" name="tipo" value="anuncio" /><input type="hidden" name="volver" value={url({})} />
           <div className="campo"><label htmlFor="anuncio-titulo">Título</label><input id="anuncio-titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" required /></div>
@@ -86,12 +87,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
           <button type="submit" disabled hidden aria-hidden="true" />
           <input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="volver" value={url({ p: String(pag) })} />
           {filas.length > 0 && <div className="masivo"><Todos />
-            <Confirmar varios accion={borrarVarios} titulo="" mensaje="Esta acción no se puede deshacer." className="btn linea chico">Eliminar seleccionados</Confirmar></div>}
+            <Confirmar varios accion={borrarVarios} titulo="" mensaje={aviso} className="btn linea chico">Eliminar seleccionados</Confirmar></div>}
           {filas.map(x => <div className="item" key={x.id}>
             <input type="checkbox" name="ids" value={x.id} aria-label={`Seleccionar ${x.titulo}`} />
             <div className="info"><b>{x.titulo}</b><small>{x.detalle}</small></div>
             <div className="acc"><a className="btn texto" href={`/admin/editar/${tipo}/${x.id}`} aria-label={`Editar ${x.titulo}`}>Editar</a>
-              <Confirmar accion={borrarUno.bind(null, x.id)} titulo={`¿Eliminar “${x.titulo}”?`} mensaje="Esta acción no se puede deshacer." className="btn texto quitar" aria-label={`Eliminar ${x.titulo}`}>Eliminar</Confirmar></div></div>)}
+              <Confirmar accion={borrarUno.bind(null, x.id)} titulo={`¿Eliminar “${x.titulo}”?`} mensaje={aviso} className="btn texto quitar" aria-label={`Eliminar ${x.titulo}`}>Eliminar</Confirmar></div></div>)}
           {!filas.length && <Vacio titulo={q || cat ? "No hay resultados." : `Todavía no hay ${tab === "material" ? "materiales" : tab}.`}>
             {q || cat ? <p><a href={`/admin?tab=${tab}`}>Quitar la búsqueda y los filtros</a></p> : <p>Cargá el primero con el formulario.</p>}</Vacio>}
         </form>

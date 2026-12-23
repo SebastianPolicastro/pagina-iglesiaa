@@ -104,7 +104,7 @@ a:is(:hover,:focus-visible) .cerrado .hoja{transform:rotateY(-14deg)}
 body:has(.horarios,.encuentros) .pie-reuniones{display:none}
 @media (max-width:39.99rem){.pie nav{display:none}}
 .pie-enlaces{display:grid;gap:var(--e-3) var(--e-6);margin-top:var(--e-5);padding-top:var(--e-3);border-top:1px solid var(--linea-oscura)}
-.pie-enlaces a{display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;text-decoration:none}
+.pie-enlaces a{font-size:min(1em,8.2vw);display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;text-decoration:none}
 .pie-enlaces .icono{margin-left:-.15em}   /* el dibujo, no su caja, cae sobre el margen */
 .pie-enlaces a:hover{text-decoration:underline}
 .pie-enlaces ul{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--e-3)}

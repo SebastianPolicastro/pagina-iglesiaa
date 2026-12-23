@@ -24,7 +24,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ e
   const { error } = await searchParams;
   despertar();
   return <Acceso titulo="Acceso para líderes"><form className="formulario" action={entrar}>
-    {error && <Aviso id="leaders-error" tono="error">{error === "espera" ? ESPERA : "La clave no es correcta."}</Aviso>}
+    {error && <Aviso id="leaders-error" tono="error">{error === "espera" ? ESPERA : "La clave no es correcta. Revisala y probá de nuevo."}</Aviso>}
     <div className="campo"><label htmlFor="leaders-password">Clave de líderes</label><PasswordInput id="leaders-password" name="clave" autoComplete="current-password" maxLength={1024} required aria-invalid={error ? true : undefined} aria-describedby={error ? "leaders-error" : undefined} autoFocus={!!error} /></div>
     <BotonEnviar enviando="Ingresando…">Ingresar</BotonEnviar></form></Acceso>;
 }

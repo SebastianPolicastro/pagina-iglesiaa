@@ -4,9 +4,9 @@
 
 Next.js 16, React 19, Prisma 6, PostgreSQL (Neon) y Vercel Blob para PDFs.
 
-## Configuracion local
+## Configuración local
 
-1. Usá Node.js 20.9 o superior y copiá `.env.example` a `.env`.
+1. Usá Node.js 22 o superior y copiá `.env.example` a `.env`.
 2. Completá `DATABASE_URL`, `AUTH_SECRET`, `LIDERES_CLAVE` y `BLOB_READ_WRITE_TOKEN` si vas a usar archivos.
 3. Generá un valor aleatorio nuevo por entorno para `AUTH_SECRET` con `openssl rand -base64 48`.
 4. Aplicá las migraciones con `npm run prisma:deploy`.
