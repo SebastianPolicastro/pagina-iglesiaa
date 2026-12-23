@@ -34,7 +34,7 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
     "prisma": "^6",
-    "typescript": "^5"
+    "typescript": "^7"
   },
   "overrides": {
     "@vercel/cli-config": {
