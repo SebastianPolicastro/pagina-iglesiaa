@@ -6,6 +6,8 @@ import { reuniones } from "@/lib/horarios";
 import Fecha from "@/app/ui/Fecha";
 import Icono from "@/app/ui/Icono";
 import { Vacio } from "@/app/ui/Mensajes";
+import Agendar from "./Agendar";
+import CerrarAgendar from "./CerrarAgendar";
 import IrAlEncuentro from "./IrAlEncuentro";
 
 export const dynamic = "force-dynamic";
@@ -37,10 +39,11 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
   const lista = (ds: typeof dias, className: string) => <ol className={`dias ${className}`}>{ds.map(([n, es]) => <li key={n} id={`dia-${n}`}>
     <Fecha dia={n}>{parte(es[0].start, { weekday: "long" })}{className === "vienen" && falta(n) && <><br />{falta(n)}</>}</Fecha>
     <div>{es.map(e => <div className="encuentro" key={e.id} id={`evento-${e.id}`}>
-      <h3>{e.title}</h3><p className="cuando"><time dateTime={e.start.toISOString()}>{hora(e.start)} hs</time></p>{e.note && <p>{e.note}</p>}</div>)}</div></li>)}</ol>;
+      <h3>{e.title}</h3><div className="cuando-fila"><p className="cuando"><time dateTime={e.start.toISOString()}>{hora(e.start)} hs</time></p>{e.start > ahora && <Agendar encuentro={e} />}</div>
+      {e.note && <p>{e.note}</p>}</div>)}</div></li>)}</ol>;
   const semanales = <>{reuniones.map(({ dia, hora }, i) => <Fragment key={dia}>{i > 0 && " "}<span className="junto">{i > 0 && "y "}{dia.toLowerCase()} {hora} hs</span></Fragment>)}</>;
 
-  return <div className="calendario"><IrAlEncuentro /><div className="in">
+  return <div className="calendario"><IrAlEncuentro /><CerrarAgendar /><div className="in">
     <div className="calendario-titulo"><h1>Calendario</h1><p className="bajada">Los encuentros de cada mes.</p></div>
     <div className="mes-caja">
       <div className="mes-barra">

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { db } from "@/lib/db";
+import { enlaceEncuentro } from "@/lib/enlaces";
 import { dia, hora, parte } from "@/lib/fechas";
 import Icono from "./Icono";
 
@@ -14,7 +15,7 @@ export default async function Proximo() {
   const cuando = dia(e.start), manana = dia(new Date(ahora.getTime() + 864e5));
   const semana = parte(e.start, { weekday: "long" });
   const nombre = cuando === dia(ahora) ? "Hoy" : cuando === manana ? "Mañana" : semana[0].toUpperCase() + semana.slice(1);
-  return <Link className="proximo-inicio" href={`/calendario?mes=${cuando.slice(0, 7)}#evento-${e.id}`} prefetch={false}>
+  return <Link className="proximo-inicio" href={enlaceEncuentro(e)} prefetch={false}>
     <span>Próximo encuentro</span>
     <h3>{e.title}</h3>
     <time dateTime={e.start.toISOString()}>{nombre} {Number(cuando.slice(8))} de {parte(e.start, { month: "long" })}, {hora(e.start)}&nbsp;hs<Icono nombre="siguiente" /></time>

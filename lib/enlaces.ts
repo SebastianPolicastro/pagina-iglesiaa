@@ -1,6 +1,10 @@
+import { dia } from "./fechas";
+
 // Dónde queda, como se lee en las páginas y en los resultados de Google
 export const lugar = "Cochabamba 3116, Boedo";
 export const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lugar}, Buenos Aires`)}`;
+// El encuentro dentro de la página de calendario, en su mes
+export const enlaceEncuentro = (e: { id: string; start: Date }) => `/calendario?mes=${dia(e.start).slice(0, 7)}#evento-${e.id}`;
 export const instagram = (cuenta: string) => `https://instagram.com/${cuenta}`;
 
 export const secciones = [

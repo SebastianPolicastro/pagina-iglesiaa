@@ -1,0 +1,14 @@
+import { enlaceGoogle } from "@/lib/agendar.mjs";
+import { enlaceEncuentro, origen } from "@/lib/enlaces";
+import Icono from "@/app/ui/Icono";
+
+// Se abre sin JavaScript. Google va por enlace; iPhone, Outlook y los demás, por archivo.
+export default function Agendar({ encuentro: e }: { encuentro: { id: string; title: string; start: Date; note: string } }) {
+  return <details className="agendar">
+    <summary><Icono nombre="calendario" />Agendar<span className="oculto"> en mi calendario: {e.title}</span></summary>
+    <div>
+      <a href={enlaceGoogle(e, origen + enlaceEncuentro(e))} target="_blank" rel="noreferrer nofollow">Google Calendar</a>
+      <a href={`/calendario/${e.id}/ics`} rel="nofollow">iPhone, Outlook u otro</a>
+    </div>
+  </details>;
+}
