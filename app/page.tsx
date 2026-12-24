@@ -10,9 +10,21 @@ import Puerta from "./ui/Puerta";
 // Un renglón en blanco en el texto de la historia separa párrafos; el primero se lee más grande.
 const historia = sitio.historia.split(/\n\s*\n/);
 
+// Lo que se lee en el resultado de Google. Los horarios salen de lib/horarios.ts.
+const nombre = "Una Puerta a la Esperanza", cuando = reuniones.map(({ dia, hora }) => `${dia.toLowerCase()} ${hora}`).join(" y ");
+export const metadata = {
+  title: { absolute: `${nombre} | Iglesia cristiana en Boedo` },
+  description: `Iglesia cristiana en Boedo, Buenos Aires. Nos reunimos ${cuando} hs en Cochabamba 3116. Vení como estás: hay un lugar para vos y tu familia.`,
+};
+
 // Ficha para los buscadores, con los mismos datos que muestra el sitio
-const ficha = { "@context": "https://schema.org", "@type": "Church", name: "Una Puerta a la Esperanza", url: origen, image: `${origen}/opengraph-image.jpg`,
-  address: { "@type": "PostalAddress", streetAddress: "Cochabamba 3116", addressLocality: "Boedo, Buenos Aires", addressCountry: "AR" }, sameAs: [instagram(sitio.instagram)] };
+const imagen = `${origen}/opengraph-image.jpg`;
+const ficha = { "@context": "https://schema.org", "@graph": [
+  { "@type": "WebSite", "@id": `${origen}/#sitio`, name: nombre, alternateName: "Esperanza Boedo", url: `${origen}/`, inLanguage: "es-AR", publisher: { "@id": `${origen}/#iglesia` } },
+  { "@type": "WebPage", "@id": `${origen}/#inicio`, url: `${origen}/`, name: nombre, isPartOf: { "@id": `${origen}/#sitio` }, primaryImageOfPage: { "@type": "ImageObject", url: imagen, width: 1200, height: 630 } },
+  { "@type": "Church", "@id": `${origen}/#iglesia`, name: nombre, url: `${origen}/`, logo: `${origen}/icon.png`, image: imagen, description: sitio.presentacion,
+    address: { "@type": "PostalAddress", streetAddress: "Cochabamba 3116", addressLocality: "Boedo, Buenos Aires", addressCountry: "AR" }, sameAs: [instagram(sitio.instagram)] },
+] };
 
 export default function Inicio() {
   return <>
@@ -26,7 +38,8 @@ export default function Inicio() {
 
     <section className="historia" aria-labelledby="historia"><div className="in">
       <h2 id="historia">Nuestra historia</h2>
-      <div className="historia-texto">{historia.map((parrafo, i) => <p key={i}>{parrafo}</p>)}</div>
+      {/* Mientras el texto sea provisorio, que Google no lo use en el resumen. Quitar data-nosnippet al cargar el real. */}
+      <div className="historia-texto" data-nosnippet="">{historia.map((parrafo, i) => <p key={i}>{parrafo}</p>)}</div>
     </div></section>
 
     <section className="lema" aria-label="Nuestro lema"><p className="in">{sitio.lema.map(frase => <span key={frase}>{frase} </span>)}</p></section>

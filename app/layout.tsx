@@ -18,6 +18,7 @@ export const metadata = {
   description: "Una iglesia cristiana con las puertas abiertas en Boedo, Buenos Aires.",
   openGraph: { type: "website", locale: "es_AR", siteName: "Una Puerta a la Esperanza", url: "./" },
   twitter: { card: "summary_large_image" },
+  robots: { "max-image-preview": "large" as const },   // permite que Google muestre la imagen en grande
 };
 export const viewport = { themeColor: "#000000" };
 
