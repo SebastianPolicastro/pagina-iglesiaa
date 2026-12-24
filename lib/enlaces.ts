@@ -1,4 +1,6 @@
-export const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Cochabamba 3116, Boedo, Buenos Aires")}`;
+// Dónde queda, como se lee en las páginas y en los resultados de Google
+export const lugar = "Cochabamba 3116, Boedo";
+export const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lugar}, Buenos Aires`)}`;
 export const instagram = (cuenta: string) => `https://instagram.com/${cuenta}`;
 
 export const secciones = [

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { requireArea } from "@/lib/auth";
 import { AREAS } from "@/lib/areas";
 import { examenesDe } from "@/lib/examenes";
+import { Camino } from "@/app/ui/Ficha";
 import Icono from "@/app/ui/Icono";
 import { Cierre } from "../Leido";
 import Visor from "./Visor";
@@ -31,7 +32,8 @@ export default async function Page({ params }: Props) {
   const m = await leer(material, info.id);
   if (!m) notFound();
   const examenes = examenesDe(m), src = `/pdf/${m.id}`;
-  return <><div className="encabezado lectura"><div className="in">
+  return <><Camino pasos={[["Capacitaciones", "/capacitaciones"], [info.nombre, `/capacitaciones/${area}`], [m.title, `/capacitaciones/${area}/${m.id}`]]} />
+    <div className="encabezado lectura"><div className="in">
       <div><Link className="volver" href={`/capacitaciones/${area}`}><Icono nombre="anterior" />{info.nombre}</Link><h1>{m.title}</h1></div>
       <a className="btn linea" href={src} download={`${m.title}.pdf`}><Icono nombre="descargar" />Descargar PDF</a></div></div>
     <div className="lectura-cuerpo"><div className="in"><Visor src={src} /></div></div>

@@ -23,7 +23,7 @@ export const metadata = {
 export const viewport = { themeColor: "#000000" };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="es" className={`${titulos.variable} ${textos.variable}`} data-scroll-behavior="smooth"><body>
+  return <html lang="es-AR" className={`${titulos.variable} ${textos.variable}`} data-scroll-behavior="smooth"><body>
     <a className="saltar" href="#contenido">Ir al contenido</a>
     <header className="barra-sitio"><div className="in">
       <Link className="marca" href="/" aria-label="Una Puerta a la Esperanza, inicio"><Image src="/logo-claro.webp" alt="" width={955} height={535} sizes="125px" loading="eager" /></Link>

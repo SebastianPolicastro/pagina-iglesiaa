@@ -9,7 +9,7 @@ import { Vacio } from "@/app/ui/Mensajes";
 import IrAlEncuentro from "./IrAlEncuentro";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Calendario", description: "Encuentros y actividades de cada mes en la iglesia Una Puerta a la Esperanza, en Boedo." };
+export const metadata = { title: "Calendario de encuentros y actividades", description: "Próximos encuentros y actividades de la iglesia Una Puerta a la Esperanza, en Boedo, Buenos Aires: fechas y horarios de cada mes." };
 
 const SEMANA = [["Lu", "Lunes"], ["Ma", "Martes"], ["Mi", "Miércoles"], ["Ju", "Jueves"], ["Vi", "Viernes"], ["Sá", "Sábado"], ["Do", "Domingo"]];
 

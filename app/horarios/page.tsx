@@ -1,14 +1,15 @@
 import Link from "next/link";
-import { agenda, mensuales } from "@/lib/horarios";
+import { agenda, mensuales, reuniones } from "@/lib/horarios";
+import { lugar } from "@/lib/enlaces";
 import Encabezado from "@/app/ui/Encabezado";
 
-export const metadata = { title: "Horarios y cultos", description: "Días y horarios de las reuniones, jóvenes, adolescentes y oración en Cochabamba 3116, Boedo." };
+export const metadata = { title: "Horarios de reuniones y cultos en Boedo", description: `Horarios de la iglesia Una Puerta a la Esperanza: reuniones los ${reuniones.map(({ dia, hora }) => `${dia.toLowerCase()} ${hora}`).join(" y ")} hs, oración, jóvenes y adolescentes. Te esperamos en ${lugar}.` };
 
 const general = (que: string) => que.startsWith("Reunión");
 
 // Primero, las dos reuniones generales en grande. Debajo, lo que pasa el resto de la semana y del mes.
 export default function Horarios() {
-  return <div className="horarios"><Encabezado titulo="Horarios y cultos" bajada="Hay un lugar para vos. Te esperamos." />
+  return <div className="horarios"><Encabezado titulo="Horarios y cultos" bajada={`Hay un lugar para vos. Te esperamos en ${lugar}.`} />
     <div className="generales">{agenda.flatMap(({ dia, cada, horas }) => horas.filter(([, que]) => general(que)).map(([hora, que]) => <section key={dia}>
       <h2>{dia}</h2><p className="hora"><time>{hora}</time><small>hs</small></p><p><b>{que}</b><br />{cada}</p></section>))}</div>
     <div className="in resto">

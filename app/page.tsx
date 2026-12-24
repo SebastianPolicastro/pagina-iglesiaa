@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { sitio } from "@/lib/sitio";
 import { reuniones } from "@/lib/horarios";
-import { instagram, mapa, origen } from "@/lib/enlaces";
+import { instagram, lugar, mapa, origen } from "@/lib/enlaces";
+import Ficha from "./ui/Ficha";
 import Icono from "./ui/Icono";
 import Proximo from "./ui/Proximo";
 import Puerta from "./ui/Puerta";
@@ -14,21 +15,21 @@ const historia = sitio.historia.split(/\n\s*\n/);
 const nombre = "Una Puerta a la Esperanza", cuando = reuniones.map(({ dia, hora }) => `${dia.toLowerCase()} ${hora}`).join(" y ");
 export const metadata = {
   title: { absolute: `${nombre} | Iglesia cristiana en Boedo` },
-  description: `Iglesia cristiana en Boedo, Buenos Aires. Nos reunimos ${cuando} hs en Cochabamba 3116. Vení como estás: hay un lugar para vos y tu familia.`,
+  description: `Iglesia cristiana en Boedo, Buenos Aires. Nos reunimos ${cuando} hs en ${lugar.split(",")[0]}. Vení como estás: hay un lugar para vos y tu familia.`,
 };
 
 // Ficha para los buscadores, con los mismos datos que muestra el sitio
 const imagen = `${origen}/opengraph-image.jpg`;
-const ficha = { "@context": "https://schema.org", "@graph": [
+const ficha = { "@graph": [
   { "@type": "WebSite", "@id": `${origen}/#sitio`, name: nombre, alternateName: "Esperanza Boedo", url: `${origen}/`, inLanguage: "es-AR", publisher: { "@id": `${origen}/#iglesia` } },
   { "@type": "WebPage", "@id": `${origen}/#inicio`, url: `${origen}/`, name: nombre, isPartOf: { "@id": `${origen}/#sitio` }, primaryImageOfPage: { "@type": "ImageObject", url: imagen, width: 1200, height: 630 } },
   { "@type": "Church", "@id": `${origen}/#iglesia`, name: nombre, url: `${origen}/`, logo: `${origen}/icon.png`, image: imagen, description: sitio.presentacion,
-    address: { "@type": "PostalAddress", streetAddress: "Cochabamba 3116", addressLocality: "Boedo, Buenos Aires", addressCountry: "AR" }, sameAs: [instagram(sitio.instagram)] },
+    address: { "@type": "PostalAddress", streetAddress: lugar, addressLocality: "Buenos Aires", addressCountry: "AR" }, hasMap: mapa, sameAs: [instagram(sitio.instagram)] },
 ] };
 
 export default function Inicio() {
   return <>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ficha).replace(/</g, "\\u003c") }} />
+    <Ficha datos={ficha} />
     <section className="portada"><div className="in">
       <div className="portada-texto"><h1>Bienvenidos a&nbsp;casa</h1><p>{sitio.presentacion}</p>
         <div className="acciones"><Link className="btn" href="/horarios">Ver horarios</Link>

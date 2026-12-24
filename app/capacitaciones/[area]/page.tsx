@@ -7,6 +7,7 @@ import { AREAS } from "@/lib/areas";
 import { salirLideres } from "@/app/lideres/actions";
 import BotonEnviar from "@/app/ui/BotonEnviar";
 import { examenesDe } from "@/lib/examenes";
+import { Camino } from "@/app/ui/Ficha";
 import Encabezado from "@/app/ui/Encabezado";
 import Icono from "@/app/ui/Icono";
 import { Vacio } from "@/app/ui/Mensajes";
@@ -20,7 +21,7 @@ const buscar = (slug: string) => AREAS.find(x => x.slug === slug);
 
 export async function generateMetadata({ params }: Props) {
   const info = buscar((await params).area);
-  return info ? { title: `Capacitaciones para ${info.nombre.toLowerCase()}`, description: `${info.texto}: material en PDF y exámenes para ${info.nombre.toLowerCase()}.` } : { title: "Capacitaciones" };
+  return info ? { title: `Capacitaciones para ${info.nombre.toLowerCase()}`, description: `${info.texto} en la iglesia Una Puerta a la Esperanza, en Boedo. PDF para leer o descargar y exámenes para ${info.nombre.toLowerCase()}.` } : { title: "Capacitaciones" };
 }
 
 export default async function Page({ params }: Props) {
@@ -29,7 +30,8 @@ export default async function Page({ params }: Props) {
   const clave = info.id as Area;
   await requireArea(clave);
   const lista = await db.material.findMany({ where: { area: clave }, orderBy: { date: "asc" } });
-  return <><Encabezado className="con-vano" titulo={info.nombre} bajada={lista.length || clave === "LIDERES" ? "Leé el material y después rendí el examen." : `${info.texto}.`}
+  return <><Camino pasos={[["Capacitaciones", "/capacitaciones"], [info.nombre, `/capacitaciones/${info.slug}`]]} />
+    <Encabezado className="con-vano" titulo={info.nombre} bajada={lista.length || clave === "LIDERES" ? "Leé el material y después rendí el examen." : `${info.texto}.`}
       antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}
       pie={clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}><Vano /></Encabezado>
     <section className="seccion"><div className="in">

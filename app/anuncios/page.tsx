@@ -8,7 +8,7 @@ import Fecha from "@/app/ui/Fecha";
 import { Vacio } from "@/app/ui/Mensajes";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Anuncios", description: "Novedades y avisos de la iglesia Una Puerta a la Esperanza, en Boedo." };
+export const metadata = { title: "Anuncios y novedades de la iglesia", description: "Novedades, avisos y actividades de la iglesia cristiana Una Puerta a la Esperanza, en Boedo, Buenos Aires." };
 
 const POR_PAGINA = 20;
 type Post = { id: string; title: string; body: string; date: Date };
