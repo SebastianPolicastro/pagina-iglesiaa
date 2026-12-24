@@ -138,7 +138,10 @@ main:has(.calendario){background:var(--niebla)}
 .dias h3{line-height:1.15}
 .dias .cuando{font-weight:600}
 .dias .encuentro p{max-width:var(--lectura)}
-.dias .encuentro p:not(.cuando){margin-top:.25rem;color:var(--gris)}
+.dias .encuentro p:not(.cuando){margin-top:.25rem}
+/* El gris queda para lo que ya pasó: lo que viene se lee en el color del texto */
+.vienen .fecha span{color:inherit}
+.pasaron .encuentro p{color:var(--gris)}
 /* "Agendar": en gris al lado de la hora, para que no compita con el encuentro. Las opciones aparecen debajo, como enlaces. */
 .cuando-fila{display:flex;align-items:flex-start;gap:0 var(--e-3)}
 .cuando-fila .cuando{flex:none}
