@@ -86,8 +86,13 @@ export async function marcarDisponible(dayId: string, id: string, available: boo
 export async function quitarAlimento(dayId: string, id: string) {
   return hacer(async () => {
     validar(dayId, id);
-    try { await db.$transaction(async tx => { await abierto(tx, dayId); await tx.buffetItem.deleteMany({ where: { id, dayId } }); }); }
-    catch (e) { if (codigo(e) === "P2003") throw new Motivo("Ya está en algún pedido, así que no se puede quitar. Marcá que se terminó."); throw e; }
+    await db.$transaction(async tx => {
+      // Traba el día, igual que al guardar un pedido: así nadie lo pide justo mientras se quita.
+      await tx.$queryRaw`SELECT 1 FROM "BuffetDay" WHERE "id" = ${dayId} FOR UPDATE`;
+      await abierto(tx, dayId);
+      if (await tx.buffetLine.count({ where: { itemId: id } })) throw new Motivo("Ya está en algún pedido, así que no se puede quitar. Marcá que se terminó.");
+      await tx.buffetItem.deleteMany({ where: { id, dayId } });
+    });
   });
 }
 
