@@ -33,7 +33,7 @@ export default async function Editar({ params, searchParams }: { params: Promise
       {p && <div className="campo"><label htmlFor="texto">Texto</label><textarea id="texto" name="body" rows={10} maxLength={10000} defaultValue={p.body} required /></div>}
       {e && <><div className="campo"><label htmlFor="inicio">Fecha y hora</label><input id="inicio" type="datetime-local" name="start" defaultValue={paraCampo(e.start)} required /></div>
           <div className="campo"><label htmlFor="editar-fin">Termina (opcional)</label><input id="editar-fin" type="datetime-local" name="end" defaultValue={e.end ? paraCampo(e.end) : ""} /></div>
-          <div className="campo"><label htmlFor="editar-lugar">Lugar, si no es en la iglesia (opcional)</label><input id="editar-lugar" name="place" maxLength={160} defaultValue={e.place ?? ""} /></div>
+          <div className="campo"><label htmlFor="editar-lugar">Lugar (vacío: Cochabamba 3116, Boedo)</label><input id="editar-lugar" name="place" maxLength={160} defaultValue={e.place ?? ""} /></div>
         <div className="campo"><label htmlFor="nota">Descripción corta</label><input id="nota" name="body" maxLength={1000} defaultValue={e.note} /></div></>}
       <div className="acciones"><BotonEnviar enviando="Guardando…">Guardar cambios</BotonEnviar><a className="btn linea" href={volver}>Cancelar</a></div></form></div></section>;
 }

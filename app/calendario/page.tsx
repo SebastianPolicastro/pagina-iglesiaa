@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { dia, hora, parte } from "@/lib/fechas";
-import { enlaceEncuentro, lugarCompleto, origen } from "@/lib/enlaces";
+import { enlaceEncuentro, lugar, lugarCompleto, origen } from "@/lib/enlaces";
 import Ficha from "@/app/ui/Ficha";
 import Fecha from "@/app/ui/Fecha";
 import Icono from "@/app/ui/Icono";
@@ -36,11 +36,12 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
     Array.from({ length: 7 }, (_, i) => { const n = s * 7 + i - vacios + 1; return n >= 1 && n <= total ? n : 0; }));
   const nombreMes = `${new Date(Date.UTC(a, m - 1, 15)).toLocaleDateString("es-AR", { month: "long", timeZone: "UTC" })} ${a}`;
 
+  // Sin lugar cargado, es en la iglesia. En lo que ya pasó no se completa: puede haber sido en otro lado.
   const lista = (ds: typeof dias, className: string) => <ol className={`dias ${className}`}>{ds.map(([n, es]) => <li key={n} id={`dia-${n}`}>
     <Fecha dia={n}>{parte(es[0].start, { weekday: "long" })}{className === "vienen" && falta(n) && <><br />{falta(n)}</>}</Fecha>
-    <div>{es.map(e => <div className="encuentro" key={e.id} id={`evento-${e.id}`}>
+    <div>{es.map(e => { const donde = e.place ?? (className === "vienen" ? lugar : null); return <div className="encuentro" key={e.id} id={`evento-${e.id}`}>
       <h3>{e.title}</h3><div className="cuando-fila"><p className="cuando"><time dateTime={e.start.toISOString()}>{hora(e.start)} hs</time></p>{e.start > ahora && <Agendar encuentro={e} />}</div>
-      {e.place && <p>{e.place}</p>}{e.note && <p>{e.note}</p>}</div>)}</div></li>)}</ol>;
+      {donde && <p className="donde"><Icono nombre="lugar" /><span><span className="oculto">Lugar: </span>{donde}</span></p>}{e.note && <p className="nota">{e.note}</p>}</div>; })}</div></li>)}</ol>;
 
   // Para que Google pueda mostrar cada encuentro que viene
   const futuros = eventos.filter(e => e.start > ahora);

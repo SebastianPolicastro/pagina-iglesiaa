@@ -142,6 +142,11 @@ main:has(.calendario){background:var(--niebla)}
 .dias .cuando{font-weight:600}
 .dias .encuentro p{max-width:var(--lectura)}
 .dias .encuentro p:not(.cuando){margin-top:.25rem}
+/* El lugar, con su ícono y en seminegrita; la descripción, debajo y en letra común: no se confunden */
+.dias .donde{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem;font-weight:600;overflow-wrap:anywhere}
+.donde .icono{width:1.15em;height:1.15em;margin:.18em 0 0 -.15em;color:var(--acento)}
+.dias .donde+.nota{margin-top:.5rem}
+.pasaron .donde{font-weight:500}.pasaron .donde .icono{color:inherit}
 /* El gris queda para lo que ya pasó: lo que viene se lee en el color del texto */
 .vienen .fecha span{color:inherit}
 .pasaron .encuentro p{color:var(--gris)}
