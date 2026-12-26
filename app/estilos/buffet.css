@@ -10,10 +10,10 @@
 .buffet-faltan b{font-size:1.25rem;font-variant-numeric:tabular-nums}
 .buffet-filtros{display:grid;gap:var(--e-2);margin-bottom:var(--e-3)}
 .buffet-filtros input[type=search]{min-height:2.75rem;padding-block:.4rem}
-.chips{display:grid;grid-template-columns:repeat(4,1fr);border:1.5px solid var(--negro);border-radius:var(--radio);overflow:hidden}
-.chips button{min-height:3.5rem;padding:.35rem .1rem;border:0;background:none;color:inherit;font:inherit;font-size:min(var(--t-chico),3.9vw);line-height:1.2;cursor:pointer}
+.chips{display:grid;grid-template-columns:repeat(2,1fr);border:1.5px solid var(--negro);border-radius:var(--radio);overflow:hidden}
+.chips button{min-height:2.75rem;padding:.35rem .5rem;border:0;background:none;color:inherit;font:inherit;font-size:1rem;cursor:pointer}
 .chips button+button{border-left:1px solid var(--linea)}
-.chips b{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.chips b{margin-right:.15rem;font-variant-numeric:tabular-nums}
 .chips button[aria-pressed=true]{background:var(--negro);color:var(--marfil)}
 .chips button:focus-visible{outline-offset:-4px}
 .chips button[aria-pressed=true]:focus-visible{outline-color:var(--luz)}
@@ -56,11 +56,6 @@
 .cobro{display:grid;gap:var(--e-3)}
 .dialogo .cobro p{margin:0}
 .dialogo .cobro-monto{color:var(--tinta);font:var(--cartel);font-size:2.75rem;font-variant-numeric:lining-nums}
-.cobro-billetes{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--e-1)}
-.cobro-billetes:empty{display:none}
-.cobro-billetes button{min-height:2.75rem;padding:.3rem;border:1.5px solid var(--borde);border-radius:var(--radio);background:none;color:inherit;font:inherit;font-size:1rem;cursor:pointer}
-.cobro-billetes button[aria-pressed=true]{border-color:var(--negro);background:var(--luz-suave);font-weight:600}
-.dialogo .cobro-vuelto{min-height:1.6em;color:var(--tinta);font-size:var(--t-medio)}
 .cobro-botones{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-1)}
 .cobro-botones .btn{width:100%;padding-inline:.5rem}
 .cobro-botones .linea{grid-column:1/-1}
@@ -76,11 +71,6 @@
 .cuentas :is(th,td){padding:.55rem 0;border-bottom:1px solid var(--linea);font-weight:400;text-align:left;overflow-wrap:anywhere}
 .cuentas thead th{color:var(--gris);font-size:var(--t-chico)}
 .cuentas :is(th,td):not(:first-child){padding-left:var(--e-3);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.buffet-anteriores{margin-top:var(--e-7)}
-.buffet-anteriores h2{margin-bottom:var(--e-2)}
-.buffet-anteriores .item{text-decoration:none}
-.buffet-anteriores .item:hover{background:var(--niebla)}
-.buffet-anteriores .info b::first-letter{text-transform:uppercase}
 
 /* Cargar un pedido: el total y el botón quedan siempre a la vista */
 .buffet .dialogo:focus{outline:0}

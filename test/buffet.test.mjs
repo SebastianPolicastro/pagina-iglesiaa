@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alimentoSchema, billetes, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
+import { alimentoSchema, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
 
 const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity });
 const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
@@ -13,12 +13,6 @@ test("los precios se entienden como se escriben acá, y los dudosos se rechazan"
 
 test("los importes se escriben con punto de miles", () => {
   assert.deepEqual([0, 950, 3500, 1250000, -1500].map(pesos), ["$0", "$950", "$3.500", "$1.250.000", "-$1.500"]);
-});
-
-test("los montos rápidos siempre alcanzan y no se repiten", () => {
-  assert.deepEqual(billetes(10500), [11000, 15000, 20000]);
-  assert.deepEqual(billetes(1200), [2000, 5000, 10000]);
-  assert.deepEqual(billetes(20000), []);
 });
 
 test("un pedido necesita nombre y al menos un alimento, sin repetidos ni cantidades raras", () => {
