@@ -4,8 +4,8 @@ import { activeSessions } from "@/lib/auth";
 import { revocarSesion } from "./actions";
 import BotonEnviar from "../ui/BotonEnviar";
 
-const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró" };
-const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", session: "una sesión" };
+const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró", open: "Abrió", close: "Cerró", reopen: "Reabrió", cancel: "Anuló", restore: "Recuperó" };
+const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", session: "una sesión", buffet: "el buffet", pedido: "un pedido del buffet" };
 
 // Sesiones abiertas y últimos cambios. Muestra emails y títulos en lugar de códigos internos cuando existen.
 export default async function Registro() {

@@ -27,6 +27,8 @@ export async function revokeCurrentSession(role: Rol) {
 // Quien la use tiene que haber llamado antes a requireAdmin.
 export const activeSessions = () => db.authSession.findMany({ where: { revokedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: "desc" }, take: 100, select: { id: true, subject: true, role: true, createdAt: true, expiresAt: true } });
 export const isAdmin = async () => !!(await tiene("admin"));
+// Quién está en Gestión, o null. Para acciones que avisan en la pantalla en vez de mandar al ingreso y perder lo cargado.
+export const adminActual = () => tiene("admin");
 // Corta si no hay sesión de Gestión. Devuelve quién es, para el registro de cambios.
 export async function requireAdmin() { return (await tiene("admin")) ?? redirect("/admin/login"); }
 export async function requireArea(area: string) { if (area === "LIDERES" && !(await tiene("lider")) && !(await isAdmin())) redirect("/lideres"); }

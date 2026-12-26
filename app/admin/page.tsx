@@ -1,3 +1,4 @@
+import Pestanas from "./Pestanas";
 import Registro from "./Registro";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -65,7 +66,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     <div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
     {esConfirmacion(sp.ok) && <Aviso tono="listo">{sp.ok}</Aviso>}
     {sp.error && ERRORES[sp.error] && <Aviso tono="error">{ERRORES[sp.error]}</Aviso>}
-    <nav className="tabs" aria-label="Tipo de contenido">{TABS.map(([k, n]) => <a key={k} href={`/admin?tab=${k}`} aria-current={tab === k ? "page" : undefined}><span className="firme" data-texto={n}>{n}</span></a>)}</nav>
+    <Pestanas actual={tab} />
     {tab === "registro" ? <Registro /> : <div className="panel-cuerpo">
       <div>
         {tab === "material" && <SubirPdf />}

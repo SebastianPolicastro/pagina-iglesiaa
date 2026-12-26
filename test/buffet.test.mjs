@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { alimentoSchema, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
+
+const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity });
+const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
+
+test("los precios se entienden como se escriben acá, y los dudosos se rechazan", () => {
+  for (const [texto, valor] of [["3500", 3500], ["3.500", 3500], ["$ 3.500", 3500], ["1.250.000", 1250000], ["0", 0]]) assert.equal(precioSchema.parse(texto), valor, texto);
+  for (const texto of ["", "3.50", "3500,50", "-100", "gratis", "3.5000", "99.999.999"]) assert.equal(precioSchema.safeParse(texto).success, false, texto);
+  assert.equal(alimentoSchema.safeParse({ name: "  ", price: "100" }).success, false);
+});
+
+test("los importes se escriben con punto de miles", () => {
+  assert.deepEqual([0, 950, 3500, 1250000, -1500].map(pesos), ["$0", "$950", "$3.500", "$1.250.000", "-$1.500"]);
+});
+
+test("un pedido necesita nombre y al menos un alimento, sin repetidos ni cantidades raras", () => {
+  const base = { id: "a", dayId: "d", name: "Marta", note: "", pago: "", lines: [{ itemId: "x", quantity: 2 }] };
+  assert.equal(pedidoSchema.safeParse(base).success, true);
+  for (const mal of [{ name: " " }, { lines: [] }, { pago: "fiado" }, { lines: [{ itemId: "x", quantity: 0 }] }, { lines: [{ itemId: "x", quantity: 1.5 }] }, { lines: [{ itemId: "x", quantity: 1 }, { itemId: "x", quantity: 1 }] }])
+    assert.equal(pedidoSchema.safeParse({ ...base, ...mal }).success, false, JSON.stringify(mal));
+});
+
+test("un pedido queda pendiente hasta que se entrega y se cobra justo", () => {
+  const lines = [linea("empanada", 1000, 3)];
+  assert.equal(pendiente(pedido(lines)), true);
+  assert.equal(pendiente(pedido(lines, { entregado: true })), true);
+  assert.equal(pendiente(pedido(lines, { entregado: true, paidCash: 3000 })), false);
+  assert.equal(pendiente(pedido(lines, { entregado: true, paidCash: 5000 })), true, "falta devolver");
+  assert.equal(pendiente(pedido(lines, { anulado: true })), false);
+  assert.equal(saldo(pedido(lines, { paidTransfer: 5000 })), -2000);
+});
+
+test("el resumen separa efectivo y transferencia, y no cuenta los anulados", () => {
+  const r = resumen([
+    pedido([linea("empanada", 1000, 3), linea("gaseosa", 1500, 1)], { paidCash: 4500, entregado: true }),
+    pedido([linea("empanada", 1000, 2)], { paidTransfer: 1000 }),
+    pedido([linea("gaseosa", 1500, 1)], { paidCash: 2000 }),
+    pedido([linea("empanada", 1000, 50)], { anulado: true, paidCash: 50000 }),
+  ]);
+  assert.deepEqual([r.pedidos, r.vendido, r.efectivo, r.transferencia, r.porCobrar, r.aDevolver], [3, 8000, 6500, 1000, 1000, 500]);
+  assert.deepEqual(r.alimentos.map((a) => [a.name, a.vendidos, a.faltan, a.importe]), [["empanada", 5, 2, 5000], ["gaseosa", 2, 1, 3000]]);
+});

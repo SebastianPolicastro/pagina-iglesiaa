@@ -80,3 +80,54 @@ model AuditLog {
   @@index([entity, entityId])
   @@index([actorId, createdAt])
 }
+
+// Buffet. Los precios van en pesos enteros. Hay un solo día abierto a la vez: `open` vale true o queda vacío, y es único.
+model BuffetDay {
+  id         String        @id @default(cuid())
+  open       Boolean?      @unique
+  openedAt   DateTime      @default(now())
+  closedAt   DateTime?
+  lastNumber Int           @default(0)
+  items      BuffetItem[]
+  orders     BuffetOrder[]
+  @@index([openedAt])
+}
+model BuffetItem {
+  id        String       @id @default(cuid())
+  dayId     String
+  name      String       @db.VarChar(80)
+  price     Int
+  available Boolean      @default(true)
+  position  Int          @default(autoincrement())
+  day       BuffetDay    @relation(fields: [dayId], references: [id], onDelete: Restrict)
+  lines     BuffetLine[]
+  @@index([dayId, position])
+}
+model BuffetOrder {
+  id           String       @id
+  dayId        String
+  number       Int
+  name         String       @db.VarChar(80)
+  note         String       @default("") @db.VarChar(200)
+  total        Int
+  paidCash     Int          @default(0)
+  paidTransfer Int          @default(0)
+  createdAt    DateTime     @default(now())
+  deliveredAt  DateTime?
+  cancelledAt  DateTime?
+  day          BuffetDay    @relation(fields: [dayId], references: [id], onDelete: Restrict)
+  lines        BuffetLine[]
+  @@unique([dayId, number])
+}
+// Guarda el nombre y el precio del momento: si después cambia el menú, el pedido no cambia.
+model BuffetLine {
+  orderId  String
+  itemId   String
+  name     String      @db.VarChar(80)
+  price    Int
+  quantity Int
+  order    BuffetOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  item     BuffetItem  @relation(fields: [itemId], references: [id], onDelete: Restrict)
+  @@id([orderId, itemId])
+  @@index([itemId])
+}

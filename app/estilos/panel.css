@@ -48,7 +48,7 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
   .panel-lista .item{flex-wrap:wrap;gap:0 var(--e-3)}
   .panel-lista .acc{width:100%;padding-left:1.6rem}
   .tabs{justify-content:space-between}
-  .tabs a{padding-inline:clamp(0rem,3vw - .55rem,.35rem);font-size:1rem}
+  .tabs a{padding-inline:clamp(0rem,3vw - .55rem,.35rem);font-size:min(1rem,4.4vw)}
 }
 @media (min-width:60rem){
   .panel-cuerpo{grid-template-columns:minmax(20rem,1fr) 2fr;align-items:start}
