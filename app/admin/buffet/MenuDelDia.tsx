@@ -27,12 +27,12 @@ export default function MenuDelDia({ dayId, items }: { dayId: string; items: Ali
     {error && <Aviso tono="error">{error}</Aviso>}
     <div>{items.map(i => editando === i.id
       ? <form className="item alimento-form" key={i.id} onSubmit={e => enviar(e, i.id, () => setEditando(""))}><Campos item={i} />
-        <div className="acc"><button className="btn chico" disabled={guardando}>Guardar</button><button type="button" className="btn texto" onClick={() => setEditando("")}>Cancelar</button></div></form>
+        <div className="acc"><button className="btn chico" disabled={guardando}>Guardar</button><button type="button" className="btn texto" onClick={() => setEditando("")}>Cancelar</button>
+          <button type="button" className="btn texto quitar" disabled={guardando} onClick={() => hacer(() => quitarAlimento(dayId, i.id))}>Quitar del menú</button></div></form>
       : <div className={`item${i.available ? "" : " agotado"}`} key={i.id}>
-        <div className="info"><b>{i.name}</b><small>{pesos(i.price)}{!i.available && ", se terminó"}</small></div>
-        <div className="acc"><button className="btn texto" disabled={guardando} onClick={() => hacer(() => marcarDisponible(dayId, i.id, !i.available))}>{i.available ? "Se terminó" : "Hay de nuevo"}</button>
-          <button className="btn texto" onClick={() => setEditando(i.id)} aria-label={`Editar ${i.name}`}>Editar</button>
-          <button className="btn texto quitar" disabled={guardando} onClick={() => hacer(() => quitarAlimento(dayId, i.id))} aria-label={`Quitar ${i.name}`}>Quitar</button></div></div>)}
+        <div className="info"><b>{i.name}</b><small>{pesos(i.price)}</small></div>
+        <button type="button" role="switch" aria-checked={i.available} className="hay" disabled={guardando} onClick={() => hacer(() => marcarDisponible(dayId, i.id, !i.available))} aria-label={`Hay ${i.name}`}><span>{i.available ? "Hay" : "Se terminó"}</span><i /></button>
+        <button className="btn texto" onClick={() => setEditando(i.id)} aria-label={`Editar ${i.name}`}>Editar</button></div>)}
       {!items.length && <p className="suave">Todavía no hay nada en el menú de hoy.</p>}</div>
   </div>;
 }
