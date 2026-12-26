@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alimentoSchema, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
+import { alimentoSchema, cuentasEnTexto, llano, mismosRenglones, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
 
 const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity, delivered: 0 });
 const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
@@ -46,4 +46,21 @@ test("el resumen separa efectivo y transferencia, y no cuenta los anulados", () 
 test("si se suma algo a un pedido ya entregado, falta entregar solo lo nuevo", () => {
   const r = resumen([pedido([{ ...linea("hamburguesa", 4500, 3), delivered: 2 }, { ...linea("gaseosa", 1500, 1), delivered: 1 }, linea("cafe", 1000, 1)])]);
   assert.deepEqual(r.alimentos.filter((a) => a.faltan).map((a) => [a.name, a.faltan]), [["hamburguesa", 1], ["cafe", 1]]);
+});
+
+test("las cuentas para compartir dicen quién debe y no cuentan los anulados", () => {
+  const texto = cuentasEnTexto("domingo 27", [
+    { ...pedido([linea("Empanada", 1000, 3)], { paidCash: 3000 }), name: "Marta" },
+    { ...pedido([linea("Empanada", 1000, 2)], { paidTransfer: 500 }), name: "José" },
+    { ...pedido([linea("Empanada", 1000, 9)], { anulado: true }), name: "Nadie" },
+  ]);
+  for (const t of ["Buffet del domingo 27", "Vendido: $5.000", "Falta cobrar: $1.500", "José: $1.500", "5 Empanada, $5.000"]) assert.ok(texto.includes(t), t);
+  assert.doesNotMatch(texto, /Nadie|Marta:/);
+});
+
+test("se reconoce el mismo nombre y el mismo pedido aunque se escriban distinto", () => {
+  assert.equal(llano("  JOSÉ  luis "), llano("José Luis"));
+  assert.notEqual(llano("José"), llano("Josefa"));
+  assert.equal(mismosRenglones([{ itemId: "a", quantity: 1 }, { itemId: "b", quantity: 2 }], [{ itemId: "b", quantity: 2 }, { itemId: "a", quantity: 1 }]), true);
+  assert.equal(mismosRenglones([{ itemId: "a", quantity: 1 }], [{ itemId: "a", quantity: 2 }]), false);
 });

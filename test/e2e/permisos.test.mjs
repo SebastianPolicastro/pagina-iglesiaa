@@ -58,6 +58,7 @@ test("sin sesión no se entra a gestión, a líderes ni a sus PDF", async () => 
   for (const ruta of ["/admin", "/admin?tab=registro", "/admin/buffet", "/admin/buffet?dia=x", `/admin/editar/material/${lideres.id}`]) assert.match(destino(await p.ir(ruta)), /\/admin\/login$/, ruta);
   for (const ruta of ["/capacitaciones/lideres", `/capacitaciones/lideres/${lideres.id}`, `/pdf/${lideres.id}`, `/api/pdf/${lideres.id}`]) assert.match(destino(await p.ir(ruta)), /\/lideres$/, ruta);
   assert.equal((await p.ir("/api/subir", { method: "POST", body: "{}" })).status, 401);
+  assert.equal((await p.ir("/admin/buffet/datos")).status, 401);
 });
 
 test("un material de líderes no se abre ni muestra su título desde otra área", async () => {

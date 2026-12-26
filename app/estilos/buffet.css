@@ -36,7 +36,6 @@
 .estado{display:flex;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;padding:.4rem .6rem;border:1.5px solid var(--negro);border-radius:var(--radio);background:none;color:inherit;font:600 1rem/1.2 var(--textos);cursor:pointer}
 .estado[aria-pressed=true]{border-color:var(--luz);background:var(--luz)}
 .estado.sin-cargo{border-color:var(--linea);color:var(--gris);cursor:default}
-.estado:disabled{opacity:.6}
 .pedido-pie{display:flex;align-items:center;justify-content:flex-end;margin-right:-.75rem}
 .pedido-pie small{margin-right:auto;color:var(--gris)}
 .pedidos .anulado>:not(.pedido-pie){opacity:.6;text-decoration:line-through}
@@ -68,6 +67,11 @@
 .cuentas-total div:first-child{font-size:1.375rem;font-weight:700}
 .cuentas-total dd{font-weight:600}
 .cuentas-total .falta{color:var(--acento);font-weight:600}
+.cuentas-deben{width:100%}
+.cuentas-deben h3{font:700 var(--t-base)/1.4 var(--textos);letter-spacing:0}
+.cuentas-deben li{display:flex;align-items:center;justify-content:space-between;gap:var(--e-3);padding-block:.2rem;border-bottom:1px solid var(--linea)}
+.cuentas-deben span{min-width:0;overflow-wrap:anywhere}
+.cuentas-deben .btn{flex:none;margin-right:-.75rem}
 .cuentas table{width:100%;border-collapse:collapse}
 .cuentas caption{margin-bottom:var(--e-1);font-weight:700;text-align:left}
 .cuentas :is(th,td){padding:.55rem 0;border-bottom:1px solid var(--linea);font-weight:400;text-align:left;overflow-wrap:anywhere}
@@ -90,6 +94,7 @@
 .paso{flex:none;width:3rem;height:3rem;border:1.5px solid var(--negro);border-radius:var(--radio);background:var(--marfil);color:inherit;font:600 1.5rem/1 var(--textos);cursor:pointer;touch-action:manipulation}
 .paso:disabled{opacity:.35}
 .elegir output{min-width:1.75rem;font-size:1.25rem;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.dialogo .ya-tiene{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--e-2);margin:0;padding-left:.9rem;border-radius:var(--radio);background:var(--luz-suave);color:inherit}
 .pedido-form-pie{display:grid;gap:var(--e-2);padding:var(--e-3) var(--e-4) max(var(--e-3),env(safe-area-inset-bottom));border-top:1px solid var(--linea);background:var(--niebla)}
 .dialogo .pedido-total{display:flex;align-items:baseline;justify-content:space-between;margin:0;color:inherit}
 .pedido-total b{font-size:1.75rem;font-variant-numeric:tabular-nums}
@@ -100,11 +105,14 @@
 .pedido-form-botones .btn{padding-inline:1rem}
 .dialogo-pedido .btn:not(.linea,.texto){border-color:var(--negro);background:var(--negro)}
 
+.buffet-viejo{display:flex;flex-wrap:wrap;align-items:center;margin-top:var(--e-3);border-radius:var(--radio);background:var(--error-suave)}
+.buffet-viejo .aviso{flex:1}
 .buffet-aviso{position:fixed;z-index:9;left:50%;bottom:var(--e-3);translate:-50%;display:flex;align-items:center;gap:var(--e-1);width:max-content;max-width:calc(100% - 2rem);padding-right:.35rem;border-radius:var(--radio);background:var(--luz-suave);box-shadow:var(--sombra-dialogo)}
 .buffet-aviso:has(.error){background:var(--error-suave)}
 .buffet-aviso .aviso{margin:0}
 
 @media (max-width:39.99rem){
+  html:has(.buffet dialog[open]){overflow:hidden}
   /* En el celular el lugar es para los pedidos: título chico y sin pie de página */
   .buffet{padding-block:var(--e-4) 7rem}
   .buffet h1{font-size:var(--t-2)}

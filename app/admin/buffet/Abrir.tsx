@@ -10,8 +10,8 @@ export default function Abrir({ hayMenu, deHoy }: { hayMenu: boolean; deHoy: str
     {error && <Aviso tono="error">{error}</Aviso>}
     <div className="acciones">
       {deHoy && <button className="btn" disabled={guardando} onClick={() => hacer(() => reabrirBuffet(deHoy))}>Seguir con el de hoy</button>}
-      {hayMenu && <button className={`btn${deHoy ? " linea" : ""}`} disabled={guardando} onClick={() => hacer(() => abrirBuffet(true))}>{deHoy ? "Abrir otro con el mismo menú" : "Abrir con el último menú"}</button>}
-      <button className={`btn${hayMenu ? " linea" : ""}`} disabled={guardando} onClick={() => hacer(() => abrirBuffet(false))}>{hayMenu ? "Abrir con el menú vacío" : "Abrir el buffet"}</button>
+      {hayMenu && <button className={`btn${deHoy ? " linea" : ""}`} disabled={guardando} onClick={() => hacer(() => abrirBuffet(true))}>{deHoy ? "Abrir otro con las mismas comidas" : "Abrir con las comidas de la última vez"}</button>}
+      <button className={`btn${hayMenu ? " linea" : ""}`} disabled={guardando} onClick={() => hacer(() => abrirBuffet(false))}>{hayMenu ? "Empezar de cero" : "Abrir el buffet"}</button>
     </div>
   </Vacio>;
 }

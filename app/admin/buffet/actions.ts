@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { adminActual } from "@/lib/auth";
-import { alimentoSchema, pagoSchema, pedidoSchema, totalDe } from "@/lib/buffet.mjs";
+import { alimentoSchema, llano, mismosRenglones, pagoSchema, pedidoSchema, totalDe } from "@/lib/buffet.mjs";
 
 export type Resultado = { error?: string };
 type Tx = Prisma.TransactionClient;
@@ -72,6 +72,8 @@ export async function guardarAlimento(dayId: string, id: string | null, name: st
     if (!r.success) throw new Motivo("Escribí el nombre y el precio en pesos, sin centavos. Por ejemplo, 3500.");
     await db.$transaction(async tx => {
       await abierto(tx, dayId);
+      const repetido = (await tx.buffetItem.findMany({ where: { dayId }, select: { id: true, name: true } })).find(i => i.id !== id && llano(i.name) === llano(r.data.name));
+      if (repetido) throw new Motivo(`${repetido.name} ya está en la lista. Si cambió el precio, tocá Editar.`);
       if (!id) await tx.buffetItem.create({ data: { ...r.data, dayId } });
       else if (!(await tx.buffetItem.updateMany({ where: { id, dayId }, data: r.data })).count) throw new Motivo(NO_ESTA);
     });
@@ -101,17 +103,18 @@ export async function guardarPedido(datos: unknown) {
   return hacer(async () => {
     const r = pedidoSchema.safeParse(datos);
     if (!r.success) throw new Motivo("Poné un nombre y elegí al menos un alimento.");
-    const { id, dayId, name, note, pago, lines } = r.data;
+    const { id, dayId, name, note, pago, lines, antes: visto } = r.data;
     await db.$transaction(async tx => {
       // Traba el día mientras se guarda: ordena los números y evita que se cierre en el medio.
       const [dia] = await tx.$queryRaw<{ open: boolean | null }[]>`SELECT "open" FROM "BuffetDay" WHERE "id" = ${dayId} FOR UPDATE`;
       if (!dia?.open) throw new Motivo(CERRADO);
       const previo = await tx.buffetOrder.findUnique({ where: { id }, include: { lines: true } });
       if (previo && (previo.dayId !== dayId || previo.cancelledAt)) throw new Motivo("Ese pedido fue anulado. Recuperalo antes de cambiarlo.");
+      if (previo && visto && !mismosRenglones(previo.lines, visto)) throw new Motivo("Otra persona cambió este pedido recién. Tocá Cancelar y volvé a abrirlo para no pisar lo que cargó.");
       const menu = new Map((await tx.buffetItem.findMany({ where: { dayId, id: { in: lines.map(l => l.itemId) } } })).map(i => [i.id, i]));
       const renglones = lines.map(({ itemId, quantity }) => {
         const item = menu.get(itemId), antes = previo?.lines.find(l => l.itemId === itemId);
-        if (!item) throw new Motivo("Uno de los alimentos ya no está en el menú. Revisá el pedido.");
+        if (!item) throw new Motivo("Uno de los alimentos ya no está en la lista. Revisá el pedido.");
         if (!item.available && quantity > (antes?.quantity ?? 0)) throw new Motivo(`Se terminó: ${item.name}. Sacalo del pedido.`);
         // Lo que ya estaba pedido conserva el precio que se le dijo a la persona.
         // Si ya se le había entregado, eso no se vuelve a llevar: queda pendiente solo lo que se sumó.
