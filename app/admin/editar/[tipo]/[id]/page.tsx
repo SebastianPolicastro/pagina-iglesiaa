@@ -6,6 +6,7 @@ import { actualizar } from "../../../actions";
 import { ERRORES } from "../../../avisos";
 import { examenesDe } from "@/lib/examenes";
 import Areas from "../../../Areas";
+import Borrador from "../../../Borrador";
 import Examenes from "../../../Examenes";
 import BotonEnviar from "@/app/ui/BotonEnviar";
 import Icono from "@/app/ui/Icono";
@@ -25,7 +26,7 @@ export default async function Editar({ params, searchParams }: { params: Promise
     <a className="volver" href={volver}><Icono nombre="anterior" />Volver a Gestión</a>
     <h1>Editar {tipo}</h1>
     {error && ERRORES[error] && <Aviso tono="error">{ERRORES[error]}</Aviso>}
-    <form className="formulario panel-form" action={actualizar}><input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="id" value={id} /><input type="hidden" name="volver" value={volver} />
+    <form className="formulario panel-form" action={actualizar}><input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="id" value={id} /><input type="hidden" name="volver" value={volver} /><Borrador clave={`${tipo}:${id}`} />
       <div className="campo"><label htmlFor="titulo">Título</label><input id="titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" defaultValue={(m ?? p ?? e)!.title} required /></div>
       {m && <><div className="campo"><label htmlFor="descripcion">Descripción (opcional)</label><textarea id="descripcion" name="description" rows={5} maxLength={1000} defaultValue={m.description ?? ""} /></div>
         <Areas actual={m.area} />

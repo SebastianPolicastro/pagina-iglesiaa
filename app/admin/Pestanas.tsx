@@ -1,4 +1,4 @@
-const TABS = [["material", "Material"], ["anuncios", "Anuncios"], ["eventos", "Eventos"], ["registro", "Registro"], ["buffet", "Buffet"]];
+const TABS = [["material", "Material"], ["anuncios", "Anuncios"], ["eventos", "Eventos"], ["buffet", "Buffet"], ["papelera", "Papelera"], ["registro", "Registro"]];
 
 // Las secciones de Gestión. El buffet tiene su propia página.
 export default function Pestanas({ actual }: { actual: string }) {

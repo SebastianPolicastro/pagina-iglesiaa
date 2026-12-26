@@ -15,7 +15,19 @@ export async function login(id: string, role: Rol) {
   ]);
   const token = await new SignJWT({ role }).setProtectedHeader({ alg: "HS256" })
     .setJti(sessionId).setSubject(id).setExpirationTime("8h").sign(key());
-  (await cookies()).set(role, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 28800 });
+  const jar = await cookies();
+  if (role === "admin") jar.set("paso", "", { ...PASO, maxAge: 0 });
+  jar.set(role, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 28800 });
+}
+// Entre la contraseña y el código: dice quién es, pero no abre nada. Vence a los cinco minutos.
+const PASO = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/admin/login", maxAge: 300 } as const;
+export async function pedirCodigo(id: string) {
+  const token = await new SignJWT({ role: "paso" }).setProtectedHeader({ alg: "HS256" }).setSubject(id).setExpirationTime("5m").sign(key());
+  (await cookies()).set("paso", token, PASO);
+}
+export async function quienPideCodigo() {
+  const token = (await cookies()).get("paso")?.value, payload = token ? await leerToken(token) : null;
+  return payload?.role === "paso" && payload.sub ? payload.sub : null;
 }
 const tiene = async (role: Rol) => sesionActiva((await cookies()).get(role)?.value, role);
 export async function revokeCurrentSession(role: Rol) {

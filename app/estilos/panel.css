@@ -39,6 +39,12 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
 .panel-registro{display:grid;gap:var(--e-6)}
 .panel-registro h2{margin-bottom:var(--e-3)}
 .panel-editar{max-width:44rem}
+.registro-seguridad{margin-bottom:var(--e-3)}
+.panel-lista>.suave{margin-block:var(--e-1) var(--e-4)}
+.pasos{display:grid;gap:var(--e-3);padding-left:1.4rem;list-style:decimal}
+.pasos .qr{width:12rem;margin-block:var(--e-2);padding:.5rem;background:#fff}
+.pasos code{overflow-wrap:anywhere}
+.panel-form .aviso{align-items:center;justify-content:space-between;margin-top:0;background:var(--luz)}
 .panel-editar .panel-form,.panel-editar .aviso{margin-top:var(--e-4)}
 @media (max-width:39.99rem){
   .panel-buscar form{flex-basis:100%;max-width:none}
@@ -47,8 +53,8 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
   .paginas>:empty{display:none}
   .panel-lista .item{flex-wrap:wrap;gap:0 var(--e-3)}
   .panel-lista .acc{width:100%;padding-left:1.6rem}
-  .tabs{justify-content:space-between}
-  .tabs a{padding-inline:clamp(0rem,3vw - .55rem,.35rem);font-size:min(1rem,4.4vw)}
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
+  .tabs a{justify-content:center;padding-inline:.35rem}
 }
 @media (min-width:60rem){
   .panel-cuerpo{grid-template-columns:minmax(20rem,1fr) 2fr;align-items:start}

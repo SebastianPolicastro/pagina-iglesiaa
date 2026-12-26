@@ -15,6 +15,18 @@ model Admin {
   id    String @id @default(cuid())
   email String @unique @db.VarChar(254)
   hash  String
+  totp          String? @db.VarChar(255)
+  totpPendiente String? @db.VarChar(255)
+  totpPaso      Int?
+}
+model Papelera {
+  id      String   @id
+  tipo    String
+  titulo  String   @db.VarChar(160)
+  datos   Json
+  actorId String
+  borrado DateTime @default(now())
+  @@index([borrado])
 }
 model Material {
   id      String   @id @default(cuid())

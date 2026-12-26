@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import Icono from "@/app/ui/Icono";
+import { APARTE } from "@/app/ui/NuevaPestana";
 import { anotar, useMarcas } from "./marcas";
 
 // Google Forms no le avisa al sitio cuando alguien termina. Por eso, al volver, se pregunta.
@@ -13,7 +14,7 @@ export default function Acciones({ id, titulo, examenes, ver }: { id: string; ti
       {ver && <Link className="btn linea" href={ver} prefetch={false} aria-label={`Ver PDF: ${titulo}`}>Ver PDF</Link>}
       {lista.map(({ url, clave, enlace, nombre }) => {
         const hecho = !!estados[clave]?.hecho, texto = hecho ? `E${nombre.slice(1)} realizado` : `Realizar ${nombre}`;
-        return <a className={hecho ? "btn hecho" : "btn"} id={enlace} key={clave} href={url} target="_blank" rel="noreferrer" aria-label={`${texto}: ${titulo}`} onClick={() => anotar(clave, { hecho, abierto: true })}>
+        return <a className={hecho ? "btn hecho" : "btn"} id={enlace} key={clave} href={url} target="_blank" rel="noreferrer" aria-label={`${texto}: ${titulo}${APARTE}`} onClick={() => anotar(clave, { hecho, abierto: true })}>
           <Icono nombre={hecho ? "listo" : "examen"} />{texto}</a>;
       })}</div>
     {lista.filter(({ clave }) => estados[clave]?.abierto).map(({ clave, enlace, nombre }) => <div className="examen-pregunta" key={clave}>

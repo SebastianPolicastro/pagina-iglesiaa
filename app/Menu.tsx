@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { instagram, lugar, mapa, secciones } from "@/lib/enlaces";
 import { sitio } from "@/lib/sitio";
 import Icono from "./ui/Icono";
+import NuevaPestana from "./ui/NuevaPestana";
 import Puerta from "./ui/Puerta";
 
 export default function Menu() {
@@ -42,7 +43,7 @@ export default function Menu() {
 
   return <>
     <button ref={boton} className="menu-boton" type="button" aria-expanded={abierto} aria-controls="menu-principal" onClick={() => setAbierto(!abierto)}>
-      <Icono nombre={abierto ? "cerrar" : "menu"} />{abierto ? "Cerrar" : "Menú"}</button>
+      <Icono nombre={abierto ? "cerrar" : "menu"} />{abierto ? <span>Cerrar<span className="oculto"> menú</span></span> : "Menú"}</button>
     <nav ref={nav} id="menu-principal" className={`menu${abierto ? " abierto" : ""}`} aria-label="Principal">
       {secciones.map(({ href, nombre }) => <Link key={href} href={href} aria-current={actual(href)} onClick={cerrar}><span className="firme" data-texto={nombre}>{nombre}</span><Icono nombre="siguiente" /></Link>)}
       {/* Solo en celular: la puerta abierta y, sobre su luz, cómo llegar */}
@@ -50,8 +51,8 @@ export default function Menu() {
         <Puerta luz />
         <div className="menu-luz">
           <p className="menu-lugar">{lugar}</p>
-          <div className="menu-botones"><a className="btn" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a>
-            <a className="btn linea" href={instagram(sitio.instagram)} target="_blank" rel="noreferrer"><Icono nombre="instagram" />Instagram</a></div>
+          <div className="menu-botones"><a className="btn" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a>
+            <a className="btn linea" href={instagram(sitio.instagram)} target="_blank" rel="noreferrer"><Icono nombre="instagram" />Instagram<NuevaPestana /></a></div>
           <Link className="menu-gestion" href="/admin" prefetch={false} rel="nofollow" onClick={cerrar}><Icono nombre="candado" />Gestión</Link>
         </div>
       </div>

@@ -5,7 +5,9 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 
 // Intentos permitidos cada 15 minutos. Un ingreso correcto vuelve a cero los contadores.
-const LIMITES = { conexion: 10, cuenta: 30, ambos: 5 };
+const LIMITES = { conexion: 10, ambos: 5 };
+// Tope por cuenta, sumando todas las conexiones. La de líderes la comparten todos: con un tope bajo, cualquiera podía dejarlos afuera desde unas pocas conexiones.
+const LIMITE_CUENTA: Record<Tipo, number> = { admin: 30, lider: 300 };
 const RETENCION_MS = 90 * 24 * 60 * 60 * 1000;
 type Tipo = "admin" | "lider";
 let ultimaLimpieza = 0;
@@ -16,7 +18,7 @@ async function claves(tipo: Tipo, cuenta: string) {
   const h = await headers();
   const ip = (h.get("x-vercel-forwarded-for") ?? h.get("x-forwarded-for") ?? "").split(",")[0].trim();
   return {
-    cuenta: { key: huella(`${tipo}:account:${cuenta}`), limite: LIMITES.cuenta },
+    cuenta: { key: huella(`${tipo}:account:${cuenta}`), limite: LIMITE_CUENTA[tipo] },
     conexion: ip ? [{ key: huella(`${tipo}:ip:${ip}`), limite: LIMITES.conexion }, { key: huella(`${tipo}:pair:${ip}:${cuenta}`), limite: LIMITES.ambos }] : [],
   };
 }

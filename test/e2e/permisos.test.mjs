@@ -3,6 +3,7 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
+import { codigoDe } from "../../lib/totp.mjs";
 
 const { SITIO = "http://localhost:3000", DATABASE_URL = "", LIDERES_CLAVE = "", ADMIN_EMAIL = "", ADMIN_CLAVE = "" } = process.env;
 const esLocal = (url) => { try { return ["localhost", "127.0.0.1"].includes(new URL(url).hostname); } catch { return false; } };
@@ -19,6 +20,9 @@ before(async () => {
 after(async () => {
   await db.material.deleteMany({ where: { title: { startsWith: marca } } });
   await db.post.deleteMany({ where: { title: { startsWith: marca } } });
+  await db.event.deleteMany({ where: { title: { startsWith: marca } } });
+  await db.papelera.deleteMany({ where: { titulo: { startsWith: marca } } });
+  await db.admin.updateMany({ data: { totp: null, totpPendiente: null, totpPaso: null } });
   await db.loginAttempt.deleteMany();
   await db.$disconnect();
 });
@@ -124,10 +128,63 @@ test("gestión publica, y un texto largo con renglones no falla", async () => {
   assert.match(destino(vacio), /error=/, "un título en blanco tiene que avisar, no romper la página");
 });
 
+test("lo eliminado va a la papelera y vuelve igual; lo vencido se borra del todo", async () => {
+  await db.loginAttempt.deleteMany();
+  const p = persona();
+  await p.comoAdmin();
+  const e = await db.event.create({ data: { title: `${marca} evento`, start: new Date("2031-05-09T23:00:00Z"), end: new Date("2031-05-11T16:00:00Z"), place: "Otro lugar", note: "nota" } });
+  await db.$transaction([db.papelera.create({ data: { id: e.id, tipo: "evento", titulo: e.title, datos: JSON.parse(JSON.stringify(e)), actorId: "x" } }), db.event.delete({ where: { id: e.id } })]);
+  assert.doesNotMatch(await (await p.ir("/calendario?mes=2031-05")).text(), new RegExp(`${marca} evento`));
+  assert.match(destino(await p.enviar("/admin?tab=papelera", "id", {})), /ok=Recuperado/);
+  assert.deepEqual(await db.event.findUnique({ where: { id: e.id } }), e);
+  assert.equal(await db.papelera.count({ where: { id: e.id } }), 0);
+  await db.papelera.create({ data: { id: `${marca}-viejo`, tipo: "anuncio", titulo: `${marca} viejo`, datos: {}, actorId: "x", borrado: new Date(Date.now() - 31 * 864e5) } });
+  await p.ir("/admin?tab=papelera");
+  await new Promise((r) => setTimeout(r, 500));
+  assert.equal(await db.papelera.count({ where: { id: `${marca}-viejo` } }), 0);
+});
+
+test("un encuentro de varios días se marca en cada uno y se ve en los dos meses que toca", async () => {
+  const p = persona();
+  await db.event.create({ data: { title: `${marca} campa`, start: new Date("2031-07-30T23:00:00Z"), end: new Date("2031-08-02T16:00:00Z"), note: "" } });
+  await db.event.create({ data: { title: `${marca} vigilia`, start: new Date("2031-08-15T01:00:00Z"), end: new Date("2031-08-15T08:00:00Z"), note: "" } });
+  const dias = async (mes, que) => [...(await (await p.ir(`/calendario?mes=${mes}`)).text()).matchAll(new RegExp(`aria-label="(\\d+): [^"]*${marca} ${que}`, "g"))].map((x) => Number(x[1]));
+  assert.deepEqual(await dias("2031-07", "campa"), [30, 31]);
+  assert.deepEqual(await dias("2031-08", "campa"), [1, 2]);
+  assert.deepEqual(await dias("2031-08", "vigilia"), [14]);
+});
+
+test("con la verificación en dos pasos, la contraseña sola no abre Gestión y cada código sirve una vez", async () => {
+  await db.loginAttempt.deleteMany();
+  const p = persona(), paso = () => Math.floor(Date.now() / 30000);
+  await p.comoAdmin();
+  assert.match(destino(await p.enviar("/admin/verificacion", "accion", {})), /verificacion$/);
+  const secreto = /<code>([A-Z2-7 ]+)<\/code>/.exec(await (await p.ir("/admin/verificacion")).text())[1].replaceAll(" ", "");
+  assert.match(destino(await p.enviar("/admin/verificacion", "codigo", { codigo: "000000" })), /error=1$/);
+  assert.match(destino(await p.enviar("/admin/verificacion", "codigo", { codigo: codigoDe(secreto, paso()) })), /ok=1$/);
+  assert.doesNotMatch((await db.admin.findFirst({ where: { totp: { not: null } } })).totp, new RegExp(secreto), "el secreto tiene que estar cifrado");
+
+  const q = persona();
+  assert.match(destino(await q.comoAdmin()), /paso=codigo$/);
+  assert.match(destino(await q.ir("/admin")), /\/admin\/login$/, "la contraseña sola no alcanza");
+  q.cookies.set("admin", q.cookies.get("paso"));
+  assert.match(destino(await q.ir("/admin")), /\/admin\/login$/, "la cookie del primer paso no sirve como sesión");
+  q.cookies.delete("admin");
+  assert.match(destino(await q.enviar("/admin/login?paso=codigo", "codigo", { codigo: "000000" })), /error=1$/);
+  const codigo = codigoDe(secreto, paso() + 1);
+  assert.match(destino(await q.enviar("/admin/login?paso=codigo", "codigo", { codigo })), /\/admin$/);
+  assert.equal((await q.ir("/admin")).status, 200);
+  const r = persona();
+  await r.comoAdmin();
+  assert.match(destino(await r.enviar("/admin/login?paso=codigo", "codigo", { codigo })), /error=1$/, "un código usado no sirve de nuevo");
+  assert.match(destino(await persona().enviar("/admin/login?paso=codigo", "codigo", { codigo: codigoDe(secreto, paso() + 1) })), /error=vencido$/, "sin la contraseña no hay segundo paso");
+});
+
 test("los materiales públicos se ven y los buscadores no entran a zonas privadas", async () => {
   const p = persona();
   assert.equal((await p.ir(`/capacitaciones/miembros/${publico.id}`)).status, 200);
   const robots = await (await p.ir("/robots.txt")).text();
-  for (const zona of ["/admin", "/api/", "/pdf/"]) assert.match(robots, new RegExp(`Disallow: ${zona}`));
+  for (const zona of ["/api/", "/pdf/"]) assert.match(robots, new RegExp(`Disallow: ${zona}`));
+  for (const ruta of ["/admin/login", "/lideres"]) assert.match(await (await p.ir(ruta)).text(), /<meta name="robots" content="noindex/, ruta);
   assert.doesNotMatch(await (await p.ir("/sitemap.xml")).text(), /lideres/);
 });

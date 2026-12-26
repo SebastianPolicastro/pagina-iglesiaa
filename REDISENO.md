@@ -15,6 +15,7 @@ La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa 
 - **Jóvenes:** el color lo pone su propio logotipo; el resto usa la paleta del sitio.
 - **Anuncios:** abre con el último publicado.
 - **Calendario:** el mes a un costado, o arriba en celular, y primero lo que viene. Lo que pasó queda debajo.
+- **Privacidad:** texto corrido, enlazado desde el pie. Describe lo que el sitio hace de verdad.
 - **Pie:** la dirección en grande con "Cómo llegar". En Gestión y en los ingresos quedan solo los enlaces.
 - **Gestión:** la misma identidad, más compacta.
 

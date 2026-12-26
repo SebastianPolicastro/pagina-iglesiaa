@@ -55,3 +55,5 @@
   --sombra-dialogo:0 24px 64px #0005;
   --mov:.2s ease-out;
 }
+/* Quien pide más contraste en su teléfono o computadora recibe los mismos colores, más oscuros (7:1 o más) */
+@media (prefers-contrast:more){:root{--acento:#7a3216;--gris:#38342e;--borde:#5d574e;--linea:#a59a88;--error:#7a0f23}}

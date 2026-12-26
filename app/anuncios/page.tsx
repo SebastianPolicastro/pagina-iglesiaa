@@ -6,6 +6,7 @@ import { instagram } from "@/lib/enlaces";
 import Encabezado from "@/app/ui/Encabezado";
 import Fecha from "@/app/ui/Fecha";
 import { Vacio } from "@/app/ui/Mensajes";
+import NuevaPestana from "@/app/ui/NuevaPestana";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Anuncios y novedades de la iglesia", description: "Novedades, avisos y actividades de la iglesia cristiana Una Puerta a la Esperanza, en Boedo, Buenos Aires." };
@@ -27,5 +28,5 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
     {(hayMas || pagina > 1) && <nav className="in anuncios-paginas" aria-label="Más anuncios">
       {pagina > 1 && <Link className="btn linea" href={pagina === 2 ? "/anuncios" : `?p=${pagina - 1}`}>Más nuevos</Link>}
       {hayMas && <Link className="btn linea" href={`?p=${pagina + 1}`}>Más viejos</Link>}</nav>}
-    {!ultimo && <section className="in seccion"><Vacio titulo={pagina > 1 ? "No hay más anuncios." : "Todavía no hay anuncios."}><p>También podés seguirnos en Instagram: <a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer">@{sitio.instagram}</a>.</p></Vacio></section>}</>;
+    {!ultimo && <section className="in seccion"><Vacio titulo={pagina > 1 ? "No hay más anuncios." : "Todavía no hay anuncios."}><p>También podés seguirnos en Instagram: <a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer">@{sitio.instagram}<NuevaPestana /></a>.</p></Vacio></section>}</>;
 }

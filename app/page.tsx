@@ -5,6 +5,7 @@ import { reuniones } from "@/lib/horarios";
 import { instagram, lugar, mapa, origen, whatsapp } from "@/lib/enlaces";
 import Ficha from "./ui/Ficha";
 import Icono from "./ui/Icono";
+import NuevaPestana from "./ui/NuevaPestana";
 import Proximo from "./ui/Proximo";
 import Puerta from "./ui/Puerta";
 
@@ -19,12 +20,13 @@ export const metadata = {
 };
 
 // Ficha para los buscadores, con los mismos datos que muestra el sitio
+const [calle, barrio] = lugar.split(", ");
 const imagen = `${origen}/opengraph-image.jpg`;
 const ficha = { "@graph": [
   { "@type": "WebSite", "@id": `${origen}/#sitio`, name: nombre, alternateName: "Esperanza Boedo", url: `${origen}/`, inLanguage: "es-AR", publisher: { "@id": `${origen}/#iglesia` } },
   { "@type": "WebPage", "@id": `${origen}/#inicio`, url: `${origen}/`, name: nombre, isPartOf: { "@id": `${origen}/#sitio` }, primaryImageOfPage: { "@type": "ImageObject", url: imagen, width: 1200, height: 630 } },
   { "@type": "Church", "@id": `${origen}/#iglesia`, name: nombre, url: `${origen}/`, logo: `${origen}/icon.png`, image: imagen, description: sitio.presentacion,
-    address: { "@type": "PostalAddress", streetAddress: lugar, addressLocality: "Buenos Aires", addressCountry: "AR" }, hasMap: mapa, sameAs: [instagram(sitio.instagram)] },
+    address: { "@type": "PostalAddress", streetAddress: calle, addressLocality: barrio, addressRegion: "Ciudad Autónoma de Buenos Aires", addressCountry: "AR" }, hasMap: mapa, sameAs: [instagram(sitio.instagram)] },
 ] };
 
 export default function Inicio() {
@@ -33,8 +35,8 @@ export default function Inicio() {
     <section className="portada"><div className="in">
       <div className="portada-texto"><h1>Bienvenidos a&nbsp;casa</h1><p>{sitio.presentacion}</p>
         <div className="acciones"><Link className="btn" href="/horarios">Ver horarios</Link>
-          <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a>
-          {sitio.whatsapp && <a className="btn linea" href={whatsapp("Hola, quiero visitar la iglesia.")} target="_blank" rel="noreferrer">Escribinos por WhatsApp</a>}</div></div>
+          <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a>
+          {sitio.whatsapp && <a className="btn linea" href={whatsapp("Hola, quiero visitar la iglesia.")} target="_blank" rel="noreferrer">Escribinos por WhatsApp<NuevaPestana /></a>}</div></div>
       <Puerta luz />
     </div></section>
 

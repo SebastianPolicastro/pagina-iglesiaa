@@ -1,11 +1,12 @@
 "use server";
-import { del, get } from "@vercel/blob";
+import { get } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma, type Area } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAdmin, revokeCurrentSession } from "@/lib/auth";
 import { guardarExamenes } from "@/lib/examenes";
+import { aPapelera, descartar, recuperar } from "@/lib/papelera";
 import { announcementSchema, eventSchema, examsSchema, hasPdfSignature, materialEditSchema, materialSchema } from "@/lib/schemas.mjs";
 const txt = (f: FormData, k: string) => { const v = f.get(k); return typeof v === "string" ? v.trim() : ""; };
 const ID = /^[\w-]{1,64}$/;
@@ -32,11 +33,6 @@ async function esPdf(pathname: string) {
     }
     return hasPdfSignature(bytes);
   } finally { await reader.cancel().catch(() => undefined); }
-}
-// Borra un archivo que no llegó a publicarse. Nunca uno que ya usa un material.
-async function descartar(pathname: string) {
-  try { if (!(await db.material.count({ where: { url: pathname } }))) await del(pathname); }
-  catch (error) { console.error("Quedó un PDF sin usar en el almacenamiento", pathname, error); }
 }
 
 export async function guardarPdf(title: string, a: string, pathname: string, exams: string[], description: string) {
@@ -96,21 +92,22 @@ export async function actualizar(f: FormData) {
   redirect(existe ? con(regreso(f), "ok", "Cambios guardados") : con(regreso(f), "error", "falta"));
 }
 
-// Devuelve cuántos se eliminaron de verdad.
+// Lo eliminado pasa a la papelera, con su PDF. Devuelve cuántos se eliminaron de verdad.
 async function quitar(tipo: string, ids: string[], actorId: string) {
-  const where = { id: { in: ids } }, select = { id: true };
-  const { filas, archivos } = await db.$transaction(async (tx) => {
-    const materiales = tipo === "material" ? await tx.material.findMany({ where, select: { id: true, url: true } }) : [];
-    const filas = tipo === "material" ? materiales : tipo === "anuncio" ? await tx.post.findMany({ where, select }) : await tx.event.findMany({ where, select });
-    if (filas.length) await anotar(tx, actorId, "delete", tipo, filas.map(x => x.id));
-    if (tipo === "material") await tx.material.deleteMany({ where });
-    else if (tipo === "anuncio") await tx.post.deleteMany({ where });
-    else await tx.event.deleteMany({ where });
-    return { filas, archivos: materiales.map(m => m.url) };
+  return db.$transaction(async (tx) => {
+    const quitados = await aPapelera(tx, tipo, ids, actorId);
+    if (quitados.length) await anotar(tx, actorId, "delete", tipo, quitados);
+    return quitados.length;
   });
-  // Los archivos van después: si algo falla, queda un archivo de más y no un material publicado sin su PDF.
-  for (const url of archivos) await descartar(url);
-  return filas.length;
+}
+export async function restaurar(f: FormData) {
+  const actorId = await requireAdmin(), id = txt(f, "id");
+  const tipo = ID.test(id) ? await db.$transaction(async (tx) => {
+    const recuperado = await recuperar(tx, id);
+    if (recuperado) await anotar(tx, actorId, "restore", recuperado, [id]);
+    return recuperado;
+  }) : null;
+  redirect(tipo ? "/admin?tab=papelera&ok=Recuperado" : "/admin?tab=papelera&error=falta");
 }
 export async function borrarUno(itemId: string, f: FormData) {
   const actorId = await requireAdmin(), tipo = txt(f, "tipo");

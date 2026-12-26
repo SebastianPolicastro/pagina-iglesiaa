@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import Menu from "./Menu";
 import Icono from "./ui/Icono";
+import Medicion from "./ui/Medicion";
+import NuevaPestana, { APARTE } from "./ui/NuevaPestana";
 import { sitio } from "@/lib/sitio";
 import { instagram, mapa, origen, secciones } from "@/lib/enlaces";
 
@@ -31,11 +33,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <footer className="pie"><div className="in">
       <div className="pie-visita"><div><h2>Visitanos</h2><p className="pie-direccion">{sitio.direccion}</p>
         {sitio.telefono && <p>Tel. {sitio.telefono}</p>}</div>
-        <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a></div>
+        <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a></div>
       <div className="pie-enlaces">
-        <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}<li><Link className="pie-gestion" href="/admin" prefetch={false} rel="nofollow">Gestión</Link></li></ul></nav>
+        <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}<li className="pie-siempre"><Link href="/privacidad">Privacidad</Link></li><li><Link className="pie-gestion" href="/admin" prefetch={false} rel="nofollow">Gestión</Link></li></ul></nav>
         <ul aria-label="Instagram">
-          <li><a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer" aria-label={`Instagram de la iglesia: @${sitio.instagram}`}><Icono nombre="instagram" />@{sitio.instagram}</a></li>
-          <li><a href={instagram(sitio.instagramJovenes)} target="_blank" rel="noreferrer" aria-label={`Instagram de jóvenes: @${sitio.instagramJovenes}`}><Icono nombre="instagram" />@{sitio.instagramJovenes}</a></li></ul></div>
-    </div></footer></body></html>;
+          <li><a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer" aria-label={`Instagram de la iglesia: @${sitio.instagram}${APARTE}`}><Icono nombre="instagram" />@{sitio.instagram}</a></li>
+          <li><a href={instagram(sitio.instagramJovenes)} target="_blank" rel="noreferrer" aria-label={`Instagram de jóvenes: @${sitio.instagramJovenes}${APARTE}`}><Icono nombre="instagram" />@{sitio.instagramJovenes}</a></li></ul></div>
+    </div></footer>{process.env.VERCEL_ENV === "production" && <Medicion />}</body></html>;
 }

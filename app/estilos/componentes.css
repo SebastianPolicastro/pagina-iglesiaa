@@ -119,7 +119,9 @@ a:is(:hover,:focus-visible) .cerrado .hoja{transform:rotateY(-14deg)}
 .pie-visita{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-4) var(--e-6)}
 .pie h2{font:400 var(--t-base)/1.4 var(--textos);letter-spacing:0;word-spacing:0;color:var(--claro);margin-bottom:var(--e-1)}
 .pie-direccion{font:var(--cartel);font-size:clamp(min(1.35rem,6.9vw),6.9vw,2.5rem);line-height:1.05;letter-spacing:-.022em}
-@media (max-width:39.99rem){.pie nav{display:none}}
+@media (max-width:39.99rem) and (scripting:enabled){.pie nav li:not(.pie-siempre){display:none}}
+/* Sin JavaScript el botón Menú no abre: los enlaces quedan a mano en el pie */
+@media (scripting:none){.menu-boton{display:none}}
 .pie-enlaces{display:grid;gap:var(--e-3) var(--e-6);margin-top:var(--e-5);padding-top:var(--e-3);border-top:1px solid var(--linea-oscura)}
 .pie-enlaces a{font-size:min(1em,8.2vw);display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;text-decoration:none}
 .pie-enlaces .icono{margin-left:-.15em}   /* el dibujo, no su caja, cae sobre el margen */
@@ -127,7 +129,7 @@ a:is(:hover,:focus-visible) .cerrado .hoja{transform:rotateY(-14deg)}
 .pie-enlaces ul{display:grid;grid-template-columns:1fr 1fr;column-gap:var(--e-3)}
 .pie-enlaces>ul{grid-template-columns:auto;justify-content:start}
 @media (min-width:40rem){.pie-enlaces ul,.pie-enlaces>ul{display:flex;flex-wrap:wrap;column-gap:var(--e-4)}}
-@media (min-width:60rem){.pie-enlaces ul,.pie-enlaces>ul{flex-wrap:nowrap;column-gap:clamp(.8rem,1.7vw,1.5rem)}.pie-enlaces{display:flex;flex-wrap:wrap;font-size:clamp(1rem,1.4vw - .02rem,1.125rem);justify-content:space-between}}
+@media (min-width:60rem){.pie-enlaces ul,.pie-enlaces>ul{flex-wrap:nowrap;column-gap:clamp(.7rem,1.3vw,1.15rem)}.pie-enlaces{display:flex;flex-wrap:wrap;column-gap:var(--e-4);font-size:clamp(.9375rem,1.2vw,1.0625rem);justify-content:space-between}}
 .pie-enlaces .pie-gestion{color:var(--claro)}
 /* En gestión y en los ingresos alcanza con los enlaces */
 body:has(.panel,.acceso) .pie{padding-block:var(--e-3)}
@@ -173,11 +175,6 @@ input[aria-invalid=true]:not([type=checkbox],[type=radio]):focus-visible{outline
 .vacio{display:grid;gap:var(--e-2);max-width:var(--lectura)}
 .vacio-titulo{font:700 var(--t-3)/1.15 var(--titulos)}
 .vacio p:not(.vacio-titulo){color:var(--gris)}
-.esqueleto{display:grid;gap:var(--e-2);padding-block:var(--e-5);border-top:1px solid var(--linea)}
-.esqueleto:first-of-type{padding-top:0;border-top:0}
-.esqueleto i{height:1.25rem;max-width:var(--lectura);border-radius:2px;background:var(--linea);animation:espera 1.4s ease-in-out infinite alternate}
-.esqueleto i:first-child{height:2rem;max-width:20rem}
-@keyframes espera{to{opacity:.45}}
 .progreso{height:4px;overflow:hidden;background:var(--linea)}
 .progreso::after{content:"";display:block;width:35%;height:100%;background:var(--negro);animation:progreso 1.2s ease-in-out infinite alternate}
 @keyframes progreso{to{translate:186% 0}}

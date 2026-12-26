@@ -1,3 +1,4 @@
+import Papelera from "./Papelera";
 import Pestanas from "./Pestanas";
 import Registro from "./Registro";
 import { redirect } from "next/navigation";
@@ -5,9 +6,11 @@ import { db } from "@/lib/db";
 import { fecha } from "@/lib/fechas";
 import { requireAdmin } from "@/lib/auth";
 import { examenesDe } from "@/lib/examenes";
+import { DIAS_EN_PAPELERA } from "@/lib/papelera";
 import { AREAS, nombreArea } from "@/lib/areas";
 import { guardar, borrarUno, borrarVarios, salir } from "./actions";
 import { ERRORES, esConfirmacion } from "./avisos";
+import Borrador, { OlvidarBorradores } from "./Borrador";
 import { Confirmar, Todos } from "./Controles";
 import SubirPdf from "./SubirPdf";
 import BotonEnviar from "../ui/BotonEnviar";
@@ -16,12 +19,12 @@ import { Aviso, Vacio } from "../ui/Mensajes";
 export const metadata = { title: "Gestión", robots: { index: false } };
 export const dynamic = "force-dynamic";
 const POR_PAGINA = 10;
-const TABS = [["material", "Material"], ["anuncios", "Anuncios"], ["eventos", "Eventos"], ["registro", "Registro"]];
+const TABS = ["material", "anuncios", "eventos", "papelera", "registro"];
 type SP = { tab?: string; q?: string; cat?: string; p?: string; ok?: string; error?: string };
 export default async function Admin({ searchParams }: { searchParams: Promise<SP> }) {
   await requireAdmin();
   const sp = await searchParams;
-  const tab = TABS.some(t => t[0] === sp.tab) ? sp.tab! : "material";
+  const tab = TABS.includes(sp.tab ?? "") ? sp.tab! : "material";
   const q = (typeof sp.q === "string" ? sp.q : "").slice(0, 100).trim(), cat = AREAS.find(a => a.id === sp.cat)?.id ?? "";
   const requestedPage = typeof sp.p === "string" && /^\d{1,6}$/.test(sp.p) ? Number(sp.p) : 1;
   const pag = Math.max(1, Math.min(100000, requestedPage));
@@ -58,7 +61,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     total = cantidad;
     filas = eventos.map(e => ({ id: e.id, titulo: e.title, detalle: fecha(e.start) }));
   }
-  const aviso = `${tipo === "material" ? "También se borra el PDF. " : ""}Esta acción no se puede deshacer.`;
+  const aviso = `Deja de verse en el sitio. Podés recuperarlo desde la Papelera durante ${DIAS_EN_PAPELERA} días.`;
   const paginas = Math.max(1, Math.ceil(total / POR_PAGINA));
   // Pasa al eliminar todo lo de la última página: se vuelve a la última que existe.
   if (pag > paginas) redirect(url({ p: String(paginas), ...(esConfirmacion(sp.ok) ? { ok: sp.ok } : {}) }));
@@ -67,13 +70,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     {esConfirmacion(sp.ok) && <Aviso tono="listo">{sp.ok}</Aviso>}
     {sp.error && ERRORES[sp.error] && <Aviso tono="error">{ERRORES[sp.error]}</Aviso>}
     <Pestanas actual={tab} />
-    {tab === "registro" ? <Registro /> : <div className="panel-cuerpo">
+    {(sp.ok === "Guardado" || sp.ok === "Cambios guardados") && <OlvidarBorradores />}
+    {tab === "registro" ? <Registro /> : tab === "papelera" ? <Papelera /> : <div className="panel-cuerpo">
       <div>
         {tab === "material" && <SubirPdf />}
-        {tab === "anuncios" && <form className="formulario panel-form" action={guardar}><h2>Nuevo anuncio</h2><input type="hidden" name="tipo" value="anuncio" /><input type="hidden" name="volver" value={url({})} />
+        {tab === "anuncios" && <form className="formulario panel-form" action={guardar}><h2>Nuevo anuncio</h2><Borrador clave="anuncio" /><input type="hidden" name="tipo" value="anuncio" /><input type="hidden" name="volver" value={url({})} />
           <div className="campo"><label htmlFor="anuncio-titulo">Título</label><input id="anuncio-titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" required /></div>
           <div className="campo"><label htmlFor="anuncio-texto">Texto</label><textarea id="anuncio-texto" name="body" rows={7} maxLength={10000} required /></div><BotonEnviar enviando="Publicando…">Publicar anuncio</BotonEnviar></form>}
-        {tab === "eventos" && <form className="formulario panel-form" action={guardar}><h2>Nuevo evento</h2><input type="hidden" name="tipo" value="evento" /><input type="hidden" name="volver" value={url({})} />
+        {tab === "eventos" && <form className="formulario panel-form" action={guardar}><h2>Nuevo evento</h2><Borrador clave="evento" /><input type="hidden" name="tipo" value="evento" /><input type="hidden" name="volver" value={url({})} />
           <div className="campo"><label htmlFor="evento-titulo">Título</label><input id="evento-titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" required /></div>
           <div className="campo"><label htmlFor="evento-inicio">Fecha y hora</label><input id="evento-inicio" type="datetime-local" name="start" required /></div>
           <div className="campo"><label htmlFor="evento-fin">Termina (opcional)</label><input id="evento-fin" type="datetime-local" name="end" /></div>

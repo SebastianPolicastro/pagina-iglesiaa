@@ -54,7 +54,7 @@ export default function Visor({ src }: { src: string }) {
 
 function Pagina({ doc, proporcion, numero, total, alVer }: Documento & { numero: number; total: number; alVer: (n: number) => void }) {
   const caja = useRef<HTMLDivElement>(null), lienzo = useRef<HTMLCanvasElement>(null);
-  const [cerca, setCerca] = useState(false), [medida, setMedida] = useState(proporcion), [falla, setFalla] = useState(false);
+  const [cerca, setCerca] = useState(false), [medida, setMedida] = useState(proporcion), [falla, setFalla] = useState(false), [texto, setTexto] = useState<string | null>(null);
   useEffect(() => {
     // Se dibujan la página a la vista y las vecinas; las que quedan lejos se sueltan para no llenar la memoria del celular.
     const vecinas = new IntersectionObserver(([e]) => setCerca(e.isIntersecting), { rootMargin: "100% 0px" });
@@ -77,10 +77,14 @@ function Pagina({ doc, proporcion, numero, total, alVer }: Documento & { numero:
       const dibujo = pagina.render({ canvas: lienzo.current, viewport });
       cortar = () => { dibujo.cancel(); };
       await dibujo.promise;
+      // El mismo contenido como texto, para lectores de pantalla. Un escaneo no lo tiene: vuelve vacío.
+      const { items } = await pagina.getTextContent();
+      if (vivo) setTexto(items.map(x => "str" in x ? x.str + (x.hasEOL ? "\n" : "") : "").join("").trim());
     })().catch(() => { if (vivo) setFalla(true); });
     return () => { vivo = false; cortar(); setFalla(false); };
   }, [cerca, doc, numero]);
   return <div className="visor-pagina" ref={caja} style={{ aspectRatio: medida }}>
-    {cerca && <canvas ref={lienzo} role="img" aria-label={`Página ${numero} de ${total}`} />}
+    {cerca && <canvas ref={lienzo} role="img" aria-label={`Página ${numero} de ${total}${texto === "" ? ", es una imagen sin texto" : ""}`} />}
+    {texto && <div className="oculto">{texto}</div>}
     {falla && <p>No se pudo cargar la página {numero}. Revisá la conexión y volvé a esta página.</p>}</div>;
 }
