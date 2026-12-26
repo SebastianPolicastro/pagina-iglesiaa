@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { alimentoSchema, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
 
-const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity });
+const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity, delivered: 0 });
 const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
 
 test("los precios se entienden como se escriben acá, y los dudosos se rechazan", () => {
@@ -41,4 +41,9 @@ test("el resumen separa efectivo y transferencia, y no cuenta los anulados", () 
   ]);
   assert.deepEqual([r.pedidos, r.vendido, r.efectivo, r.transferencia, r.porCobrar, r.aDevolver], [3, 8000, 6500, 1000, 1000, 500]);
   assert.deepEqual(r.alimentos.map((a) => [a.name, a.vendidos, a.faltan, a.importe]), [["empanada", 5, 2, 5000], ["gaseosa", 2, 1, 3000]]);
+});
+
+test("si se suma algo a un pedido ya entregado, falta entregar solo lo nuevo", () => {
+  const r = resumen([pedido([{ ...linea("hamburguesa", 4500, 3), delivered: 2 }, { ...linea("gaseosa", 1500, 1), delivered: 1 }, linea("cafe", 1000, 1)])]);
+  assert.deepEqual(r.alimentos.filter((a) => a.faltan).map((a) => [a.name, a.faltan]), [["hamburguesa", 1], ["cafe", 1]]);
 });

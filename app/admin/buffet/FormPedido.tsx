@@ -8,7 +8,7 @@ import { useAccion } from "./usarAccion";
 
 const PAGOS = [["", "Todavía no"], ["efectivo", "Efectivo"], ["transferencia", "Transferencia"]] as const;
 
-export default function FormPedido({ dayId, items, pedido, alGuardar, alCancelar }: { dayId: string; items: Alimento[]; pedido?: Pedido; alGuardar: () => void; alCancelar: () => void }) {
+export default function FormPedido({ dayId, items, pedido, alGuardar, alCancelar, alAnular }: { dayId: string; items: Alimento[]; pedido?: Pedido; alGuardar: () => void; alCancelar: () => void; alAnular?: () => void }) {
   const [id] = useState(() => pedido?.id ?? crypto.randomUUID());
   const [name, setName] = useState(pedido?.name ?? ""), [note, setNote] = useState(pedido?.note ?? ""), [pago, setPago] = useState("");
   const [cantidades, setCantidades] = useState<Record<string, number>>(() => Object.fromEntries(pedido?.lines.map(l => [l.itemId, l.quantity]) ?? []));
@@ -18,12 +18,13 @@ export default function FormPedido({ dayId, items, pedido, alGuardar, alCancelar
     .map(i => ({ ...i, price: i.antes?.price ?? i.price, name: i.antes?.name ?? i.name, tope: i.available ? MAX_CANTIDAD : i.antes?.quantity ?? 0 }));
   const lines = opciones.filter(i => cantidades[i.id] > 0).map(i => ({ itemId: i.id, price: i.price, quantity: cantidades[i.id] }));
   const cambiar = (item: string, n: number) => setCantidades(c => ({ ...c, [item]: Math.max(0, n) }));
+  const total = totalDe(lines), pagado = pedido ? pedido.paidCash + pedido.paidTransfer : 0, resta = total - pagado;
   return <form className="pedido-form" onSubmit={e => {
     e.preventDefault();
     hacer(() => guardarPedido({ id, dayId, name, note, pago, lines: lines.map(({ itemId, quantity }) => ({ itemId, quantity })) }), alGuardar);
   }}>
     <div className="pedido-form-cuerpo">
-      <h2>{pedido ? `Cambiar el pedido ${pedido.number}` : "Nuevo pedido"}</h2>
+      <h2>{pedido ? `Pedido de ${pedido.name}` : "Nuevo pedido"}</h2>
       <div className="campo"><label htmlFor={`${id}-nombre`}>¿Para quién es?</label><input id={`${id}-nombre`} value={name} onChange={e => setName(e.target.value)} maxLength={80} pattern=".*\S.*" title="Escribí un nombre" autoComplete="off" autoCapitalize="words" enterKeyHint="done" required /></div>
       <ul className="elegir" aria-label="Alimentos">{opciones.map(i => {
         const n = cantidades[i.id] ?? 0;
@@ -36,10 +37,12 @@ export default function FormPedido({ dayId, items, pedido, alGuardar, alCancelar
       })}</ul>
       <div className="campo"><label htmlFor={`${id}-nota`}>Aclaración (opcional)</label><input id={`${id}-nota`} value={note} onChange={e => setNote(e.target.value)} maxLength={200} placeholder="Sin tomate, para llevar…" autoComplete="off" /></div>
       {!pedido && <fieldset className="opciones"><legend>¿Ya pagó?</legend>{PAGOS.map(([v, n]) => <label key={v}><input type="radio" name={`${id}-pago`} checked={pago === v} onChange={() => setPago(v)} />{n}</label>)}</fieldset>}
+      {alAnular && <button type="button" className="btn texto quitar" onClick={alAnular}>Anular este pedido</button>}
     </div>
     <div className="pedido-form-pie">
       {error && <Aviso tono="error">{error}</Aviso>}
-      <p className="pedido-total" aria-live="polite"><span>Total</span><b>{pesos(totalDe(lines))}</b></p>
+      <p className="pedido-total" aria-live="polite"><span>Total</span><b>{pesos(total)}</b></p>
+      {pagado > 0 && resta !== 0 && <p className="pedido-resta">Ya pagó {pesos(pagado)}. {resta > 0 ? <>Faltan <b>{pesos(resta)}</b></> : <>Hay que devolverle <b>{pesos(-resta)}</b></>}</p>}
       <div className="pedido-form-botones"><button type="button" className="btn linea" disabled={guardando} onClick={alCancelar}>Cancelar</button>
         <button className="btn" disabled={guardando || !lines.length}>{guardando ? "Guardando…" : pedido ? "Guardar cambios" : "Guardar pedido"}</button></div>
     </div>

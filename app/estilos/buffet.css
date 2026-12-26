@@ -28,6 +28,8 @@
 .pedido-lineas li{display:flex;gap:.6rem;line-height:1.45}
 .pedido-lineas b{min-width:1.1em;font-variant-numeric:tabular-nums}
 .pedido-lineas span{min-width:0;overflow-wrap:anywhere}
+.pedido-lineas small{display:block;color:var(--acento);font-weight:600}
+.pedido-lineas .llevado,.pedido-lineas .llevado small{color:var(--gris);font-weight:400}
 .pedido-nota{padding-left:.6rem;border-left:3px solid var(--acento);overflow-wrap:anywhere}
 .pedido-saldo{color:var(--acento);font-weight:600}
 .pedido-estados{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-1)}
@@ -91,10 +93,12 @@
 .pedido-form-pie{display:grid;gap:var(--e-2);padding:var(--e-3) var(--e-4) max(var(--e-3),env(safe-area-inset-bottom));border-top:1px solid var(--linea);background:var(--niebla)}
 .dialogo .pedido-total{display:flex;align-items:baseline;justify-content:space-between;margin:0;color:inherit}
 .pedido-total b{font-size:1.75rem;font-variant-numeric:tabular-nums}
+.dialogo .pedido-resta{margin:0;color:var(--acento)}
+.pedido-form .quitar{justify-self:start;margin-left:-.75rem}
 .pedido-form-pie .aviso{margin:0;color:var(--error-fuerte)}
 .pedido-form-botones{display:grid;grid-template-columns:auto 1fr;gap:var(--e-1)}
 .pedido-form-botones .btn{padding-inline:1rem}
-.dialogo-pedido .btn:not(.linea){border-color:var(--negro);background:var(--negro)}
+.dialogo-pedido .btn:not(.linea,.texto){border-color:var(--negro);background:var(--negro)}
 
 .buffet-aviso{position:fixed;z-index:9;left:50%;bottom:var(--e-3);translate:-50%;display:flex;align-items:center;gap:var(--e-1);width:max-content;max-width:calc(100% - 2rem);padding-right:.35rem;border-radius:var(--radio);background:var(--luz-suave);box-shadow:var(--sombra-dialogo)}
 .buffet-aviso:has(.error){background:var(--error-suave)}

@@ -138,6 +138,8 @@ model BuffetLine {
   name     String      @db.VarChar(80)
   price    Int
   quantity Int
+  // Lo que ya se había llevado cuando se le sumó algo al pedido. Si el pedido está entregado, no se mira.
+  delivered Int        @default(0)
   order    BuffetOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   item     BuffetItem  @relation(fields: [itemId], references: [id], onDelete: Restrict)
   @@id([orderId, itemId])

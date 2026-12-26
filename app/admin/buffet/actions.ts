@@ -114,12 +114,14 @@ export async function guardarPedido(datos: unknown) {
         if (!item) throw new Motivo("Uno de los alimentos ya no está en el menú. Revisá el pedido.");
         if (!item.available && quantity > (antes?.quantity ?? 0)) throw new Motivo(`Se terminó: ${item.name}. Sacalo del pedido.`);
         // Lo que ya estaba pedido conserva el precio que se le dijo a la persona.
-        return { itemId, quantity, name: antes?.name ?? item.name, price: antes?.price ?? item.price };
+        // Si ya se le había entregado, eso no se vuelve a llevar: queda pendiente solo lo que se sumó.
+        const delivered = Math.min(quantity, previo?.deliveredAt ? antes?.quantity ?? 0 : antes?.delivered ?? 0);
+        return { itemId, quantity, delivered, name: antes?.name ?? item.name, price: antes?.price ?? item.price };
       });
       const total = totalDe(renglones);
       if (previo) {
         await tx.buffetLine.deleteMany({ where: { orderId: id } });
-        await tx.buffetOrder.update({ where: { id }, data: { name, note, total, lines: { createMany: { data: renglones } } } });
+        await tx.buffetOrder.update({ where: { id }, data: { name, note, total, deliveredAt: renglones.every(l => l.delivered === l.quantity) ? previo.deliveredAt ?? new Date() : null, lines: { createMany: { data: renglones } } } });
       } else {
         const { lastNumber } = await tx.buffetDay.update({ where: { id: dayId }, data: { lastNumber: { increment: 1 } } });
         await tx.buffetOrder.create({ data: { id, dayId, number: lastNumber, name, note, total, paidCash: pago === "efectivo" ? total : 0, paidTransfer: pago === "transferencia" ? total : 0, lines: { createMany: { data: renglones } } } });
