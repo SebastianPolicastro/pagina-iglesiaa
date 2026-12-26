@@ -31,7 +31,7 @@ export default async function Page({ params }: Props) {
   await requireArea(clave);
   const lista = await db.material.findMany({ where: { area: clave }, orderBy: { date: "asc" } });
   return <><Camino pasos={[["Capacitaciones", "/capacitaciones"], [info.nombre, `/capacitaciones/${info.slug}`]]} />
-    <Encabezado className="con-vano" titulo={info.nombre} bajada={lista.length || clave === "LIDERES" ? "Leé el material y después rendí el examen." : `${info.texto}.`}
+    <Encabezado className="con-vano" titulo={info.nombre} bajada={lista.some(m => examenesDe(m).length) ? "Leé el material y después rendí el examen." : `${info.texto}.`}
       antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}
       pie={clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}><Vano /></Encabezado>
     <section className="seccion"><div className="in">

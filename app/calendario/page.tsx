@@ -1,8 +1,8 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { dia, hora, parte } from "@/lib/fechas";
-import { reuniones } from "@/lib/horarios";
+import { enlaceEncuentro, lugarCompleto, origen } from "@/lib/enlaces";
+import Ficha from "@/app/ui/Ficha";
 import Fecha from "@/app/ui/Fecha";
 import Icono from "@/app/ui/Icono";
 import { Vacio } from "@/app/ui/Mensajes";
@@ -40,10 +40,18 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
     <Fecha dia={n}>{parte(es[0].start, { weekday: "long" })}{className === "vienen" && falta(n) && <><br />{falta(n)}</>}</Fecha>
     <div>{es.map(e => <div className="encuentro" key={e.id} id={`evento-${e.id}`}>
       <h3>{e.title}</h3><div className="cuando-fila"><p className="cuando"><time dateTime={e.start.toISOString()}>{hora(e.start)} hs</time></p>{e.start > ahora && <Agendar encuentro={e} />}</div>
-      {e.note && <p>{e.note}</p>}</div>)}</div></li>)}</ol>;
-  const semanales = <>{reuniones.map(({ dia, hora }, i) => <Fragment key={dia}>{i > 0 && " "}<span className="junto">{i > 0 && "y "}{dia.toLowerCase()} {hora} hs</span></Fragment>)}</>;
+      {e.place && <p>{e.place}</p>}{e.note && <p>{e.note}</p>}</div>)}</div></li>)}</ol>;
 
-  return <div className="calendario"><IrAlEncuentro /><CerrarAgendar /><div className="in">
+  // Para que Google pueda mostrar cada encuentro que viene
+  const futuros = eventos.filter(e => e.start > ahora);
+  const ficha = { "@graph": futuros.map(e => ({
+    "@type": "Event", name: e.title, startDate: e.start.toISOString(), ...(e.end ? { endDate: e.end.toISOString() } : {}),
+    eventStatus: "https://schema.org/EventScheduled", ...(e.note ? { description: e.note } : {}), url: origen + enlaceEncuentro(e), image: `${origen}/opengraph-image.jpg`,
+    location: { "@type": "Place", name: e.place ?? "Una Puerta a la Esperanza", address: e.place ?? lugarCompleto },
+    organizer: { "@type": "Church", "@id": `${origen}/#iglesia`, name: "Una Puerta a la Esperanza", url: `${origen}/` },
+  })) };
+
+  return <div className="calendario">{futuros.length > 0 && <Ficha datos={ficha} />}<IrAlEncuentro /><CerrarAgendar /><div className="in">
     <div className="calendario-titulo"><h1>Calendario</h1><p className="bajada">Los encuentros de cada mes.</p></div>
     <div className="mes-caja">
       <div className="mes-barra">
@@ -59,8 +67,8 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
     </div>
     <section className="agenda" aria-label="Encuentros del mes">
       {vienen.length > 0 && <>{mes === esteMes && <h2>Lo que viene</h2>}{lista(vienen, "vienen")}</>}
-      {!eventos.length && <Vacio titulo="No hay encuentros este mes."><p>Todas las semanas nos reunimos: {semanales}. <Link href="/horarios">Ver horarios</Link></p></Vacio>}
-      {eventos.length > 0 && <p className="semanales">Además, todas las semanas: {semanales}. <Link className="junto" href="/horarios">Ver horarios</Link></p>}
+      {!eventos.length && <Vacio titulo="No hay encuentros este mes."><p>Las reuniones de todas las semanas están en <Link href="/horarios">Horarios</Link>.</p></Vacio>}
+      {eventos.length > 0 && <p className="semanales">Las reuniones de todas las semanas están en <Link href="/horarios">Horarios</Link>.</p>}
       {pasaron.length > 0 && <><h2>Ya pasaron</h2>{lista(pasaron, "pasaron")}</>}
     </section>
   </div></div>;

@@ -5,7 +5,6 @@ import Link from "next/link";
 import Menu from "./Menu";
 import Icono from "./ui/Icono";
 import { sitio } from "@/lib/sitio";
-import { reuniones } from "@/lib/horarios";
 import { instagram, mapa, origen, secciones } from "@/lib/enlaces";
 
 const titulos = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--fuente-titulos", display: "swap" });
@@ -31,11 +30,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <main id="contenido" tabIndex={-1}>{children}</main>
     <footer className="pie"><div className="in">
       <div className="pie-visita"><div><h2>Visitanos</h2><p className="pie-direccion">{sitio.direccion}</p>
-        <p className="pie-reuniones">{reuniones.map(({ dia, hora }) => <span key={dia}>{dia} {hora}&nbsp;hs</span>)}</p>
         {sitio.telefono && <p>Tel. {sitio.telefono}</p>}</div>
         <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a></div>
       <div className="pie-enlaces">
-        <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}</ul></nav>
+        <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}<li><Link className="pie-gestion" href="/admin" prefetch={false} rel="nofollow">Gestión</Link></li></ul></nav>
         <ul aria-label="Instagram">
           <li><a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer" aria-label={`Instagram de la iglesia: @${sitio.instagram}`}><Icono nombre="instagram" />@{sitio.instagram}</a></li>
           <li><a href={instagram(sitio.instagramJovenes)} target="_blank" rel="noreferrer" aria-label={`Instagram de jóvenes: @${sitio.instagramJovenes}`}><Icono nombre="instagram" />@{sitio.instagramJovenes}</a></li></ul></div>

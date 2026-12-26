@@ -59,9 +59,9 @@ export async function guardarPdf(title: string, a: string, pathname: string, exa
 
 // Lee y valida un anuncio o un evento. Devuelve null si falta algo.
 function leer(tipo: string, f: FormData) {
-  const datos = { title: txt(f, "title"), body: txt(f, "body"), start: txt(f, "start") };
+  const datos = { title: txt(f, "title"), body: txt(f, "body"), start: txt(f, "start"), end: txt(f, "end"), place: txt(f, "place") };
   if (tipo === "anuncio") { const r = announcementSchema.safeParse(datos); return r.success ? { tipo: "anuncio" as const, data: r.data } : null; }
-  if (tipo === "evento") { const r = eventSchema.safeParse(datos); return r.success ? { tipo: "evento" as const, data: { title: r.data.title, note: r.data.body, start: r.data.start } } : null; }
+  if (tipo === "evento") { const r = eventSchema.safeParse(datos); return r.success ? { tipo: "evento" as const, data: { title: r.data.title, note: r.data.body, start: r.data.start, end: r.data.end, place: r.data.place || null } } : null; }
   return null;
 }
 export async function guardar(f: FormData) {

@@ -38,6 +38,8 @@ model Event {
   id    String   @id @default(cuid())
   title String   @db.VarChar(160)
   start DateTime
+  end   DateTime?
+  place String?  @db.VarChar(160)
   note  String   @db.VarChar(1000)
   @@index([start])
 }

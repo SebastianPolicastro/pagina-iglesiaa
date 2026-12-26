@@ -6,6 +6,7 @@ export const sitio = {
   presentacion: "Somos una iglesia cristiana en Boedo con las puertas abiertas. Vení como estás: hay un lugar para vos y tu familia.",
   direccion: "Cochabamba 3116 - Boedo",
   telefono: "", // vacío = no se muestra
+  whatsapp: "", // solo números, con código de país: 54911… Vacío = no se muestra
   instagram: "esperanzaboedo",
   instagramJovenes: "nosomosmarcianos",
 };

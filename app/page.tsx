@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { sitio } from "@/lib/sitio";
 import { reuniones } from "@/lib/horarios";
-import { instagram, lugar, mapa, origen } from "@/lib/enlaces";
+import { instagram, lugar, mapa, origen, whatsapp } from "@/lib/enlaces";
 import Ficha from "./ui/Ficha";
 import Icono from "./ui/Icono";
 import Proximo from "./ui/Proximo";
@@ -33,7 +33,8 @@ export default function Inicio() {
     <section className="portada"><div className="in">
       <div className="portada-texto"><h1>Bienvenidos a&nbsp;casa</h1><p>{sitio.presentacion}</p>
         <div className="acciones"><Link className="btn" href="/horarios">Ver horarios</Link>
-          <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a></div></div>
+          <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar</a>
+          {sitio.whatsapp && <a className="btn linea" href={whatsapp("Hola, quiero visitar la iglesia.")} target="_blank" rel="noreferrer">Escribinos por WhatsApp</a>}</div></div>
       <Puerta luz />
     </div></section>
 

@@ -52,15 +52,35 @@
 @media (max-width:59.99rem){
   :root{--alto-barra:4.5rem;--alto-chica:3.5rem}
   .menu-abierto{overflow:hidden}
-  .menu{position:fixed;inset:0;z-index:-1;display:none;flex-direction:column;overflow-y:auto;background:var(--negro);padding:calc(var(--alto-barra) + var(--e-3)) var(--margen) var(--e-6)}
+  .menu{position:fixed;inset:0;z-index:-1;display:none;flex-direction:column;overflow-y:auto;background:var(--negro);padding-top:calc(var(--alto-barra) + .25rem)}
   .menu.abierto{display:flex}
-  .menu a{padding:.7rem 0;border-top:1px solid var(--linea-oscura);font:700 2rem/1.15 var(--titulos)}
-  .menu a:first-child{border-top:0}
-  .menu a[aria-current]{color:var(--acento-claro)}
-  .menu .menu-gestion{margin-top:auto;padding-top:1.25rem;font:600 1.0625rem var(--textos)}
+  .menu>a{position:relative;display:flex;align-items:center;justify-content:space-between;min-height:3.25rem;margin-inline:var(--margen);border-top:1px solid var(--linea-oscura);font:600 clamp(1.375rem,6.4vw,1.75rem)/1.1 var(--textos)}
+  .menu>a:first-child{border-top:0}
+  .menu>a .icono{width:1.35rem;height:1.35rem;color:var(--acento-claro)}
+  .menu>a:active{color:var(--acento-claro)}
+  /* Dónde estoy: el renglón se enciende con la misma luz de la puerta */
+  .menu>a[aria-current]{margin-inline:0;padding-inline:var(--margen);border-top-color:transparent;background:var(--acento);color:var(--marfil)}
+  .menu>a[aria-current]+a{border-top-color:transparent}
+  .menu>a[aria-current] .icono{color:var(--marfil)}
+  .menu-pie{flex:1 0 auto;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;padding-top:var(--e-4)}
+  .menu-pie .puerta{display:none;height:min(15rem,100svh - 36.5rem);margin:0 auto -1px;--negro:var(--marfil);--hueco:#000}
+  .menu-luz{position:relative;padding:var(--e-4) var(--margen) var(--e-2);background:var(--luz);color:#000}
+  .menu-luz :focus-visible{outline-color:#000}
+  .menu-lugar{font-size:var(--t-medio);font-weight:600}
+  .menu-botones{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-2);margin-top:var(--e-3)}
+  .menu-botones .btn{gap:.4rem;padding-inline:.25rem;font-size:min(1.0625rem,4.8vw)}
+  .menu-luz .menu-gestion{min-height:2.75rem;margin-top:.25rem;color:var(--gris);font-size:1rem;text-decoration:none}
+  @media (min-height:45rem){.menu-pie .puerta{display:block}.menu-luz{padding-top:var(--e-2)}}
+  @media (max-height:37rem){.menu>a{min-height:3rem}.menu-luz{padding-top:var(--e-3)}}
+  /* Entran de a una y la puerta se abre */
+  .menu.abierto>a{animation:entrar .35s cubic-bezier(.2,.7,.2,1) backwards}
+  .menu.abierto>a:nth-child(2){animation-delay:.03s}.menu.abierto>a:nth-child(3){animation-delay:.06s}.menu.abierto>a:nth-child(4){animation-delay:.09s}.menu.abierto>a:nth-child(5){animation-delay:.12s}.menu.abierto>a:nth-child(6){animation-delay:.15s}
+  .menu.abierto .menu-luz{animation:entrar .4s .1s cubic-bezier(.2,.7,.2,1) backwards}
+  .menu.abierto .haz{transform-origin:186px 497px;animation:abrir .6s .15s cubic-bezier(.2,.7,.2,1) backwards}
 }
+@keyframes entrar{from{opacity:0;transform:translateY(.75rem)}}
 @media (min-width:60rem){
-  .menu-boton{display:none}
+  .menu-boton,.menu-pie,.menu>a .icono{display:none}
   .menu{transition:transform .25s ease-out}
   .compacta .menu{transform:translateY(var(--sube))}
   @supports (animation-timeline:scroll()){.menu{animation-name:barra-menu;animation-timing-function:linear;animation-fill-mode:both}}
@@ -68,7 +88,6 @@
   .menu a{padding:.75rem 0;font-size:1.0625rem;box-shadow:inset 0 0 0 var(--acento-claro);transition:box-shadow var(--mov)}
   .menu a:hover{box-shadow:inset 0 -2px 0 var(--claro)}
   .menu a[aria-current]{box-shadow:inset 0 -3px 0 var(--acento-claro);font-weight:600}
-  .menu-gestion{margin-left:.25rem}
 }
 
 /* Apertura de las páginas interiores. Cada página decide qué pone en la segunda columna. */
@@ -100,8 +119,6 @@ a:is(:hover,:focus-visible) .cerrado .hoja{transform:rotateY(-14deg)}
 .pie-visita{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-4) var(--e-6)}
 .pie h2{font:400 var(--t-base)/1.4 var(--textos);letter-spacing:0;word-spacing:0;color:var(--claro);margin-bottom:var(--e-1)}
 .pie-direccion{font:var(--cartel);font-size:clamp(min(1.35rem,6.9vw),6.9vw,2.5rem);line-height:1.05;letter-spacing:-.022em}
-.pie-reuniones{display:flex;flex-wrap:wrap;gap:0 var(--e-4);margin-top:var(--e-2);color:var(--claro)}
-body:has(.horarios,.encuentros) .pie-reuniones{display:none}
 @media (max-width:39.99rem){.pie nav{display:none}}
 .pie-enlaces{display:grid;gap:var(--e-3) var(--e-6);margin-top:var(--e-5);padding-top:var(--e-3);border-top:1px solid var(--linea-oscura)}
 .pie-enlaces a{font-size:min(1em,8.2vw);display:inline-flex;align-items:center;gap:.5rem;min-height:2.75rem;text-decoration:none}
@@ -111,6 +128,7 @@ body:has(.horarios,.encuentros) .pie-reuniones{display:none}
 .pie-enlaces>ul{grid-template-columns:auto;justify-content:start}
 @media (min-width:40rem){.pie-enlaces ul,.pie-enlaces>ul{display:flex;flex-wrap:wrap;column-gap:var(--e-4)}}
 @media (min-width:60rem){.pie-enlaces ul,.pie-enlaces>ul{flex-wrap:nowrap;column-gap:clamp(.8rem,1.7vw,1.5rem)}.pie-enlaces{display:flex;flex-wrap:wrap;font-size:clamp(1rem,1.4vw - .02rem,1.125rem);justify-content:space-between}}
+.pie-enlaces .pie-gestion{color:var(--claro)}
 /* En gestión y en los ingresos alcanza con los enlaces */
 body:has(.panel,.acceso) .pie{padding-block:var(--e-3)}
 body:has(.panel,.acceso) .pie-visita{display:none}

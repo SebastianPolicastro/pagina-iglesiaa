@@ -75,6 +75,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
         {tab === "eventos" && <form className="formulario panel-form" action={guardar}><h2>Nuevo evento</h2><input type="hidden" name="tipo" value="evento" /><input type="hidden" name="volver" value={url({})} />
           <div className="campo"><label htmlFor="evento-titulo">Título</label><input id="evento-titulo" name="title" maxLength={160} pattern=".*\S.*" title="Escribí un título" required /></div>
           <div className="campo"><label htmlFor="evento-inicio">Fecha y hora</label><input id="evento-inicio" type="datetime-local" name="start" required /></div>
+          <div className="campo"><label htmlFor="evento-fin">Termina (opcional)</label><input id="evento-fin" type="datetime-local" name="end" /></div>
+          <div className="campo"><label htmlFor="evento-lugar">Lugar, si no es en la iglesia (opcional)</label><input id="evento-lugar" name="place" maxLength={160} /></div>
           <div className="campo"><label htmlFor="evento-nota">Descripción corta</label><input id="evento-nota" name="body" maxLength={1000} /></div><BotonEnviar enviando="Agregando…">Agregar evento</BotonEnviar></form>}
       </div>
       <div className="panel-lista">

@@ -29,3 +29,11 @@ test("el enlace de Google lleva título, detalle y dirección de la página", ()
   assert.equal(q.get("text"), e.title);
   assert.ok(q.get("details").endsWith(url));
 });
+
+test("agenda el lugar y el final cuando están cargados", () => {
+  const con = { ...e, place: "Cochabamba 3116, Boedo", end: new Date("2026-12-27T00:30:00-03:00") };
+  const ics = archivoIcs(con, url).replace(/\r\n /g, "");
+  assert.ok(ics.includes("DTEND:20261227T033000Z\r\n"));
+  assert.ok(ics.includes("LOCATION:Cochabamba 3116\\, Boedo\r\n"));
+  assert.equal(new URL(enlaceGoogle(con, url)).searchParams.get("location"), con.place);
+});
