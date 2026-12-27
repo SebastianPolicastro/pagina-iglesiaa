@@ -30,7 +30,10 @@ export default function FormPedido({ dayId, items, pedido, pedidos = [], alGuard
   const lines = opciones.filter(i => cantidades[i.id] > 0).map(i => ({ itemId: i.id, price: i.price, quantity: cantidades[i.id] }));
   const cambiar = (item: string, n: number) => setCantidades(c => ({ ...c, [item]: Math.max(0, n) }));
   const total = totalDe(lines), pagado = pedido ? pedido.paidCash + pedido.paidTransfer : 0, resta = total - pagado;
-  return <form className="pedido-form" onSubmit={e => {
+  return <form className="pedido-form" onKeyDown={e => {
+    // El “Listo” del teclado solo lo esconde: guardar es siempre con el botón.
+    if (e.key === "Enter" && e.target instanceof HTMLInputElement && e.target.type === "text") { e.preventDefault(); e.target.blur(); }
+  }} onSubmit={e => {
     e.preventDefault();
     hacer(() => guardarPedido({ id, dayId, name, note, pago, lines: lines.map(({ itemId, quantity }) => ({ itemId, quantity })), antes: pedido?.lines.map(({ itemId, quantity }) => ({ itemId, quantity })) }), bien => { if (bien) { soltar(); alGuardar(`${name.trim()}: ${pesos(total)}, guardado.`); } });
   }}>
@@ -47,13 +50,13 @@ export default function FormPedido({ dayId, items, pedido, pedidos = [], alGuard
           <button type="button" className="paso" disabled={n >= i.tope} onClick={() => cambiar(i.id, n + 1)} aria-label={`Agregar ${i.name}`}>+</button>
         </li>;
       })}</ul>
-      <div className="campo"><label htmlFor={`${id}-nota`}>Aclaración (opcional)</label><input id={`${id}-nota`} value={note} onChange={e => setNote(e.target.value)} maxLength={200} placeholder="Sin tomate, para llevar…" autoComplete="off" /></div>
+      <div className="campo"><label htmlFor={`${id}-nota`}>Aclaración (opcional)</label><input id={`${id}-nota`} value={note} onChange={e => setNote(e.target.value)} maxLength={200} placeholder="Sin tomate, para llevar…" autoComplete="off" enterKeyHint="done" /></div>
       {!pedido && <fieldset className="opciones"><legend>¿Ya pagó?</legend>{PAGOS.map(([v, n]) => <label key={v}><input type="radio" name={`${id}-pago`} checked={pago === v} onChange={() => setPago(v)} />{n}</label>)}</fieldset>}
       {alAnular && <button type="button" className="btn texto quitar" onClick={alAnular}>Anular este pedido</button>}
     </div>
     <div className="pedido-form-pie">
       {error && <Aviso tono="error">{error}</Aviso>}
-      <p className="pedido-total" aria-live="polite"><span>Total</span><b>{pesos(total)}</b></p>
+      <p className="pedido-total" aria-live="polite">{lines.length ? <><span>Total</span><b>{pesos(total)}</b></> : <span>Tocá lo que pidió para sumarlo.</span>}</p>
       {pagado > 0 && resta !== 0 && <p className="pedido-resta">Ya pagó {pesos(pagado)}. {resta > 0 ? <>Faltan <b>{pesos(resta)}</b></> : <>Hay que devolverle <b>{pesos(-resta)}</b></>}</p>}
       <div className="pedido-form-botones"><button type="button" className="btn linea" disabled={guardando} onClick={() => { soltar(); alCancelar(); }}>Cancelar</button>
         <button className="btn" disabled={guardando || !lines.length}>{guardando ? "Guardando…" : pedido ? "Guardar cambios" : "Guardar pedido"}</button></div>

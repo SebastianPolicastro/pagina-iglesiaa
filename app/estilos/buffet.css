@@ -1,4 +1,5 @@
 /* Buffet, dentro de Gestión. Pensado para usar de pie y con una mano: botones grandes y lo importante primero. */
+.buffet.atendiendo .volver{display:none}
 .buffet-cabeza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3)}
 .buffet-cabeza+.aviso{margin-top:var(--e-3)}
 .buffet .filtros button{display:flex;align-items:center;min-height:2.75rem;padding:0;border:0;background:none;color:var(--gris);font:inherit;cursor:pointer}
@@ -97,6 +98,7 @@
 .dialogo .ya-tiene{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--e-2);margin:0;padding-left:.9rem;border-radius:var(--radio);background:var(--luz-suave);color:inherit}
 .pedido-form-pie{display:grid;gap:var(--e-2);padding:var(--e-3) var(--e-4) max(var(--e-3),env(safe-area-inset-bottom));border-top:1px solid var(--linea);background:var(--niebla)}
 .dialogo .pedido-total{display:flex;align-items:baseline;justify-content:space-between;margin:0;color:inherit}
+.dialogo .pedido-total{min-height:2.75rem}
 .pedido-total b{font-size:1.75rem;font-variant-numeric:tabular-nums}
 .dialogo .pedido-resta{margin:0;color:var(--acento)}
 .pedido-form .quitar{justify-self:start;margin-left:-.75rem}
@@ -116,6 +118,9 @@
   /* En el celular el lugar es para los pedidos: título chico y sin pie de página */
   .buffet{padding-block:var(--e-4) 7rem}
   .buffet h1{font-size:var(--t-2)}
+  .buffet.atendiendo{padding-top:var(--e-3)}
+  .buffet.atendiendo .volver{display:inline-flex}
+  .buffet.atendiendo :is(.panel-cabeza,.tabs){display:none}
   .buffet .tabs{margin-block:var(--e-2) var(--e-4)}
   .buffet h2{font-size:1.5rem}
   body:has(.buffet) .pie{display:none}

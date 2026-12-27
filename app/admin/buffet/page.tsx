@@ -17,7 +17,9 @@ export default async function PaginaBuffet() {
     buffetAbierto(),
     db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { id: true, openedAt: true } }),
   ]);
-  return <section className="panel buffet"><div className="in">
+  return <section className={`panel buffet${actual ? " atendiendo" : ""}`}><div className="in">
+    {/* En el celular, con el buffet abierto, esto reemplaza a las pestañas: así los pedidos se ven sin bajar */}
+    {actual && <a className="volver" href="/admin"><Icono nombre="anterior" />Volver a Gestión</a>}
     <div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
     <Pestanas actual="buffet" />
     {actual
