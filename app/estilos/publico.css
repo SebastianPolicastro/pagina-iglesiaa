@@ -46,14 +46,22 @@
 .encuentros small{font:400 1rem var(--textos);color:var(--gris)}
 .proximo-inicio{display:block;padding-block:var(--e-4) var(--e-5);text-decoration:none}
 .proximo-inicio h3{margin-block:var(--e-1);font-size:var(--t-3);line-height:1.15;overflow-wrap:anywhere}
-.proximo-inicio time{display:inline-flex;align-items:center;gap:.4rem;color:var(--acento)}
+.proximo-inicio time{color:var(--acento)}
 .proximo-inicio .icono{transition:translate var(--mov)}
 .proximo-inicio:focus-visible{position:relative;z-index:1;outline-color:var(--acento);outline-offset:6px}
 .proximo-inicio:hover .icono{translate:.3rem 0}
 .proximo-inicio:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.15em}
 .encuentros .ver-mas{padding-block:var(--e-3)}
+/* Todo centrado, como el lema que tiene arriba, también en dos columnas */
+.encuentros .in{text-align:center}
+.encuentros .ver-mas{display:flex;justify-content:center}
+/* Si la fecha no entra en un renglón, la flecha sigue al texto en vez de quedar suelta a un costado */
+.proximo-inicio time{display:block;text-wrap:balance}
+.proximo-inicio time .icono{display:inline-block;margin-left:.4rem;vertical-align:middle}
 @media (min-width:60rem){
-  .encuentros .in{display:grid;grid-template-columns:1fr 1fr}
+  /* Tres columnas iguales: miércoles, sábados y el próximo encuentro */
+  .encuentros .in{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .encuentros dl{gap:0}
   .encuentros .in>*{padding-block:var(--e-5)}
 }
 
