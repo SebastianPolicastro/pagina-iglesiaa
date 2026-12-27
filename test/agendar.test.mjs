@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { archivoIcs, enlaceGoogle } from "../lib/agendar.mjs";
+import { archivoIcs, enlaceGoogle, esAndroid } from "../lib/agendar.mjs";
 
 const url = "https://www.esperanzaboedo.com/calendario?mes=2026-12#evento-abc";
 const e = { id: "abc", title: "Cena, canto; y más \\ oración", start: new Date("2026-12-26T22:30:00-03:00"), note: `Primera línea\r\nSegunda ${"ñandú 🙌 ".repeat(20)}` };
@@ -36,4 +36,14 @@ test("agenda el lugar y el final cuando están cargados", () => {
   assert.ok(ics.includes("DTEND:20261227T033000Z\r\n"));
   assert.ok(ics.includes("LOCATION:Cochabamba 3116\\, Boedo\r\n"));
   assert.equal(new URL(enlaceGoogle(con, url)).searchParams.get("location"), con.place);
+});
+
+test("reconoce Android, también con el sitio de escritorio, y no lo confunde con iPhone, iPad ni computadoras", () => {
+  const si = ["Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36",
+    "Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"];
+  const no = ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15",
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36", "", null];
+  for (const n of si) assert.ok(esAndroid(n), n);
+  for (const n of no) assert.ok(!esAndroid(n), String(n));
 });
