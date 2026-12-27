@@ -49,7 +49,8 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
     cambiar(p, () => marcarPago({ id: p.id, total: p.total, antes: previo, ahora }), ahora, texto, () => pagar(p, ahora, previo, "pago deshecho"));
   };
   const cobrar = (p: Pedido, medio: "paidCash" | "paidTransfer") => pagar(p, p, { paidCash: p.paidCash, paidTransfer: p.paidTransfer, [medio]: p[medio] + saldo(p) }, saldo(p) < 0 ? `devolviste ${pesos(-saldo(p))}` : `pagó ${pesos(saldo(p))}${medio === "paidCash" ? " en efectivo" : " por transferencia"}`);
-  const alAnular = (p: Pedido, si: boolean) => { setAnular(""); cambiar(p, () => anularPedido(p.id, si), { anulado: si }, `pedido ${si ? "anulado" : "recuperado"}`, () => alAnular(p, !si)); };
+  // Se elimina de un toque, porque se puede deshacer. Solo pregunta si ya pagó, para que no quede plata sin devolver.
+  const alAnular = (p: Pedido, si: boolean) => { setAnular(""); cambiar(p, () => anularPedido(p.id, si), { anulado: si }, `pedido ${si ? "eliminado" : "recuperado"}`, () => alAnular(p, !si)); };
   const guardado = (texto: string) => { setNuevo(false); setEditar(undefined); setVista("pedidos"); setHecho({ texto }); };
   const compartir = async () => {
     const text = cuentasEnTexto(dia.titulo, pedidos);
@@ -80,7 +81,7 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
           <div className="pedido-cabeza"><h3><span>{p.number}</span> {p.name}</h3><b>{pesos(p.total)}</b></div>
           <ul className="pedido-lineas">{p.lines.map(l => <li key={l.itemId} className={!p.entregado && l.delivered === l.quantity ? "llevado" : undefined}><b>{l.quantity}</b><span>{l.name}{!p.entregado && l.delivered > 0 && <small>{l.delivered === l.quantity ? "ya entregado" : `falta entregar ${l.quantity - l.delivered}`}</small>}</span></li>)}</ul>
           {p.note && <p className="pedido-nota">{p.note}</p>}
-          {p.anulado ? <div className="pedido-pie"><small>Anulado</small><button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => alAnular(p, false)}>Recuperar</button></div> : <>
+          {p.anulado ? <div className="pedido-pie"><small>Eliminado</small><button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => alAnular(p, false)}>Recuperar</button></div> : <>
             {s !== 0 && pagado !== 0 && <p className="pedido-saldo">{s > 0 ? `Pagó ${pesos(pagado)}, faltan ${pesos(s)}` : `Pagó ${pesos(pagado)}, hay que devolverle ${pesos(-s)}`}</p>}
             <div className="pedido-estados">
               <button type="button" className="estado" aria-pressed={p.entregado} disabled={ocupados.includes(p.id)} onClick={() => entregar(p, !p.entregado)}>{p.entregado && <Icono nombre="listo" />}{p.entregado ? "Entregado" : "Entregar"}</button>
@@ -89,7 +90,7 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
                   : p.total === 0 ? <span className="estado sin-cargo">Sin cargo</span>
                     : <button type="button" className="estado" aria-pressed="true" disabled={ocupados.includes(p.id)} onClick={() => pagar(p, p, { paidCash: 0, paidTransfer: 0 }, "marcado como sin pagar")}><Icono nombre="listo" />Pagó</button>}
             </div>
-            <div className="pedido-pie"><small>{p.hora}{s === 0 && pagado > 0 && `, ${p.paidCash && p.paidTransfer ? "efectivo y transferencia" : p.paidCash ? "efectivo" : "transferencia"}`}</small><button className="btn texto" onClick={() => setEditar(p)} aria-label={`Editar el pedido de ${p.name}`}>Editar pedido</button></div></>}
+            <div className="pedido-pie"><small>{p.hora}{s === 0 && pagado > 0 && `, ${p.paidCash && p.paidTransfer ? "efectivo y transferencia" : p.paidCash ? "efectivo" : "transferencia"}`}</small><button className="btn texto quitar" disabled={ocupados.includes(p.id)} onClick={() => pagado ? setAnular(p.id) : alAnular(p, true)} aria-label={`Eliminar el pedido de ${p.name}`}>Eliminar</button><button className="btn texto" onClick={() => setEditar(p)} aria-label={`Editar el pedido de ${p.name}`}>Editar</button></div></>}
         </li>;
       })}</ul></>)}
 
@@ -103,10 +104,10 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
     {(error || hecho) && <div className="buffet-aviso">{error ? <><Aviso tono="error">{error}</Aviso><button className="btn texto" onClick={limpiar}>Entendido</button></> : <><Aviso tono="listo">{hecho!.texto}</Aviso>{hecho!.deshacer && <button className="btn texto" onClick={hecho!.deshacer}>Deshacer</button>}</>}</div>}
 
     <Dialogo abierto={nuevo} alCerrar={() => setNuevo(false)} titulo="Nuevo pedido" escribir className="dialogo-pedido">{nuevo && <FormPedido dayId={dia.id} items={items} pedidos={pedidos} alGuardar={guardado} alCancelar={() => setNuevo(false)} alAbrir={p => { setNuevo(false); setEditar(p); }} />}</Dialogo>
-    <Dialogo abierto={!!editar} alCerrar={() => setEditar(undefined)} titulo="Editar pedido" className="dialogo-pedido">{editar && <FormPedido key={editar.id} dayId={dia.id} items={items} pedido={editar} alGuardar={guardado} alCancelar={() => setEditar(undefined)} alAnular={() => { setAnular(editar.id); setEditar(undefined); }} />}</Dialogo>
+    <Dialogo abierto={!!editar} alCerrar={() => setEditar(undefined)} titulo="Editar pedido" className="dialogo-pedido">{editar && <FormPedido key={editar.id} dayId={dia.id} items={items} pedido={editar} alGuardar={guardado} alCancelar={() => setEditar(undefined)} />}</Dialogo>
     <Dialogo abierto={!!cobro} alCerrar={() => setCobro("")} titulo="Cobrar">{cobro && <Cobrar nombre={cobro.name} monto={saldo(cobro)} alCobrar={medio => cobrar(cobro, medio)} alVolver={() => setCobro("")} />}</Dialogo>
-    <Dialogo abierto={!!anular} alCerrar={() => setAnular("")} titulo="Anular pedido">{anular && <><h2>¿Anular el pedido de {anular.name}?</h2><p>{anular.paidCash + anular.paidTransfer > 0 ? `Ya pagó ${pesos(anular.paidCash + anular.paidTransfer)}: acordate de devolvérselo. ` : ""}Deja de contar en el total. Queda en “Todos” por si lo querés recuperar.</p>
-      <div className="acciones"><button className="btn peligro" onClick={() => alAnular(anular, true)}>Anular pedido</button><button className="btn linea" onClick={() => setAnular("")}>Volver</button></div></>}</Dialogo>
+    <Dialogo abierto={!!anular} alCerrar={() => setAnular("")} titulo="Eliminar pedido">{anular && <><h2>¿Eliminar el pedido de {anular.name}?</h2><p>Ya pagó {pesos(anular.paidCash + anular.paidTransfer)}: acordate de devolvérselo.</p>
+      <div className="acciones"><button className="btn peligro" onClick={() => alAnular(anular, true)}>Eliminar pedido</button><button className="btn linea" onClick={() => setAnular("")}>Volver</button></div></>}</Dialogo>
     <Dialogo abierto={cerrar} alCerrar={() => setCerrar(false)} titulo="Cerrar el buffet"><h2>¿Cerrar el buffet?</h2>
       <p>{sinEntregar > 0 && `${sinEntregar === 1 ? "Queda 1 pedido" : `Quedan ${sinEntregar} pedidos`} sin entregar. `}{r.porCobrar > 0 && `Falta cobrar ${pesos(r.porCobrar)}. `}Al cerrar ya no vas a ver estas cuentas acá: compartilas antes.{!dia.viejo && " Si fue sin querer, hoy mismo lo podés reabrir."}</p>
       <div className="acciones"><button className="btn" disabled={guardando} onClick={() => hacer(() => cerrarBuffet(dia.id), () => setCerrar(false))}>Cerrar el buffet</button>{r.pedidos > 0 && <button className="btn linea" onClick={compartir}>Compartir las cuentas</button>}<button className="btn linea" onClick={() => setCerrar(false)}>Volver</button></div></Dialogo>

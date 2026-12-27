@@ -4,7 +4,7 @@ import { activeSessions } from "@/lib/auth";
 import { revocarSesion } from "./actions";
 import BotonEnviar from "../ui/BotonEnviar";
 
-const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró", restore: "Recuperó", enable: "Activó", disable: "Desactivó", open: "Abrió", close: "Cerró", reopen: "Reabrió", cancel: "Anuló" };
+const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró", restore: "Recuperó", enable: "Activó", disable: "Desactivó", open: "Abrió", close: "Cerró", reopen: "Reabrió", cancel: "Eliminó" };
 const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", session: "una sesión", verificacion: "la verificación en dos pasos", buffet: "el buffet", pedido: "un pedido del buffet" };
 
 // Sesiones abiertas y últimos cambios. Muestra emails y títulos en lugar de códigos internos cuando existen.

@@ -14,8 +14,8 @@ const leer = (clave: string): Borrador | null => { try { return JSON.parse(sessi
 const anotar = (clave: string, b: Borrador | null) => { try { if (b) sessionStorage.setItem(clave, JSON.stringify(b)); else sessionStorage.removeItem(clave); } catch { /* sin lugar o bloqueado: se sigue sin borrador */ } };
 export const hayBorrador = (dayId: string) => !!leer(`buffet-${dayId}`);
 
-type Props = { dayId: string; items: Alimento[]; pedido?: Pedido; pedidos?: Pedido[]; alGuardar: (texto: string) => void; alCancelar: () => void; alAnular?: () => void; alAbrir?: (p: Pedido) => void };
-export default function FormPedido({ dayId, items, pedido, pedidos = [], alGuardar, alCancelar, alAnular, alAbrir }: Props) {
+type Props = { dayId: string; items: Alimento[]; pedido?: Pedido; pedidos?: Pedido[]; alGuardar: (texto: string) => void; alCancelar: () => void; alAbrir?: (p: Pedido) => void };
+export default function FormPedido({ dayId, items, pedido, pedidos = [], alGuardar, alCancelar, alAbrir }: Props) {
   const clave = `buffet-${dayId}`, [previo] = useState(() => pedido ? null : leer(clave));
   const [id] = useState(() => pedido?.id ?? previo?.id ?? crypto.randomUUID());
   const [name, setName] = useState(pedido?.name ?? previo?.name ?? ""), [note, setNote] = useState(pedido?.note ?? previo?.note ?? ""), [pago, setPago] = useState(previo?.pago ?? "");
@@ -52,7 +52,6 @@ export default function FormPedido({ dayId, items, pedido, pedidos = [], alGuard
       })}</ul>
       <div className="campo"><label htmlFor={`${id}-nota`}>Aclaración (opcional)</label><input id={`${id}-nota`} value={note} onChange={e => setNote(e.target.value)} maxLength={200} placeholder="Sin tomate, para llevar…" autoComplete="off" enterKeyHint="done" /></div>
       {!pedido && <fieldset className="opciones"><legend>¿Ya pagó?</legend>{PAGOS.map(([v, n]) => <label key={v}><input type="radio" name={`${id}-pago`} checked={pago === v} onChange={() => setPago(v)} />{n}</label>)}</fieldset>}
-      {alAnular && <button type="button" className="btn texto quitar" onClick={alAnular}>Anular este pedido</button>}
     </div>
     <div className="pedido-form-pie">
       {error && <Aviso tono="error">{error}</Aviso>}

@@ -109,7 +109,7 @@ export async function guardarPedido(datos: unknown) {
       const [dia] = await tx.$queryRaw<{ open: boolean | null }[]>`SELECT "open" FROM "BuffetDay" WHERE "id" = ${dayId} FOR UPDATE`;
       if (!dia?.open) throw new Motivo(CERRADO);
       const previo = await tx.buffetOrder.findUnique({ where: { id }, include: { lines: true } });
-      if (previo && (previo.dayId !== dayId || previo.cancelledAt)) throw new Motivo("Ese pedido fue anulado. Recuperalo antes de cambiarlo.");
+      if (previo && (previo.dayId !== dayId || previo.cancelledAt)) throw new Motivo("Ese pedido fue eliminado. Recuperalo antes de cambiarlo.");
       if (previo && visto && !mismosRenglones(previo.lines, visto)) throw new Motivo("Otra persona cambió este pedido recién. Tocá Cancelar y volvé a abrirlo para no pisar lo que cargó.");
       const menu = new Map((await tx.buffetItem.findMany({ where: { dayId, id: { in: lines.map(l => l.itemId) } } })).map(i => [i.id, i]));
       const renglones = lines.map(({ itemId, quantity }) => {
@@ -136,7 +136,7 @@ export async function marcarEntregado(id: string, entregado: boolean) {
   return hacer(async () => {
     validar(id);
     const { count } = await db.buffetOrder.updateMany({ where: { id, cancelledAt: null }, data: { deliveredAt: entregado === true ? new Date() : null } });
-    if (!count) throw new Motivo("Ese pedido fue anulado.");
+    if (!count) throw new Motivo("Ese pedido fue eliminado.");
   });
 }
 // Solo cambia el pago si nadie lo tocó desde que se mostró: dos personas cobrando a la vez no lo cuentan dos veces.
