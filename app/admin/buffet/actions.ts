@@ -33,7 +33,7 @@ const validar = (...ids: string[]) => { if (!ids.every(id => typeof id === "stri
 
 export async function abrirBuffet(copiarMenu: boolean) {
   return hacer(async actorId => {
-    const anterior = copiarMenu ? await db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { items: { orderBy: { position: "asc" }, select: { name: true, price: true, station: true } } } }) : null;
+    const anterior = copiarMenu ? await db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { items: { orderBy: { position: "asc" }, select: { name: true, price: true } } } }) : null;
     try {
       await db.$transaction(async tx => {
         const { id } = await tx.buffetDay.create({ data: { open: true } });
@@ -73,10 +73,10 @@ const trabarPedido = async (tx: Tx, id: string) => {
   await trabar(tx, pedido.dayId);
 };
 // Sin `id` agrega un alimento; con `id` lo cambia. Los pedidos ya tomados conservan su precio.
-export async function guardarAlimento(dayId: string, id: string | null, name: string, price: string, station: string) {
+export async function guardarAlimento(dayId: string, id: string | null, name: string, price: string) {
   return hacer(async () => {
     validar(dayId, ...(id ? [id] : []));
-    const r = alimentoSchema.safeParse({ name, price, station });
+    const r = alimentoSchema.safeParse({ name, price });
     if (!r.success) throw new Motivo("Escribí el nombre y el precio en pesos, sin centavos. Por ejemplo, 3500.");
     await db.$transaction(async tx => {
       await trabar(tx, dayId);
@@ -116,7 +116,7 @@ export async function guardarPedido(datos: unknown) {
       if (previo && (previo.dayId !== dayId || previo.cancelledAt)) throw new Motivo("Ese pedido fue eliminado. Recuperalo antes de cambiarlo.");
       if (previo && visto && !mismosRenglones(previo.lines, visto)) throw new Motivo("Otra persona cambió este pedido recién. Tocá Cancelar y volvé a abrirlo para no pisar lo que cargó.");
       const menu = new Map((await tx.buffetItem.findMany({ where: { dayId, id: { in: lines.map(l => l.itemId) } } })).map(i => [i.id, i]));
-      const renglones = lines.map(({ itemId, quantity }) => {
+      const renglones = lines.map(({ itemId, quantity, note }) => {
         const item = menu.get(itemId), antes = previo?.lines.find(l => l.itemId === itemId);
         if (!item) throw new Motivo("Uno de los alimentos ya no está en la lista. Revisá el pedido.");
         if (!item.available && quantity > (antes?.quantity ?? 0)) throw new Motivo(`Se terminó: ${item.name}. Sacalo del pedido.`);
@@ -125,7 +125,7 @@ export async function guardarPedido(datos: unknown) {
         const delivered = Math.min(quantity, previo?.deliveredAt ? antes?.quantity ?? 0 : antes?.delivered ?? 0);
         // Lo que la cocina ya hizo se conserva: si se suman unidades, falta preparar solo la diferencia.
         const ready = Math.min(quantity, antes?.ready ?? 0), started = Math.min(quantity, antes?.started ?? 0);
-        return { itemId, quantity, delivered, started, ready, name: antes?.name ?? item.name, price: antes?.price ?? item.price };
+        return { itemId, quantity, note, delivered, started, ready, name: antes?.name ?? item.name, price: antes?.price ?? item.price };
       });
       const total = totalDe(renglones);
       if (previo) {

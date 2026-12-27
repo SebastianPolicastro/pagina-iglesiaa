@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useOptimistic, useState } from "react";
-import { cuentasEnTexto, llano, pendiente, pesos, resumen, saldo } from "@/lib/buffet.mjs";
+import { cuentasEnTexto, llano, numerar, pendiente, pesos, resumen, saldo } from "@/lib/buffet.mjs";
 import { alReves, aplicar, estadoDe, porPreparar } from "@/lib/cocina.mjs";
 import Icono from "@/app/ui/Icono";
 import { Aviso, Vacio } from "@/app/ui/Mensajes";
@@ -8,7 +8,7 @@ import { anularPedido, cerrarBuffet, marcarCocina, marcarEntregado, marcarPago }
 import Cobrar from "./Cobrar";
 import Cocina, { type Cambio } from "./Cocina";
 import Dialogo from "./Dialogo";
-import FormPedido, { hayBorrador } from "./FormPedido";
+import FormPedido, { hayBorrador, type Elegido } from "./FormPedido";
 import MenuDelDia from "./MenuDelDia";
 import type { Dia, Pedido } from "./tipos";
 import { useAccion } from "./usarAccion";
@@ -24,25 +24,26 @@ const FILTROS = [
 export default function Buffet({ inicial }: { inicial: Dia }) {
   const { dia, aviso } = useAlDia(inicial), { items } = dia;
   // Lo que se toca cambia al instante, sin esperar al servidor.
-  const [pedidos, anticipar] = useOptimistic(dia.pedidos, (lista: Pedido[], cambio: Partial<Pedido> & { id: string } | Cambio[]) => Array.isArray(cambio) ? aplicar(lista, cambio) : lista.map(p => p.id === cambio.id ? { ...p, ...cambio } : p));
+  const [todos, anticipar] = useOptimistic(dia.pedidos, (lista: Pedido[], cambio: Partial<Pedido> & { id: string } | Cambio[]) => Array.isArray(cambio) ? aplicar(lista, cambio) : lista.map(p => p.id === cambio.id ? { ...p, ...cambio } : p));
+  const pedidos = numerar(todos), activos = pedidos.filter(p => !p.anulado), eliminados = pedidos.filter(p => p.anulado);
   const [vista, irA] = useState<Vista>(!items.length ? "comidas" : "pedidos");
   // La parte que se ve queda en la dirección: si se recarga la página, vuelve a la misma.
   const setVista = (v: Vista) => { irA(v); history.replaceState(null, "", v === "pedidos" ? location.pathname : `#${v}`); };
   useEffect(() => { const v = VISTAS.find(([k]) => location.hash === `#${k}`); if (v) queueMicrotask(() => irA(v[0])); }, []);
   const [filtro, setFiltro] = useState<string>("pendientes"), [buscar, setBuscar] = useState("");
   const [nuevo, setNuevo] = useState(false), [ocupados, setOcupados] = useState<string[]>([]);
-  const [editar, setEditar] = useState<Pedido>(), [anularId, setAnular] = useState(""), [cobroId, setCobro] = useState(""), [cerrar, setCerrar] = useState(false);
+  const [editar, setEditar] = useState<{ pedido: Pedido; sumar?: Elegido }>(), [anularId, setAnular] = useState(""), [cobroId, setCobro] = useState(""), [cerrar, setCerrar] = useState(false);
   const [hecho, setHecho] = useState<{ texto: string; deshacer?: () => void }>();
   const { guardando, error, hacer, limpiar } = useAccion();
   useEffect(() => { if (!hecho) return; const t = setTimeout(() => setHecho(undefined), 7000); return () => clearTimeout(t); }, [hecho]);
 
   const r = resumen(pedidos), faltan = r.alimentos.filter(a => a.faltan), pasa = FILTROS.find(f => f[0] === filtro)![2], q = llano(buscar);
-  const visibles = pedidos.filter(p => pasa(p) && (!q || llano(p.name).includes(q) || String(p.number) === q));
+  const visibles = activos.filter(p => pasa(p) && (!q || llano(p.name).includes(q) || String(p.number) === q));
   if (filtro === "todos") visibles.reverse();
   // Si la página se recargó con un pedido a medio cargar, se vuelve a abrir donde estaba.
   useEffect(() => { if (hayBorrador(inicial.id)) queueMicrotask(() => setNuevo(true)); }, [inicial.id]);
   const hay = items.some(i => i.available), sinEntregar = pedidos.filter(p => !p.anulado && !p.entregado).length, deben = pedidos.filter(p => !p.anulado && saldo(p) > 0);
-  const cuantos: Partial<Record<Vista, [number, string]>> = { pedidos: [pedidos.filter(pendiente).length, "pendientes"], cocina: [porPreparar(pedidos.filter(p => !p.anulado && !p.entregado), () => true).reduce((s, t) => s + t.pendientes, 0), "por preparar"] };
+  const cuantos: Partial<Record<Vista, [number, string]>> = { pedidos: [pedidos.filter(pendiente).length, "pendientes"], cocina: [porPreparar(pedidos).reduce((s, t) => s + t.pendientes, 0), "por preparar"] };
   const cobro = pedidos.find(p => p.id === cobroId && saldo(p) > 0), anular = pedidos.find(p => p.id === anularId);
 
   // Traba solo ese pedido mientras se guarda: un doble toque no lo marca y desmarca.
@@ -81,23 +82,22 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
     {dia.viejo && <div className="buffet-viejo"><Aviso tono="error">Este buffet quedó abierto de otro día.</Aviso><button className="btn texto" onClick={() => setCerrar(true)}>Cerrarlo</button></div>}
     <nav className="buffet-vistas" aria-label="Partes del buffet">{VISTAS.map(([k, n]) => { const c = cuantos[k]; return <button key={k} type="button" aria-current={vista === k ? "true" : undefined} aria-label={c?.[0] ? `${n}, ${c[0]} ${c[1]}` : undefined} onClick={() => { setVista(k); scrollTo({ top: 0, behavior: "instant" }); }}><Icono nombre={k} /><span className="firme" data-texto={n}>{n}</span>{!!c?.[0] && <b>{c[0]}</b>}</button>; })}</nav>
 
-    {vista === "cocina" && <Cocina pedidos={pedidos} items={items} ocupados={ocupados} marcar={marcar} />}
+    {vista === "cocina" && <Cocina pedidos={pedidos} ocupados={ocupados} marcar={marcar} />}
     {vista === "comidas" && <MenuDelDia dayId={dia.id} items={items} />}
 
-    {vista === "pedidos" && (!pedidos.length ? <Vacio titulo={hay ? "Todavía no hay pedidos." : items.length ? "Se terminó todo." : "Falta cargar las comidas."}>{hay ? <p>Tocá “Nuevo pedido” para tomar el primero.</p> : <><p>{items.length ? "Marcá qué hay para poder tomar pedidos." : "Poné qué hay hoy y cuánto sale. Después ya podés tomar pedidos."}</p><button className="btn" onClick={() => setVista("comidas")}>{items.length ? "Ver las comidas" : "Cargar las comidas"}</button></>}</Vacio> : <>
+    {vista === "pedidos" && (!activos.length ? <Vacio titulo={hay ? "Todavía no hay pedidos." : items.length ? "Se terminó todo." : "Falta cargar las comidas."}>{hay ? <p>Tocá “Nuevo pedido” para tomar el primero.</p> : <><p>{items.length ? "Marcá qué hay para poder tomar pedidos." : "Poné qué hay hoy y cuánto sale. Después ya podés tomar pedidos."}</p><button className="btn" onClick={() => setVista("comidas")}>{items.length ? "Ver las comidas" : "Cargar las comidas"}</button></>}</Vacio> : <>
       {faltan.length > 0 && <div className="buffet-faltan"><h3>Falta entregar</h3><ul>{faltan.map(a => <li key={a.itemId}><b>{a.faltan}</b> {a.name}</li>)}</ul></div>}
       <div className="buffet-filtros">
-        <div className="chips" role="group" aria-label="Qué pedidos ver">{FILTROS.map(([k, n, f]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}><b>{pedidos.filter(f).length}</b> {n}</button>)}</div>
-        {pedidos.length > 7 && <input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar por nombre" />}</div>
+        <div className="chips" role="group" aria-label="Qué pedidos ver">{FILTROS.map(([k, n, f]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}><b>{activos.filter(f).length}</b> {n}</button>)}</div>
+        {activos.length > 7 && <input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar por nombre" />}</div>
       {!visibles.length && <p className="suave buffet-nada">{q ? "No hay pedidos con ese nombre en esta lista." : "Está todo entregado y cobrado."}</p>}
       <ul className="pedidos">{visibles.map(p => {
         const s = saldo(p), pagado = p.paidCash + p.paidTransfer, estado = estadoDe(p);
-        return <li key={p.id} className={p.anulado ? "anulado" : undefined}>
+        return <li key={p.id}>
           <div className="pedido-cabeza"><h3><span>{p.number}</span> {p.name}</h3><b>{pesos(p.total)}</b></div>
           {estado === "listo" ? <p className="pedido-listo"><Icono nombre="listo" />Listo para entregar</p> : estado === "en preparación" && <p className="pedido-prepara">En preparación</p>}
-          <ul className="pedido-lineas">{p.lines.map(l => <li key={l.itemId} className={!p.entregado && l.delivered === l.quantity ? "llevado" : undefined}><b>{l.quantity}</b><span>{l.name}{!p.entregado && l.delivered > 0 && <small>{l.delivered === l.quantity ? "ya entregado" : `falta entregar ${l.quantity - l.delivered}`}</small>}</span></li>)}</ul>
-          {p.note && <p className="pedido-nota">{p.note}</p>}
-          {p.anulado ? <div className="pedido-pie"><small>Eliminado</small><button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => alAnular(p, false)}>Recuperar</button></div> : <>
+          <ul className="pedido-lineas">{p.lines.map(l => <li key={l.itemId} className={!p.entregado && l.delivered === l.quantity ? "llevado" : undefined}><b>{l.quantity}</b><span>{l.name}{l.note && <em>{l.note}</em>}{!p.entregado && l.delivered > 0 && <small>{l.delivered === l.quantity ? "ya entregado" : `falta entregar ${l.quantity - l.delivered}`}</small>}</span></li>)}</ul>
+          {p.note && <p className="pedido-nota">Todo el pedido: {p.note}</p>}
             {s !== 0 && pagado !== 0 && <p className="pedido-saldo">{s > 0 ? `Pagó ${pesos(pagado)}, faltan ${pesos(s)}` : `Pagó ${pesos(pagado)}, hay que devolverle ${pesos(-s)}`}</p>}
             <div className="pedido-estados">
               <button type="button" className="estado" aria-pressed={p.entregado} disabled={ocupados.includes(p.id)} onClick={() => entregar(p, !p.entregado)}>{p.entregado && <Icono nombre="listo" />}{p.entregado ? "Entregado" : "Entregar"}</button>
@@ -106,9 +106,11 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
                   : p.total === 0 ? <span className="estado sin-cargo">Sin cargo</span>
                     : <button type="button" className="estado" aria-pressed="true" disabled={ocupados.includes(p.id)} onClick={() => pagar(p, p, { paidCash: 0, paidTransfer: 0 }, "marcado como sin pagar")}><Icono nombre="listo" />Pagó</button>}
             </div>
-            <div className="pedido-pie"><small>{p.hora}{s === 0 && pagado > 0 && `, ${p.paidCash && p.paidTransfer ? "efectivo y transferencia" : p.paidCash ? "efectivo" : "transferencia"}`}</small><button className="btn texto quitar" disabled={ocupados.includes(p.id)} onClick={() => pagado ? setAnular(p.id) : alAnular(p, true)} aria-label={`Eliminar el pedido de ${p.name}`}>Eliminar</button><button className="btn texto" onClick={() => setEditar(p)} aria-label={`Editar el pedido de ${p.name}`}>Editar</button></div></>}
+            <div className="pedido-pie"><small>{p.hora}{s === 0 && pagado > 0 && `, ${p.paidCash && p.paidTransfer ? "efectivo y transferencia" : p.paidCash ? "efectivo" : "transferencia"}`}</small><button className="btn texto quitar" disabled={ocupados.includes(p.id)} onClick={() => pagado ? setAnular(p.id) : alAnular(p, true)} aria-label={`Eliminar el pedido de ${p.name}`}>Eliminar</button><button className="btn texto" onClick={() => setEditar({ pedido: p })} aria-label={`Editar el pedido de ${p.name}`}>Editar</button></div>
         </li>;
       })}</ul></>)}
+    {vista === "pedidos" && eliminados.length > 0 && (filtro === "todos" || !activos.length) && <details className="cocina-listos"><summary>Eliminados: {eliminados.length}</summary><ul>{eliminados.map(p => <li key={p.id}><span>{p.name}<small>{p.lines.map(l => `${l.quantity} ${l.name}`).join(", ")}</small></span>
+      <button type="button" className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => alAnular(p, false)} aria-label={`Recuperar el pedido de ${p.name}`}>Recuperar</button></li>)}</ul></details>}
 
     {vista === "cuentas" && <div className="cuentas">
       <div><dl className="cuentas-total"><div><dt>Vendido</dt><dd>{pesos(r.vendido)}</dd></div><div><dt>En efectivo</dt><dd>{pesos(r.efectivo)}</dd></div><div><dt>Por transferencia</dt><dd>{pesos(r.transferencia)}</dd></div><div className={r.porCobrar ? "falta" : undefined}><dt>Falta cobrar</dt><dd>{pesos(r.porCobrar)}</dd></div>{r.aDevolver > 0 && <div className="falta"><dt>Hay que devolver</dt><dd>{pesos(r.aDevolver)}</dd></div>}</dl>
@@ -119,8 +121,8 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
 
     {(error || hecho) && <div className="buffet-aviso">{error ? <><Aviso tono="error">{error}</Aviso><button className="btn texto" onClick={limpiar}>Entendido</button></> : <><Aviso tono="listo">{hecho!.texto}</Aviso>{hecho!.deshacer && <button className="btn texto" onClick={hecho!.deshacer}>Deshacer</button>}</>}</div>}
 
-    <Dialogo abierto={nuevo} alCerrar={() => setNuevo(false)} titulo="Nuevo pedido" escribir className="dialogo-pedido">{nuevo && <FormPedido dayId={dia.id} items={items} pedidos={pedidos} alGuardar={guardado} alCancelar={() => setNuevo(false)} alAbrir={p => { setNuevo(false); setEditar(p); }} />}</Dialogo>
-    <Dialogo abierto={!!editar} alCerrar={() => setEditar(undefined)} titulo="Editar pedido" className="dialogo-pedido">{editar && <FormPedido key={editar.id} dayId={dia.id} items={items} pedido={editar} alGuardar={guardado} alCancelar={() => setEditar(undefined)} />}</Dialogo>
+    <Dialogo abierto={nuevo} alCerrar={() => setNuevo(false)} titulo="Nuevo pedido" escribir className="dialogo-pedido">{nuevo && <FormPedido dayId={dia.id} items={items} pedidos={pedidos} alGuardar={guardado} alCancelar={() => setNuevo(false)} alAbrir={(pedido, sumar) => { setNuevo(false); setEditar({ pedido, sumar }); }} />}</Dialogo>
+    <Dialogo abierto={!!editar} alCerrar={() => setEditar(undefined)} titulo="Editar pedido" className="dialogo-pedido">{editar && <FormPedido key={editar.pedido.id} dayId={dia.id} items={items} {...editar} alGuardar={guardado} alCancelar={() => setEditar(undefined)} />}</Dialogo>
     <Dialogo abierto={!!cobro} alCerrar={() => setCobro("")} titulo="Cobrar">{cobro && <Cobrar nombre={cobro.name} monto={saldo(cobro)} alCobrar={medio => cobrar(cobro, medio)} alVolver={() => setCobro("")} />}</Dialogo>
     <Dialogo abierto={!!anular} alCerrar={() => setAnular("")} titulo="Eliminar pedido">{anular && <><h2>¿Eliminar el pedido de {anular.name}?</h2><p>Ya pagó {pesos(anular.paidCash + anular.paidTransfer)}: acordate de devolvérselo.</p>
       <div className="acciones"><button className="btn peligro" onClick={() => alAnular(anular, true)}>Eliminar pedido</button><button className="btn linea" onClick={() => setAnular("")}>Volver</button></div></>}</Dialogo>

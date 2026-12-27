@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alimentoSchema, cuentasEnTexto, llano, mismosRenglones, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
+import { alimentoSchema, cuentasEnTexto, llano, mismosRenglones, numerar, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
 
 const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity, delivered: 0 });
 const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
@@ -8,7 +8,7 @@ const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash:
 test("los precios se entienden como se escriben acá, y los dudosos se rechazan", () => {
   for (const [texto, valor] of [["3500", 3500], ["3.500", 3500], ["$ 3.500", 3500], ["1.250.000", 1250000], ["0", 0]]) assert.equal(precioSchema.parse(texto), valor, texto);
   for (const texto of ["", "3.50", "3500,50", "-100", "gratis", "3.5000", "99.999.999"]) assert.equal(precioSchema.safeParse(texto).success, false, texto);
-  assert.equal(alimentoSchema.safeParse({ name: "  ", price: "100", station: "cocina" }).success, false);
+  assert.equal(alimentoSchema.safeParse({ name: "  ", price: "100" }).success, false);
 });
 
 test("los importes se escriben con punto de miles", () => {
@@ -63,4 +63,17 @@ test("se reconoce el mismo nombre y el mismo pedido aunque se escriban distinto"
   assert.notEqual(llano("José"), llano("Josefa"));
   assert.equal(mismosRenglones([{ itemId: "a", quantity: 1 }, { itemId: "b", quantity: 2 }], [{ itemId: "b", quantity: 2 }, { itemId: "a", quantity: 1 }]), true);
   assert.equal(mismosRenglones([{ itemId: "a", quantity: 1 }], [{ itemId: "a", quantity: 2 }]), false);
+});
+
+test("al eliminar un pedido los números se corren, y al recuperarlo vuelven", () => {
+  const ps = [1, 2, 5].map((number) => ({ number, anulado: false })), ver = (l) => numerar(l).filter((p) => !p.anulado).map((p) => p.number);
+  assert.deepEqual(ver(ps), [1, 2, 3]);
+  assert.deepEqual(ver([{ ...ps[0], anulado: true }, ps[1], ps[2]]), [1, 2]);
+  assert.deepEqual(ver([{ number: 1, anulado: true }, { number: 2, anulado: false }]), [1], "eliminar el único y cargar otro empieza en 1");
+});
+
+test("la aclaración es de cada comida, y si otra persona la cambió se nota", () => {
+  const r = pedidoSchema.parse({ id: "a", dayId: "d", name: "Marta", note: "", pago: "", lines: [{ itemId: "x", quantity: 2, note: " una sin cebolla " }, { itemId: "y", quantity: 1 }] });
+  assert.deepEqual(r.lines.map((l) => l.note), ["una sin cebolla", ""]);
+  assert.equal(mismosRenglones([{ itemId: "a", quantity: 1, note: "" }], [{ itemId: "a", quantity: 1, note: "sin sal" }]), false);
 });

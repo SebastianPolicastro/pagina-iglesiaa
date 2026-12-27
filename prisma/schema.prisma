@@ -113,7 +113,7 @@ model BuffetItem {
   price     Int
   available Boolean      @default(true)
   position  Int          @default(autoincrement())
-  // Dónde se prepara: "cocina" o "bebidas".
+  // Sin uso: todo se prepara en la cocina. Queda para no borrar una columna con datos.
   station   String       @default("cocina") @db.VarChar(20)
   day       BuffetDay    @relation(fields: [dayId], references: [id], onDelete: Restrict)
   lines     BuffetLine[]
@@ -147,6 +147,8 @@ model BuffetLine {
   // Unidades empezadas y unidades listas. La base controla que 0 <= ready <= started <= quantity.
   started  Int         @default(0)
   ready    Int         @default(0)
+  // Cómo la quiere: "sin cebolla".
+  note     String      @default("") @db.VarChar(200)
   order    BuffetOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   item     BuffetItem  @relation(fields: [itemId], references: [id], onDelete: Restrict)
   @@id([orderId, itemId])

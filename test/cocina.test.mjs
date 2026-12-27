@@ -30,11 +30,6 @@ test("el estado del pedido sale de sus renglones", () => {
   assert.equal(e(linea("a", 2, { started: 2, ready: 2 }), linea("b", 1, { started: 1, ready: 1 })), "listo");
 });
 
-test("cada lugar ve solo lo suyo", () => {
-  const ps = [pedido(1, [linea("hamburguesa", 2), linea("gaseosa", 4)])];
-  assert.deepEqual(porPreparar(ps, (i) => i === "gaseosa").map((t) => [t.itemId, t.pendientes]), [["gaseosa", 4]]);
-});
-
 test("el servidor rechaza cantidades imposibles y renglones repetidos", () => {
   const c = cambioDe(pedido(1, [linea("a", 2)]), linea("a", 2), "listo");
   assert.equal(cocinaSchema.safeParse([c]).success, true);

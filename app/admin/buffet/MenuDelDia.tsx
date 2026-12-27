@@ -1,7 +1,6 @@
 "use client";
 import { useOptimistic, useRef, useState } from "react";
 import { pesos } from "@/lib/buffet.mjs";
-import { LUGARES } from "@/lib/cocina.mjs";
 import { Aviso } from "@/app/ui/Mensajes";
 import { guardarAlimento, marcarDisponible, quitarAlimento } from "./actions";
 import type { Alimento } from "./tipos";
@@ -10,8 +9,7 @@ import { useAccion } from "./usarAccion";
 function Campos({ item }: { item?: Alimento }) {
   const id = item?.id ?? "nuevo";
   return <><div className="campo"><label htmlFor={`alimento-${id}`}>Alimento</label><input id={`alimento-${id}`} name="name" defaultValue={item?.name} maxLength={80} autoComplete="off" autoCapitalize="sentences" placeholder="Hamburguesa" required /></div>
-    <div className="campo"><label htmlFor={`precio-${id}`}>Precio</label><input id={`precio-${id}`} name="price" defaultValue={item?.price} inputMode="numeric" maxLength={12} autoComplete="off" placeholder="3500" required /></div>
-    <div className="campo alimento-lugar"><label htmlFor={`lugar-${id}`}>¿Dónde se prepara?</label><select id={`lugar-${id}`} name="station" defaultValue={item?.station ?? "cocina"}>{LUGARES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></div></>;
+    <div className="campo"><label htmlFor={`precio-${id}`}>Precio</label><input id={`precio-${id}`} name="price" defaultValue={item?.price} inputMode="numeric" maxLength={12} autoComplete="off" placeholder="3500" required /></div></>;
 }
 
 export default function MenuDelDia({ dayId, items: guardados }: { dayId: string; items: Alimento[] }) {
@@ -22,7 +20,7 @@ export default function MenuDelDia({ dayId, items: guardados }: { dayId: string;
   const enviar = (e: React.FormEvent<HTMLFormElement>, id: string | null, listo: () => void) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    hacer(() => guardarAlimento(dayId, id, String(f.get("name")), String(f.get("price")), String(f.get("station"))), bien => { if (bien) listo(); });
+    hacer(() => guardarAlimento(dayId, id, String(f.get("name")), String(f.get("price"))), bien => { if (bien) listo(); });
   };
   return <div className="buffet-menu">
     <div><form ref={nuevo} className="formulario panel-form alimento-form" onSubmit={e => enviar(e, null, () => { nuevo.current?.reset(); nuevo.current?.querySelector("input")?.focus(); })}>
