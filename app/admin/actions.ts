@@ -1,12 +1,13 @@
 "use server";
 import { get } from "@vercel/blob";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { Prisma, type Area } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAdmin, revokeCurrentSession } from "@/lib/auth";
 import { guardarExamenes } from "@/lib/examenes";
 import { aPapelera, descartar, recuperar } from "@/lib/papelera";
+import { CONTENIDO } from "@/lib/publico";
 import { announcementSchema, eventSchema, examsSchema, hasPdfSignature, materialEditSchema, materialSchema } from "@/lib/schemas.mjs";
 const txt = (f: FormData, k: string) => { const v = f.get(k); return typeof v === "string" ? v.trim() : ""; };
 const ID = /^[\w-]{1,64}$/;
@@ -68,6 +69,7 @@ export async function guardar(f: FormData) {
     const { id } = nuevo.tipo === "anuncio" ? await tx.post.create({ data: nuevo.data }) : await tx.event.create({ data: nuevo.data });
     await anotar(tx, actorId, "create", nuevo.tipo, [id]);
   });
+  updateTag(CONTENIDO);
   redirect(con(regreso(f), "ok", "Guardado"));
 }
 export async function actualizar(f: FormData) {
@@ -89,16 +91,19 @@ export async function actualizar(f: FormData) {
   let existe = true;
   try { await db.$transaction(async (tx) => { await guardarCambios(tx); await anotar(tx, actorId, "update", tipo, [id]); }); }
   catch (error) { if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") existe = false; else throw error; }
+  updateTag(CONTENIDO);
   redirect(existe ? con(regreso(f), "ok", "Cambios guardados") : con(regreso(f), "error", "falta"));
 }
 
 // Lo eliminado pasa a la papelera, con su PDF. Devuelve cuántos se eliminaron de verdad.
 async function quitar(tipo: string, ids: string[], actorId: string) {
-  return db.$transaction(async (tx) => {
+  const cuantos = await db.$transaction(async (tx) => {
     const quitados = await aPapelera(tx, tipo, ids, actorId);
     if (quitados.length) await anotar(tx, actorId, "delete", tipo, quitados);
     return quitados.length;
   });
+  updateTag(CONTENIDO);
+  return cuantos;
 }
 export async function restaurar(f: FormData) {
   const actorId = await requireAdmin(), id = txt(f, "id");
@@ -107,6 +112,7 @@ export async function restaurar(f: FormData) {
     if (recuperado) await anotar(tx, actorId, "restore", recuperado, [id]);
     return recuperado;
   }) : null;
+  updateTag(CONTENIDO);
   redirect(tipo ? "/admin?tab=papelera&ok=Recuperado" : "/admin?tab=papelera&error=falta");
 }
 export async function borrarUno(itemId: string, f: FormData) {

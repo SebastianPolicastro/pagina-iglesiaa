@@ -154,7 +154,8 @@
   .buffet h1{font-size:var(--t-2)}
   .buffet.atendiendo{padding-top:var(--e-3)}
   .buffet.atendiendo .volver{display:inline-flex}
-  .buffet.atendiendo :is(.panel-cabeza,.tabs){display:none}
+  .buffet.atendiendo :is(.panel-cabeza form,.tabs){display:none}
+  .buffet.atendiendo .panel-cabeza{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}   /* el título sigue para los lectores de pantalla */
   .buffet .tabs{margin-block:var(--e-2) var(--e-4)}
   .buffet h2{font-size:1.5rem}
   body:has(.buffet) .pie{display:none}

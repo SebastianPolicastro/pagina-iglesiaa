@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
 import { dia, hora, parte } from "@/lib/fechas";
 import { enlaceEncuentro, lugar, lugarCompleto, origen } from "@/lib/enlaces";
+import { encuentrosEntre, proximos } from "@/lib/publico";
 import Ficha from "@/app/ui/Ficha";
 import Fecha from "@/app/ui/Fecha";
 import Icono from "@/app/ui/Icono";
@@ -21,7 +21,7 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
   const [a, m] = mes.split("-").map(Number);
   const mover = (n: number) => new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7);
   const desde = new Date(`${mes}-01T00:00:00-03:00`), hasta = new Date(`${mover(1)}-01T00:00:00-03:00`);
-  const eventos = await db.event.findMany({ where: { start: { lt: hasta }, OR: [{ start: { gte: desde } }, { end: { gt: desde } }] }, orderBy: { start: "asc" } });
+  const eventos = await encuentrosEntre(desde, hasta);
 
   const clave = (n: number) => `${mes}-${String(n).padStart(2, "0")}`, total = new Date(Date.UTC(a, m, 0)).getUTCDate();
   // Un campamento ocupa varios días; una vigilia que termina a la madrugada, uno solo.
@@ -42,20 +42,24 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
   };
   const falta = (n: number) => { const f = Math.round((Date.parse(clave(n)) - Date.parse(hoy)) / 864e5); return f < 0 ? "En curso" : f === 0 ? "Hoy" : f === 1 ? "Mañana" : f <= 31 ? `En ${f} días` : ""; };
 
+  // A fin de mes ya no queda nada en esta hoja: se muestra lo primero de los meses que siguen, para que nadie crea que no hay más.
+  const luego = mes === esteMes && !vienen.length ? (await proximos(hasta)).slice(0, 3) : [];
+
   const vacios = (new Date(Date.UTC(a, m - 1, 1)).getUTCDay() + 6) % 7;
   const semanas = Array.from({ length: Math.ceil((vacios + total) / 7) }, (_, s) =>
     Array.from({ length: 7 }, (_, i) => { const n = s * 7 + i - vacios + 1; return n >= 1 && n <= total ? n : 0; }));
   const nombreMes = `${new Date(Date.UTC(a, m - 1, 15)).toLocaleDateString("es-AR", { month: "long", timeZone: "UTC" })} ${a}`;
 
   // Sin lugar cargado, es en la iglesia. En lo que ya pasó no se completa: puede haber sido en otro lado.
+  const encuentro = (e: typeof eventos[number], viene: boolean) => { const donde = e.place ?? (viene ? lugar : null); return <div className="encuentro" key={e.id} id={`evento-${e.id}`}>
+      <h3>{e.title}</h3><div className="cuando-fila"><p className={ultimoDia(e) === dia(e.start) ? "cuando" : "cuando largo"}>{horario(e)}</p>{e.start > ahora && <Agendar encuentro={e} />}</div>
+      {donde && <p className="donde"><Icono nombre="lugar" /><span><span className="oculto">Lugar: </span>{donde}</span></p>}{e.note && <p className="nota">{e.note}</p>}</div>; };
   const lista = (ds: typeof dias, className: string) => <ol className={`dias ${className}`}>{ds.map(([n, es]) => <li key={n} id={`dia-${n}`}>
     <Fecha dia={n}>{parte(new Date(`${clave(n)}T12:00:00-03:00`), { weekday: "long" })}{className === "vienen" && falta(n) && <><br />{falta(n)}</>}</Fecha>
-    <div>{es.map(e => { const donde = e.place ?? (className === "vienen" ? lugar : null); return <div className="encuentro" key={e.id} id={`evento-${e.id}`}>
-      <h3>{e.title}</h3><div className="cuando-fila"><p className={ultimoDia(e) === dia(e.start) ? "cuando" : "cuando largo"}>{horario(e)}</p>{e.start > ahora && <Agendar encuentro={e} />}</div>
-      {donde && <p className="donde"><Icono nombre="lugar" /><span><span className="oculto">Lugar: </span>{donde}</span></p>}{e.note && <p className="nota">{e.note}</p>}</div>; })}</div></li>)}</ol>;
+    <div>{es.map(e => encuentro(e, className === "vienen"))}</div></li>)}</ol>;
 
   // Para que Google pueda mostrar cada encuentro que viene
-  const futuros = eventos.filter(e => e.start > ahora);
+  const futuros = [...eventos.filter(e => e.start > ahora), ...luego];
   const ficha = { "@graph": futuros.map(e => ({
     "@type": "Event", name: e.title, startDate: e.start.toISOString(), ...(e.end ? { endDate: e.end.toISOString() } : {}),
     eventStatus: "https://schema.org/EventScheduled", ...(e.note ? { description: e.note } : {}), url: origen + enlaceEncuentro(e), image: `${origen}/opengraph-image.jpg`,
@@ -79,8 +83,10 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
     </div>
     <section className="agenda" aria-label="Encuentros del mes">
       {vienen.length > 0 && <>{mes === esteMes && <h2>Lo que viene</h2>}{lista(vienen, "vienen")}</>}
-      {!eventos.length && <Vacio titulo="No hay encuentros este mes."><p>Las reuniones de todas las semanas están en <Link href="/horarios">Horarios</Link>.</p></Vacio>}
-      {eventos.length > 0 && <p className="semanales">Las reuniones de todas las semanas están en <Link href="/horarios">Horarios</Link>.</p>}
+      {luego.length > 0 && <><h2>Lo que viene</h2><ol className="dias vienen">{luego.map(e => <li key={e.id}>
+        <Fecha dia={Number(dia(e.start).slice(8))}>{parte(e.start, { weekday: "long" })}<br />de {parte(e.start, { month: "long" })}</Fecha><div>{encuentro(e, true)}</div></li>)}</ol></>}
+      {!eventos.length && !luego.length && <Vacio titulo="No hay encuentros este mes."><p>Las reuniones de todas las semanas están en <Link href="/horarios">Horarios</Link>.</p></Vacio>}
+      {eventos.length + luego.length > 0 && <p className="semanales">Las reuniones de todas las semanas están en <Link href="/horarios">Horarios</Link>.</p>}
       {pasaron.length > 0 && <><h2>Ya pasaron</h2>{lista(pasaron, "pasaron")}</>}
     </section>
   </div></div>;

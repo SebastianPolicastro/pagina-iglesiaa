@@ -118,6 +118,7 @@ a:is(:hover,:focus-visible) .cerrado .hoja{transform:rotateY(-14deg)}
 .pie{background:var(--negro);color:var(--marfil);padding-block:var(--e-6) var(--e-4)}
 .pie-visita{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-4) var(--e-6)}
 .pie h2{font:400 var(--t-base)/1.4 var(--textos);letter-spacing:0;word-spacing:0;color:var(--claro);margin-bottom:var(--e-1)}
+@media (max-width:39.99rem){.pie .acciones{grid-template-columns:1fr 1fr}.pie .acciones .btn{padding-inline:.25rem}}
 .pie-direccion{font:var(--cartel);font-size:clamp(min(1.35rem,6.9vw),6.9vw,2.5rem);line-height:1.05;letter-spacing:-.022em}
 @media (max-width:39.99rem) and (scripting:enabled){.pie nav li:not(.pie-siempre){display:none}}
 /* Sin JavaScript el botón Menú no abre: los enlaces quedan a mano en el pie */

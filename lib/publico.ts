@@ -1,0 +1,21 @@
+import type { Event, Post } from "@prisma/client";
+import { unstable_cache } from "next/cache";
+import { db } from "@/lib/db";
+
+// Lo que ve cualquier visita se guarda en una copia: abre al instante aunque la base esté dormida, y si la base falla se sigue viendo lo último.
+// Al publicar, cambiar o eliminar desde Gestión, la copia se descarta en el momento. Un cambio hecho a mano en la base tarda hasta 5 minutos.
+export const CONTENIDO = "contenido";
+const opciones = { tags: [CONTENIDO], revalidate: 300 };
+
+// La copia guarda las fechas como texto: acá vuelven a ser fechas.
+const conFechas = (es: Event[]) => es.map(e => ({ ...e, start: new Date(e.start), end: e.end && new Date(e.end) }));
+
+const leerEncuentros = unstable_cache((desde: string, hasta: string) => db.event.findMany({ where: { start: { lt: new Date(hasta) }, OR: [{ start: { gte: new Date(desde) } }, { end: { gt: new Date(desde) } }] }, orderBy: { start: "asc" } }), ["encuentros"], opciones);
+export const encuentrosEntre = async (desde: Date, hasta: Date) => conFechas(await leerEncuentros(desde.toISOString(), hasta.toISOString()));
+
+// Se guardan varios: si la copia es de ayer, los que ya empezaron se saltean y queda el que sigue.
+const leerProximos = unstable_cache(() => db.event.findMany({ where: { start: { gte: new Date() } }, orderBy: { start: "asc" }, take: 12 }), ["proximos"], opciones);
+export const proximos = async (desde: Date) => conFechas(await leerProximos()).filter(e => e.start >= desde);
+
+const leerAnuncios = unstable_cache((saltear: number, cuantos: number) => db.post.findMany({ orderBy: [{ date: "desc" }, { id: "desc" }], skip: saltear, take: cuantos }), ["anuncios"], opciones);
+export const anuncios = async (saltear: number, cuantos: number): Promise<Post[]> => (await leerAnuncios(saltear, cuantos)).map(p => ({ ...p, date: new Date(p.date) }));

@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { connection } from "next/server";
-import { db } from "@/lib/db";
 import { enlaceEncuentro } from "@/lib/enlaces";
 import { dia, hora, parte } from "@/lib/fechas";
+import { proximos } from "@/lib/publico";
 import Icono from "./Icono";
 
 // El próximo encuentro del calendario. Si no hay ninguno cargado, o la base no responde, deja en su lugar el enlace a los horarios.
 export default async function Proximo() {
   await connection();
   const ahora = new Date();
-  const e = await db.event.findFirst({ where: { start: { gte: ahora } }, orderBy: { start: "asc" } })
-    .catch(error => { console.error("No se pudo leer el próximo encuentro", error); return null; });
+  const [e] = await proximos(ahora).catch(error => { console.error("No se pudo leer el próximo encuentro", error); return []; });
   if (!e) return <Link className="ver-mas" href="/horarios">Ver todos los horarios<Icono nombre="siguiente" /></Link>;
   const cuando = dia(e.start), manana = dia(new Date(ahora.getTime() + 864e5));
   const semana = parte(e.start, { weekday: "long" });

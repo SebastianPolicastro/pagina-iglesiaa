@@ -10,6 +10,7 @@ const LIMITES = { conexion: 10, ambos: 5 };
 const LIMITE_CUENTA: Record<Tipo, number> = { admin: 30, lider: 300 };
 const RETENCION_MS = 90 * 24 * 60 * 60 * 1000;
 type Tipo = "admin" | "lider";
+const SIN_NOMBRE = "Sin nombre";
 let ultimaLimpieza = 0;
 
 // Se guarda una huella con clave secreta: con la base sola no se puede averiguar la dirección de internet ni el email.
@@ -32,6 +33,8 @@ function limpiar() {
     db.loginFailure.deleteMany({ where: { createdAt: { lt } } }),
     db.loginAttempt.deleteMany({ where: { updatedAt: { lt } } }),
     db.authSession.deleteMany({ where: { expiresAt: { lt } } }),
+    // De los buffets viejos quedan las cantidades y los importes, no de quién era cada pedido. Está avisado en /privacidad.
+    db.buffetOrder.updateMany({ where: { day: { closedAt: { lt } }, NOT: { name: SIN_NOMBRE, note: "" } }, data: { name: SIN_NOMBRE, note: "" } }),
   ]).catch(error => console.error("No se pudo limpiar el registro de intentos", error)));
 }
 

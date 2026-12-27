@@ -14,6 +14,8 @@ export default function Privacidad() {
         <p>Si marcás un material como leído, esa marca queda guardada solo en tu dispositivo.</p></section>
       <section><h2>Si rendís un examen</h2>
         <p>Los exámenes son formularios de Google. Lo que escribís ahí queda en Google y lo recibe quien administra ese formulario en la iglesia. Si sos menor de edad, completalo con el permiso de una persona adulta responsable.</p></section>
+      <section><h2>Si pedís en el buffet</h2>
+        <p>Anotamos el nombre que nos das, lo que pedís y si ya pagaste, para preparar y entregar tu pedido. Lo ve solo quien ingresa a Gestión. Pasados 90 días del cierre de ese buffet se borran el nombre y las aclaraciones, y quedan las cantidades y los importes.</p></section>
       <section><h2>Si ingresás a Líderes o a Gestión</h2>
         <p>Usamos una cookie para mantener tu sesión abierta hasta 8 horas. Para frenar a quien quiera adivinar claves, guardamos por 90 días una huella cifrada de la conexión, no la dirección de internet.</p></section>
       <section><h2>Dónde se guarda</h2>

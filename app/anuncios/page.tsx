@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { db } from "@/lib/db";
 import { parte } from "@/lib/fechas";
+import { anuncios } from "@/lib/publico";
 import { sitio } from "@/lib/sitio";
 import { instagram } from "@/lib/enlaces";
 import Encabezado from "@/app/ui/Encabezado";
@@ -20,7 +20,7 @@ const Anuncio = ({ p }: { p: Post }) => <article className="anuncio">
 export default async function Anuncios({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const p = (await searchParams).p, pagina = typeof p === "string" && /^[1-9]\d{0,3}$/.test(p) ? Number(p) : 1;
   // Se pide uno de más para saber si hay otra página.
-  const filas = await db.post.findMany({ orderBy: [{ date: "desc" }, { id: "desc" }], skip: (pagina - 1) * POR_PAGINA, take: POR_PAGINA + 1 });
+  const filas = await anuncios((pagina - 1) * POR_PAGINA, POR_PAGINA + 1);
   const [ultimo, ...anteriores] = filas.slice(0, POR_PAGINA), hayMas = filas.length > POR_PAGINA;
   return <><Encabezado className="con-anuncio" titulo="Anuncios" bajada="Lo que está pasando en nuestra iglesia.">
       {ultimo && <Anuncio p={ultimo} />}</Encabezado>
@@ -28,5 +28,5 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
     {(hayMas || pagina > 1) && <nav className="in anuncios-paginas" aria-label="Más anuncios">
       {pagina > 1 && <Link className="btn linea" href={pagina === 2 ? "/anuncios" : `?p=${pagina - 1}`}>Más nuevos</Link>}
       {hayMas && <Link className="btn linea" href={`?p=${pagina + 1}`}>Más viejos</Link>}</nav>}
-    {!ultimo && <section className="in seccion"><Vacio titulo={pagina > 1 ? "No hay más anuncios." : "Todavía no hay anuncios."}><p>También podés seguirnos en Instagram: <a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer">@{sitio.instagram}<NuevaPestana /></a>.</p></Vacio></section>}</>;
+    {!ultimo && <section className="in seccion"><Vacio titulo={pagina > 1 ? "No hay más anuncios." : "Todavía no hay anuncios."}><p>Lo que viene está en el <Link href="/calendario">Calendario</Link>. También podés seguirnos en Instagram: <a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer">@{sitio.instagram}<NuevaPestana /></a>.</p></Vacio></section>}</>;
 }

@@ -22,3 +22,5 @@ export const origen = "https://www.esperanzaboedo.com";
 
 // Conversación de WhatsApp con un mensaje ya escrito
 export const whatsapp = (mensaje: string) => `https://wa.me/${sitio.whatsapp}?text=${encodeURIComponent(mensaje)}`;
+// Por dónde escribirnos: WhatsApp si hay un número cargado; si no, un mensaje directo de Instagram
+export const escribir = sitio.whatsapp ? whatsapp("Hola, quiero visitar la iglesia.") : `https://ig.me/m/${sitio.instagram}`;

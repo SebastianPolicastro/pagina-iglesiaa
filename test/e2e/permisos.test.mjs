@@ -11,13 +11,18 @@ if (!esLocal(SITIO) || !esLocal(DATABASE_URL)) throw new Error("Estas pruebas es
 
 const db = new PrismaClient();
 const marca = `prueba-${process.pid}`;
-let lideres, publico;
+let lideres, publico, buffets;
 before(async () => {
+  // Uno cerrado hace 100 días y otro hace 10, con un pedido cada uno
+  const buffet = (dias) => db.buffetDay.create({ data: { closedAt: new Date(Date.now() - dias * 864e5), orders: { create: { id: `${marca}-${dias}`, number: 1, name: "Persona de prueba", note: "Sin sal", total: 3500, paidCash: 3500 } } } });
+  buffets = [await buffet(100), await buffet(10)];
   await db.loginAttempt.deleteMany();
   lideres = await db.material.create({ data: { title: `${marca} líderes`, area: "LIDERES", url: `pdfs/${marca}-l.pdf` } });
   publico = await db.material.create({ data: { title: `${marca} miembros`, area: "MIEMBROS", url: `pdfs/${marca}-m.pdf` } });
 });
 after(async () => {
+  await db.buffetOrder.deleteMany({ where: { id: { startsWith: marca } } });
+  await db.buffetDay.deleteMany({ where: { id: { in: buffets.map((b) => b.id) } } });
   await db.material.deleteMany({ where: { title: { startsWith: marca } } });
   await db.post.deleteMany({ where: { title: { startsWith: marca } } });
   await db.event.deleteMany({ where: { title: { startsWith: marca } } });
@@ -188,4 +193,30 @@ test("los materiales públicos se ven y los buscadores no entran a zonas privada
   for (const zona of ["/api/", "/pdf/"]) assert.match(robots, new RegExp(`Disallow: ${zona}`));
   for (const ruta of ["/admin/login", "/lideres"]) assert.match(await (await p.ir(ruta)).text(), /<meta name="robots" content="noindex/, ruta);
   assert.doesNotMatch(await (await p.ir("/sitemap.xml")).text(), /lideres/);
+});
+
+test("lo que se publica, se cambia o se elimina en Gestión se ve en el sitio en el momento", async () => {
+  await db.loginAttempt.deleteMany();
+  await db.admin.updateMany({ data: { totp: null, totpPendiente: null, totpPaso: null } });
+  const p = persona(), visita = persona(), ver = async (ruta) => (await visita.ir(ruta)).text();
+  await p.comoAdmin();
+  const mes = "/calendario?mes=2032-03", titulo = `${marca} copia`;
+  assert.doesNotMatch(await ver(mes), new RegExp(titulo));   // deja una copia guardada sin el encuentro
+  await p.enviar("/admin?tab=eventos", "start", { title: titulo, start: "2032-03-10T20:00", end: "", place: "", body: "" });
+  assert.match(await ver(mes), new RegExp(titulo));
+  const { id } = await db.event.findFirst({ where: { title: titulo } });
+  await p.enviar(`/admin/editar/evento/${id}`, "start", { title: `${titulo} cambiado`, start: "2032-03-11T20:00", end: "", place: "Otro lugar", body: "" });
+  assert.match(await ver(mes), new RegExp(`${titulo} cambiado`));
+  await ver("/anuncios");
+  await p.enviar("/admin?tab=anuncios", "tipo", { title: `${marca} aviso`, body: "x" });
+  assert.match(await ver("/anuncios"), new RegExp(`${marca} aviso`));
+});
+
+// La limpieza corre con el primer ingreso después de arrancar el sitio: hay que probar con el sitio recién iniciado.
+test("a los 90 días se borra de quién era cada pedido del buffet, y quedan los importes", async () => {
+  await persona().comoLider();
+  await new Promise((r) => setTimeout(r, 500));
+  const pedido = (dias) => db.buffetOrder.findUnique({ where: { id: `${marca}-${dias}` }, select: { name: true, note: true, total: true, paidCash: true } });
+  assert.deepEqual(await pedido(100), { name: "Sin nombre", note: "", total: 3500, paidCash: 3500 });
+  assert.equal((await pedido(10)).name, "Persona de prueba");
 });

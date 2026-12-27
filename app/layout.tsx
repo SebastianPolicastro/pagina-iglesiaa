@@ -7,7 +7,7 @@ import Icono from "./ui/Icono";
 import Medicion from "./ui/Medicion";
 import NuevaPestana, { APARTE } from "./ui/NuevaPestana";
 import { sitio } from "@/lib/sitio";
-import { instagram, mapa, origen, secciones } from "@/lib/enlaces";
+import { escribir, instagram, mapa, origen, secciones } from "@/lib/enlaces";
 
 const titulos = Bricolage_Grotesque({ subsets: ["latin"], axes: ["opsz"], variable: "--fuente-titulos", display: "swap" });
 const textos = Figtree({ subsets: ["latin"], variable: "--fuente-textos", display: "swap" });
@@ -33,7 +33,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <footer className="pie"><div className="in">
       <div className="pie-visita"><div><h2>Visitanos</h2><p className="pie-direccion">{sitio.direccion}</p>
         {sitio.telefono && <p>Tel. {sitio.telefono}</p>}</div>
-        <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a></div>
+        <div className="acciones"><a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a>
+          <a className="btn linea" href={escribir} target="_blank" rel="noreferrer"><Icono nombre="mensaje" />Escribinos<NuevaPestana /></a></div></div>
       <div className="pie-enlaces">
         <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}<li className="pie-siempre"><Link href="/privacidad">Privacidad</Link></li><li><Link className="pie-gestion" href="/admin" prefetch={false} rel="nofollow">Gestión</Link></li></ul></nav>
         <ul aria-label="Instagram">
