@@ -153,13 +153,16 @@ main:has(.calendario){background:var(--niebla)}
 .cuando-fila{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 var(--e-3)}
 .cuando-fila .cuando{flex:0 1 auto}
 .cuando-fila .largo{flex-basis:100%}
-.largo+.agendar summary{margin-top:0}
+.largo~.agendar summary,.largo~.agendar-directo{margin-top:0}
 .agendar{min-width:0;color:var(--gris);font-size:var(--t-chico)}
-.agendar summary{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;margin-block:-.5rem;color:var(--acento);font-weight:600;cursor:pointer;list-style:none}
+.agendar summary,.agendar-directo{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;margin-block:-.5rem;color:var(--acento);font-weight:600;cursor:pointer;list-style:none}
 .agendar .icono{width:1.1rem;height:1.1rem}
 .agendar summary::-webkit-details-marker{display:none}
 @media (hover:hover){.agendar :is(summary,a):hover{color:var(--tinta)}}
 .agendar a{display:flex;align-items:center;min-height:2.75rem}
+/* Pantalla táctil: un solo toque. Con mouse: las opciones. */
+.agendar-directo{display:none;text-decoration:none}
+@media (hover:none) and (pointer:coarse){.agendar-directo{display:inline-flex}details.agendar{display:none}}
 .dias>li:target h3,.encuentro:target h3{color:var(--acento)}
 .vienen>li:first-child .fecha b{color:var(--acento)}
 .semanales{padding-block:var(--e-4);color:var(--gris)}
