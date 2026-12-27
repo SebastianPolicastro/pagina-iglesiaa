@@ -220,3 +220,14 @@ test("a los 90 días se borra de quién era cada pedido del buffet, y quedan los
   assert.deepEqual(await pedido(100), { name: "Sin nombre", note: "", total: 3500, paidCash: 3500 });
   assert.equal((await pedido(10)).name, "Persona de prueba");
 });
+
+test("el video de introducción abre miembros y líderes, y no las otras áreas", async () => {
+  const p = persona();
+  await p.comoLider();
+  for (const [area, tiene] of [["miembros", true], ["lideres", true], ["encuentristas", false], ["bautizantes", false]]) {
+    assert.equal((await (await p.ir(`/capacitaciones/${area}`)).text()).includes("<video"), tiene, area);
+  }
+  const parte = await p.ir("/videos/introduccion.mp4", { headers: { range: "bytes=0-99" } });
+  assert.equal(parte.status, 206);
+  assert.equal((await p.ir("/videos/introduccion.webp")).status, 200);
+});

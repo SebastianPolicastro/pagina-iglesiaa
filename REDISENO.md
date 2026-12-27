@@ -11,7 +11,7 @@ La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa 
 
 - **Inicio:** bienvenida, historia, lema, y los días de reunión con el próximo encuentro. "Nuestra historia" y el lema van siempre, centrados en todos los tamaños.
 - **Horarios:** una puerta que se abre. El miércoles es la hoja y el sábado, la luz de atrás.
-- **Capacitaciones:** cuatro puertas iguales. La de Líderes es la única cerrada, con candado.
+- **Capacitaciones:** cuatro puertas iguales. La de Líderes es la única cerrada, con candado. Adentro de cada área no hay puerta: en Miembros y Líderes, el video de introducción va al lado del título.
 - **Jóvenes:** el color lo pone su propio logotipo; el resto usa la paleta del sitio.
 - **Anuncios:** abre con el último publicado.
 - **Calendario:** el mes a un costado, o arriba en celular, y primero lo que viene. Lo que pasó queda debajo.
@@ -43,6 +43,7 @@ Todos están en `app/estilos/tokens.css`, con su uso al lado. Los principales:
 - Textos de la iglesia, lema, dirección y redes: `lib/sitio.ts`.
 - Días y horarios de reunión: `lib/horarios.ts`.
 - Anuncios, encuentros y materiales: desde Gestión.
+- Video de introducción de Miembros y Líderes, y su portada: `public/videos`.
 - Colores, letra y espacios: `app/estilos/tokens.css`.
 
 ## Pendiente

@@ -234,12 +234,12 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
   .grupos .con-clave>div::before{background:var(--linea)}
   .grupos h2{font-size:min(2.75vw,2.5rem)}
 }
-.con-vano .vano{display:none}
+/* El video de introducción acompaña al título: debajo en celular, al costado en computadora */
+.introduccion{display:block;width:min(100%,150svh);height:auto;aspect-ratio:16/9;border-radius:var(--radio);background:var(--negro);object-fit:contain}
+@media (max-width:59.99rem){.con-video .in{gap:var(--e-5)}.con-video .introduccion{margin-inline:auto}}
 @media (min-width:60rem){
-  .con-vano{padding-bottom:0}
-  .con-vano .in{grid-template-columns:1fr 15rem;align-items:end}
-  .con-vano .encabezado-texto{padding-bottom:clamp(2.5rem,5vw,4.5rem)}
-  .con-vano .vano{display:block}
+  .con-video{padding-block:var(--e-7)}
+  .con-video .in{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center}
 }
 .cerrar-lideres{margin-top:var(--e-4)}
 .materiales li{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--e-3) var(--e-4);padding-block:var(--e-4)}

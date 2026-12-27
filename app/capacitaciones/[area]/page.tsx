@@ -11,12 +11,13 @@ import { Camino } from "@/app/ui/Ficha";
 import Encabezado from "@/app/ui/Encabezado";
 import Icono from "@/app/ui/Icono";
 import { Vacio } from "@/app/ui/Mensajes";
-import Vano from "@/app/ui/Vano";
 import Acciones from "./Acciones";
 import { Leido, Sello } from "./Leido";
+import Introduccion from "./Introduccion";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ area: string }> };
+const CON_INTRODUCCION: Area[] = ["MIEMBROS", "LIDERES"];
 const buscar = (slug: string) => AREAS.find(x => x.slug === slug);
 
 export async function generateMetadata({ params }: Props) {
@@ -29,11 +30,12 @@ export default async function Page({ params }: Props) {
   if (!info) notFound();
   const clave = info.id as Area;
   await requireArea(clave);
+  const conVideo = CON_INTRODUCCION.includes(clave);
   const lista = await db.material.findMany({ where: { area: clave }, orderBy: { date: "asc" } });
   return <><Camino pasos={[["Capacitaciones", "/capacitaciones"], [info.nombre, `/capacitaciones/${info.slug}`]]} />
-    <Encabezado className="con-vano" titulo={info.nombre} bajada={lista.some(m => examenesDe(m).length) ? "Leé el material y después rendí el examen." : `${info.texto}.`}
+    <Encabezado className={conVideo ? "con-video" : ""} titulo={info.nombre} bajada={lista.some(m => examenesDe(m).length) ? "Leé el material y después rendí el examen." : `${info.texto}.`}
       antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}
-      pie={clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}><Vano /></Encabezado>
+      pie={clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}>{conVideo && <Introduccion titulo={`Video de introducción a la capacitación de ${info.nombre.toLowerCase()}`} />}</Encabezado>
     <section className="seccion"><div className="in">
       {lista.length > 0 && <ul className="materiales">{lista.map(m => <li key={m.id}><Sello id={m.id} /><div className="material-texto"><h2>{m.title} <Leido id={m.id} /></h2>{m.description && <p>{m.description}</p>}</div>
         <Acciones id={m.id} titulo={m.title} examenes={examenesDe(m)} ver={`/capacitaciones/${info.slug}/${m.id}`} /></li>)}</ul>}
