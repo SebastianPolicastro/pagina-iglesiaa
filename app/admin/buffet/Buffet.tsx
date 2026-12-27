@@ -1,10 +1,12 @@
 "use client";
 import { useEffect, useOptimistic, useState } from "react";
 import { cuentasEnTexto, llano, pendiente, pesos, resumen, saldo } from "@/lib/buffet.mjs";
+import { alReves, aplicar, estadoDe } from "@/lib/cocina.mjs";
 import Icono from "@/app/ui/Icono";
 import { Aviso, Vacio } from "@/app/ui/Mensajes";
-import { anularPedido, cerrarBuffet, marcarEntregado, marcarPago } from "./actions";
+import { anularPedido, cerrarBuffet, marcarCocina, marcarEntregado, marcarPago } from "./actions";
 import Cobrar from "./Cobrar";
+import Cocina, { type Cambio } from "./Cocina";
 import Dialogo from "./Dialogo";
 import FormPedido, { hayBorrador } from "./FormPedido";
 import MenuDelDia from "./MenuDelDia";
@@ -19,8 +21,11 @@ const FILTROS = [
 export default function Buffet({ inicial }: { inicial: Dia }) {
   const { dia, aviso } = useAlDia(inicial), { items } = dia;
   // Lo que se toca cambia al instante, sin esperar al servidor.
-  const [pedidos, anticipar] = useOptimistic(dia.pedidos, (lista: Pedido[], cambio: Partial<Pedido> & { id: string }) => lista.map(p => p.id === cambio.id ? { ...p, ...cambio } : p));
-  const [vista, setVista] = useState(!items.length ? "menu" : "pedidos");
+  const [pedidos, anticipar] = useOptimistic(dia.pedidos, (lista: Pedido[], cambio: Partial<Pedido> & { id: string } | Cambio[]) => Array.isArray(cambio) ? aplicar(lista, cambio) : lista.map(p => p.id === cambio.id ? { ...p, ...cambio } : p));
+  const [vista, irA] = useState(!items.length ? "menu" : "pedidos");
+  // La parte que se ve queda en la dirección: el teléfono de la cocina, si se recarga, vuelve a la cocina.
+  const setVista = (v: string) => { irA(v); history.replaceState(null, "", v === "pedidos" ? location.pathname : `#${v}`); };
+  useEffect(() => { if (location.hash === "#cocina") queueMicrotask(() => irA("cocina")); }, []);
   const [filtro, setFiltro] = useState<string>("pendientes"), [buscar, setBuscar] = useState("");
   const [nuevo, setNuevo] = useState(false), [ocupados, setOcupados] = useState<string[]>([]);
   const [editar, setEditar] = useState<Pedido>(), [anularId, setAnular] = useState(""), [cobroId, setCobro] = useState(""), [cerrar, setCerrar] = useState(false);
@@ -42,6 +47,11 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
     hacer(accion, bien => { setOcupados(o => o.filter(x => x !== p.id)); if (bien) setHecho({ texto: `${p.name}: ${texto}.`, deshacer }); }, () => anticipar({ id: p.id, ...cambio }));
   };
   const entregar = (p: Pedido, si: boolean) => cambiar(p, () => marcarEntregado(p.id, si), { entregado: si }, si ? "entregado" : "sin entregar", () => entregar(p, !si));
+  const marcar = (cambios: Cambio[], texto: string) => {
+    const ids = [...new Set(cambios.map(c => c.orderId))];
+    setHecho(undefined); setOcupados(o => [...o, ...ids]);
+    hacer(() => marcarCocina(dia.id, cambios), bien => { setOcupados(o => o.filter(x => !ids.includes(x))); if (bien) setHecho({ texto: `${texto}.`, deshacer: () => marcar(alReves(cambios), "Deshecho") }); }, () => anticipar(cambios));
+  };
   type Pago = { paidCash: number; paidTransfer: number };
   const pagar = (p: Pedido, antes: Pago, ahora: Pago, texto: string) => {
     const previo = { paidCash: antes.paidCash, paidTransfer: antes.paidTransfer };
@@ -62,11 +72,12 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
 
   return <>
     <div className="buffet-cabeza"><h2>Buffet del {dia.titulo}</h2>
-      {hay && vista !== "cuentas" && <div className="buffet-barra">{vista === "pedidos" ? <button className="btn buffet-nuevo" onClick={() => setNuevo(true)}><Icono nombre="mas" />Nuevo pedido</button> : <button className="btn linea" onClick={() => setVista("pedidos")}>Listo, ir a los pedidos</button>}</div>}</div>
-    {aviso && <Aviso tono="error">{aviso === "red" ? "Sin conexión. Lo que ves puede estar desactualizado." : <>Se cerró tu sesión, quizás porque alguien entró con tu misma cuenta. <a href="/admin/login" target="_blank">Volver a entrar</a></>}</Aviso>}
+      {hay && (vista === "pedidos" || vista === "menu") && <div className="buffet-barra">{vista === "pedidos" ? <button className="btn buffet-nuevo" onClick={() => setNuevo(true)}><Icono nombre="mas" />Nuevo pedido</button> : <button className="btn linea" onClick={() => setVista("pedidos")}>Listo, ir a los pedidos</button>}</div>}</div>
+    {aviso && <Aviso tono="error">{aviso === "red" ? "Sin conexión. Lo que ves puede estar desactualizado." : aviso === "pausa" ? "En pausa porque nadie usó la pantalla. Tocá en cualquier lado para actualizar." : <>Se cerró tu sesión, quizás porque alguien entró con tu misma cuenta. <a href="/admin/login" target="_blank">Volver a entrar</a></>}</Aviso>}
     {dia.viejo && <div className="buffet-viejo"><Aviso tono="error">Este buffet quedó abierto de otro día.</Aviso><button className="btn texto" onClick={() => setCerrar(true)}>Cerrarlo</button></div>}
-    <nav className="filtros buffet-vistas" aria-label="Partes del buffet">{[["pedidos", "Pedidos"], ["menu", "Comidas"], ["cuentas", "Cuentas"]].map(([k, n]) => <button key={k} type="button" aria-current={vista === k ? "true" : undefined} onClick={() => setVista(k)}><span className="firme" data-texto={n}>{n}</span></button>)}</nav>
+    <nav className="filtros buffet-vistas" aria-label="Partes del buffet">{[["pedidos", "Pedidos"], ["cocina", "Cocina"], ["menu", "Comidas"], ["cuentas", "Cuentas"]].map(([k, n]) => <button key={k} type="button" aria-current={vista === k ? "true" : undefined} onClick={() => setVista(k)}><span className="firme" data-texto={n}>{n}</span></button>)}</nav>
 
+    {vista === "cocina" && <Cocina pedidos={pedidos} items={items} ocupados={ocupados} marcar={marcar} />}
     {vista === "menu" && <MenuDelDia dayId={dia.id} items={items} />}
 
     {vista === "pedidos" && (!pedidos.length ? <Vacio titulo={hay ? "Todavía no hay pedidos." : items.length ? "Se terminó todo." : "Falta cargar las comidas."}>{hay ? <p>Tocá “Nuevo pedido” para tomar el primero.</p> : <><p>{items.length ? "Marcá qué hay para poder tomar pedidos." : "Poné qué hay hoy y cuánto sale. Después ya podés tomar pedidos."}</p><button className="btn" onClick={() => setVista("menu")}>{items.length ? "Ver las comidas" : "Cargar las comidas"}</button></>}</Vacio> : <>
@@ -76,9 +87,10 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
         {pedidos.length > 7 && <input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar por nombre" />}</div>
       {!visibles.length && <p className="suave buffet-nada">{q ? "No hay pedidos con ese nombre en esta lista." : "Está todo entregado y cobrado."}</p>}
       <ul className="pedidos">{visibles.map(p => {
-        const s = saldo(p), pagado = p.paidCash + p.paidTransfer;
+        const s = saldo(p), pagado = p.paidCash + p.paidTransfer, estado = estadoDe(p);
         return <li key={p.id} className={p.anulado ? "anulado" : undefined}>
           <div className="pedido-cabeza"><h3><span>{p.number}</span> {p.name}</h3><b>{pesos(p.total)}</b></div>
+          {estado === "listo" ? <p className="pedido-listo"><Icono nombre="listo" />Listo para entregar</p> : estado === "en preparación" && <p className="pedido-prepara">En preparación</p>}
           <ul className="pedido-lineas">{p.lines.map(l => <li key={l.itemId} className={!p.entregado && l.delivered === l.quantity ? "llevado" : undefined}><b>{l.quantity}</b><span>{l.name}{!p.entregado && l.delivered > 0 && <small>{l.delivered === l.quantity ? "ya entregado" : `falta entregar ${l.quantity - l.delivered}`}</small>}</span></li>)}</ul>
           {p.note && <p className="pedido-nota">{p.note}</p>}
           {p.anulado ? <div className="pedido-pie"><small>Eliminado</small><button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => alAnular(p, false)}>Recuperar</button></div> : <>

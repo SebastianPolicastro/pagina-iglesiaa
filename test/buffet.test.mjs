@@ -8,7 +8,7 @@ const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash:
 test("los precios se entienden como se escriben acá, y los dudosos se rechazan", () => {
   for (const [texto, valor] of [["3500", 3500], ["3.500", 3500], ["$ 3.500", 3500], ["1.250.000", 1250000], ["0", 0]]) assert.equal(precioSchema.parse(texto), valor, texto);
   for (const texto of ["", "3.50", "3500,50", "-100", "gratis", "3.5000", "99.999.999"]) assert.equal(precioSchema.safeParse(texto).success, false, texto);
-  assert.equal(alimentoSchema.safeParse({ name: "  ", price: "100" }).success, false);
+  assert.equal(alimentoSchema.safeParse({ name: "  ", price: "100", station: "cocina" }).success, false);
 });
 
 test("los importes se escriben con punto de miles", () => {

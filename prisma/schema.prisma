@@ -100,6 +100,8 @@ model BuffetDay {
   openedAt   DateTime      @default(now())
   closedAt   DateTime?
   lastNumber Int           @default(0)
+  // Sube con cada cambio del día: la pantalla pregunta por este número y trae los pedidos solo si cambió.
+  rev        Int           @default(0)
   items      BuffetItem[]
   orders     BuffetOrder[]
   @@index([openedAt])
@@ -111,6 +113,8 @@ model BuffetItem {
   price     Int
   available Boolean      @default(true)
   position  Int          @default(autoincrement())
+  // Dónde se prepara: "cocina" o "bebidas".
+  station   String       @default("cocina") @db.VarChar(20)
   day       BuffetDay    @relation(fields: [dayId], references: [id], onDelete: Restrict)
   lines     BuffetLine[]
   @@index([dayId, position])
@@ -140,6 +144,9 @@ model BuffetLine {
   quantity Int
   // Lo que ya se había llevado cuando se le sumó algo al pedido. Si el pedido está entregado, no se mira.
   delivered Int        @default(0)
+  // Unidades empezadas y unidades listas. La base controla que 0 <= ready <= started <= quantity.
+  started  Int         @default(0)
+  ready    Int         @default(0)
   order    BuffetOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
   item     BuffetItem  @relation(fields: [itemId], references: [id], onDelete: Restrict)
   @@id([orderId, itemId])

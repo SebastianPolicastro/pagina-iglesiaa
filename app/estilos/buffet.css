@@ -41,9 +41,44 @@
 .pedido-pie small{margin-right:auto;color:var(--gris)}
 .pedidos .anulado>:not(.pedido-pie){opacity:.6;text-decoration:line-through}
 
+.pedido-listo{display:flex;align-items:center;gap:.35rem;font-weight:700}
+.pedido-listo .icono{color:var(--acento)}
+.pedido-prepara{color:var(--gris)}
+
+.alimento-lugar select{width:100%;min-height:3.25rem;padding:.7rem .9rem;border:1.5px solid var(--borde);border-radius:var(--radio);background:var(--marfil);color:inherit;font:inherit;font-size:1.0625rem}
+
+/* Cocina: el número se tiene que leer de lejos */
+.cocina{display:grid;gap:var(--e-3)}
+.cocina .buffet-filtros{margin:0}
+.cocina .filtros{margin:0}
+.cocina-lista{display:grid;gap:var(--e-2);align-items:start}
+.cocina-lista>li{border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden}
+.cocina-comida{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:var(--e-3);width:100%;min-height:5rem;padding:.6rem var(--e-3);border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.cocina-comida[aria-expanded=true]{background:var(--luz-suave)}
+.cocina-comida:focus-visible{outline-offset:-4px}
+.cocina-comida>b{min-width:1.2em;font:var(--cartel);font-size:3rem;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+.cocina-comida strong{display:block;font-size:1.25rem;line-height:1.25;overflow-wrap:anywhere}
+.cocina-comida small{display:block;color:var(--gris);line-height:1.35}
+.cocina-comida i{font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:.25em}
+.cocina-detalle>li,.cocina-todas{display:grid;gap:var(--e-2);padding:var(--e-3);border-top:1px solid var(--linea)}
+.cocina-detalle p{display:flex;gap:.6rem;line-height:1.4}
+.cocina-detalle p>b{min-width:1.1em;font-size:1.25rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.cocina-detalle p>span{min-width:0;font-weight:600;overflow-wrap:anywhere}
+.cocina-detalle small{display:block;color:var(--gris);font-weight:400}
+.cocina-detalle em{display:block;margin-top:.25rem;padding-left:.6rem;border-left:3px solid var(--acento);font-style:normal;font-weight:400}
+.cocina-todas{background:var(--niebla)}
+.cocina-botones{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:var(--e-1)}
+.cocina .pedidos>li{padding-bottom:var(--e-3)}
+.estado.lleno{background:var(--negro);color:var(--marfil)}
+.cocina-listos summary{display:list-item;min-height:2.75rem;padding-block:.6rem;font-weight:600;cursor:pointer}
+.cocina-listos li{display:flex;align-items:center;justify-content:space-between;gap:var(--e-3);border-top:1px solid var(--linea)}
+.cocina-listos li>span{min-width:0;padding-block:.4rem;overflow-wrap:anywhere}
+.cocina-listos small{display:block;color:var(--gris)}
+.cocina-listos .btn{flex:none;margin-right:-.75rem}
+
 .buffet-menu{display:grid;gap:var(--e-4)}
 .alimento-form{display:grid;grid-template-columns:minmax(0,1fr) 7rem;align-items:end;gap:var(--e-3)}
-.alimento-form>:is(.btn,.acc){grid-column:1/-1}
+.alimento-form>:is(.btn,.acc,.alimento-lugar){grid-column:1/-1}
 .agotado .info{color:var(--gris)}
 .agotado .info b{text-decoration:line-through}
 .buffet-menu .item:not(form){gap:var(--e-2)}
@@ -124,6 +159,7 @@
   .buffet h2{font-size:1.5rem}
   body:has(.buffet) .pie{display:none}
   .buffet-vistas{margin-top:var(--e-1)}
+  .buffet .buffet-vistas{gap:0 clamp(.7rem,5.6vw,var(--e-4))}
   .buffet-barra{position:fixed;z-index:8;inset:auto 0 0;padding:var(--e-2) var(--margen) max(var(--e-2),env(safe-area-inset-bottom));border-top:1px solid var(--linea);background:var(--marfil)}
   .buffet-aviso{bottom:6rem}
   .dialogo-pedido{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0}
@@ -136,6 +172,13 @@
   .pedidos{grid-template-columns:repeat(auto-fill,minmax(21rem,1fr))}
   .buffet-filtros{grid-template-columns:1fr minmax(12rem,18rem);align-items:start}
   .buffet-menu{max-width:44rem}
-  .buffet-menu .alimento-form.panel-form{grid-template-columns:1fr 8rem auto}
-  .buffet-menu .alimento-form.panel-form>.btn{grid-column:auto}
+  .cocina-lista{grid-template-columns:repeat(auto-fill,minmax(22rem,1fr))}
+  .buffet-menu .alimento-form.panel-form{grid-template-columns:1fr 8rem 10rem auto}
+  .buffet-menu .alimento-form.panel-form>:is(.btn,.alimento-lugar){grid-column:auto}
+}
+
+@media (max-width:22.99rem){
+  .cocina-comida{gap:.6rem;padding-inline:.75rem}
+  .cocina-comida>b{font-size:2.25rem}
+  .cocina-comida strong{font-size:1.125rem}
 }
