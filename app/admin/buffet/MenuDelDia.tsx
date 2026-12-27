@@ -25,9 +25,9 @@ export default function MenuDelDia({ dayId, items: guardados }: { dayId: string;
     hacer(() => guardarAlimento(dayId, id, String(f.get("name")), String(f.get("price")), String(f.get("station"))), bien => { if (bien) listo(); });
   };
   return <div className="buffet-menu">
-    <form ref={nuevo} className="formulario panel-form alimento-form" onSubmit={e => enviar(e, null, () => { nuevo.current?.reset(); nuevo.current?.querySelector("input")?.focus(); })}>
+    <div><form ref={nuevo} className="formulario panel-form alimento-form" onSubmit={e => enviar(e, null, () => { nuevo.current?.reset(); nuevo.current?.querySelector("input")?.focus(); })}>
       <Campos /><button className="btn" disabled={guardando}>Agregar</button></form>
-    {error && <Aviso tono="error">{error}</Aviso>}
+    {error && <Aviso tono="error">{error}</Aviso>}</div>
     <div>{items.map(i => editando === i.id
       ? <form className="item alimento-form" key={i.id} onSubmit={e => enviar(e, i.id, () => setEditando(""))}><Campos item={i} />
         <div className="acc"><button className="btn chico" disabled={guardando}>Guardar</button><button type="button" className="btn texto" onClick={() => setEditando("")}>Cancelar</button>

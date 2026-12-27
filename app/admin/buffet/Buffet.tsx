@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useOptimistic, useState } from "react";
 import { cuentasEnTexto, llano, pendiente, pesos, resumen, saldo } from "@/lib/buffet.mjs";
-import { alReves, aplicar, estadoDe } from "@/lib/cocina.mjs";
+import { alReves, aplicar, estadoDe, porPreparar } from "@/lib/cocina.mjs";
 import Icono from "@/app/ui/Icono";
 import { Aviso, Vacio } from "@/app/ui/Mensajes";
 import { anularPedido, cerrarBuffet, marcarCocina, marcarEntregado, marcarPago } from "./actions";
@@ -14,6 +14,9 @@ import type { Dia, Pedido } from "./tipos";
 import { useAccion } from "./usarAccion";
 import { useAlDia } from "./usarAlDia";
 
+// Primero lo que se usa durante el servicio; después, lo de antes y después de atender.
+const VISTAS = [["pedidos", "Pedidos"], ["cocina", "Cocina"], ["cuentas", "Cuentas"], ["comidas", "Comidas"]] as const;
+type Vista = typeof VISTAS[number][0];
 const FILTROS = [
   ["pendientes", "Pendientes", pendiente],
   ["todos", "Todos", () => true],
@@ -22,10 +25,10 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
   const { dia, aviso } = useAlDia(inicial), { items } = dia;
   // Lo que se toca cambia al instante, sin esperar al servidor.
   const [pedidos, anticipar] = useOptimistic(dia.pedidos, (lista: Pedido[], cambio: Partial<Pedido> & { id: string } | Cambio[]) => Array.isArray(cambio) ? aplicar(lista, cambio) : lista.map(p => p.id === cambio.id ? { ...p, ...cambio } : p));
-  const [vista, irA] = useState(!items.length ? "menu" : "pedidos");
-  // La parte que se ve queda en la dirección: el teléfono de la cocina, si se recarga, vuelve a la cocina.
-  const setVista = (v: string) => { irA(v); history.replaceState(null, "", v === "pedidos" ? location.pathname : `#${v}`); };
-  useEffect(() => { if (location.hash === "#cocina") queueMicrotask(() => irA("cocina")); }, []);
+  const [vista, irA] = useState<Vista>(!items.length ? "comidas" : "pedidos");
+  // La parte que se ve queda en la dirección: si se recarga la página, vuelve a la misma.
+  const setVista = (v: Vista) => { irA(v); history.replaceState(null, "", v === "pedidos" ? location.pathname : `#${v}`); };
+  useEffect(() => { const v = VISTAS.find(([k]) => location.hash === `#${k}`); if (v) queueMicrotask(() => irA(v[0])); }, []);
   const [filtro, setFiltro] = useState<string>("pendientes"), [buscar, setBuscar] = useState("");
   const [nuevo, setNuevo] = useState(false), [ocupados, setOcupados] = useState<string[]>([]);
   const [editar, setEditar] = useState<Pedido>(), [anularId, setAnular] = useState(""), [cobroId, setCobro] = useState(""), [cerrar, setCerrar] = useState(false);
@@ -39,6 +42,7 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
   // Si la página se recargó con un pedido a medio cargar, se vuelve a abrir donde estaba.
   useEffect(() => { if (hayBorrador(inicial.id)) queueMicrotask(() => setNuevo(true)); }, [inicial.id]);
   const hay = items.some(i => i.available), sinEntregar = pedidos.filter(p => !p.anulado && !p.entregado).length, deben = pedidos.filter(p => !p.anulado && saldo(p) > 0);
+  const cuantos: Partial<Record<Vista, [number, string]>> = { pedidos: [pedidos.filter(pendiente).length, "pendientes"], cocina: [porPreparar(pedidos.filter(p => !p.anulado && !p.entregado), () => true).reduce((s, t) => s + t.pendientes, 0), "por preparar"] };
   const cobro = pedidos.find(p => p.id === cobroId && saldo(p) > 0), anular = pedidos.find(p => p.id === anularId);
 
   // Traba solo ese pedido mientras se guarda: un doble toque no lo marca y desmarca.
@@ -71,16 +75,16 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
   };
 
   return <>
-    <div className="buffet-cabeza"><h2>Buffet del {dia.titulo}</h2>
-      {hay && (vista === "pedidos" || vista === "menu") && <div className="buffet-barra">{vista === "pedidos" ? <button className="btn buffet-nuevo" onClick={() => setNuevo(true)}><Icono nombre="mas" />Nuevo pedido</button> : <button className="btn linea" onClick={() => setVista("pedidos")}>Listo, ir a los pedidos</button>}</div>}</div>
+    <div className="buffet-cabeza"><a className="volver" href="/admin"><Icono nombre="anterior" />Volver a Gestión</a><h2>Buffet del {dia.titulo}</h2>
+      {hay && <div className={`buffet-barra${vista === "cocina" ? " en-cocina" : ""}`}><button className="btn" onClick={() => setNuevo(true)}><Icono nombre="mas" />Nuevo pedido</button></div>}</div>
     {aviso && <Aviso tono="error">{aviso === "red" ? "Sin conexión. Lo que ves puede estar desactualizado." : aviso === "pausa" ? "En pausa porque nadie usó la pantalla. Tocá en cualquier lado para actualizar." : <>Se cerró tu sesión, quizás porque alguien entró con tu misma cuenta. <a href="/admin/login" target="_blank">Volver a entrar</a></>}</Aviso>}
     {dia.viejo && <div className="buffet-viejo"><Aviso tono="error">Este buffet quedó abierto de otro día.</Aviso><button className="btn texto" onClick={() => setCerrar(true)}>Cerrarlo</button></div>}
-    <nav className="filtros buffet-vistas" aria-label="Partes del buffet">{[["pedidos", "Pedidos"], ["cocina", "Cocina"], ["menu", "Comidas"], ["cuentas", "Cuentas"]].map(([k, n]) => <button key={k} type="button" aria-current={vista === k ? "true" : undefined} onClick={() => setVista(k)}><span className="firme" data-texto={n}>{n}</span></button>)}</nav>
+    <nav className="buffet-vistas" aria-label="Partes del buffet">{VISTAS.map(([k, n]) => { const c = cuantos[k]; return <button key={k} type="button" aria-current={vista === k ? "true" : undefined} aria-label={c?.[0] ? `${n}, ${c[0]} ${c[1]}` : undefined} onClick={() => { setVista(k); scrollTo({ top: 0, behavior: "instant" }); }}><Icono nombre={k} /><span className="firme" data-texto={n}>{n}</span>{!!c?.[0] && <b>{c[0]}</b>}</button>; })}</nav>
 
     {vista === "cocina" && <Cocina pedidos={pedidos} items={items} ocupados={ocupados} marcar={marcar} />}
-    {vista === "menu" && <MenuDelDia dayId={dia.id} items={items} />}
+    {vista === "comidas" && <MenuDelDia dayId={dia.id} items={items} />}
 
-    {vista === "pedidos" && (!pedidos.length ? <Vacio titulo={hay ? "Todavía no hay pedidos." : items.length ? "Se terminó todo." : "Falta cargar las comidas."}>{hay ? <p>Tocá “Nuevo pedido” para tomar el primero.</p> : <><p>{items.length ? "Marcá qué hay para poder tomar pedidos." : "Poné qué hay hoy y cuánto sale. Después ya podés tomar pedidos."}</p><button className="btn" onClick={() => setVista("menu")}>{items.length ? "Ver las comidas" : "Cargar las comidas"}</button></>}</Vacio> : <>
+    {vista === "pedidos" && (!pedidos.length ? <Vacio titulo={hay ? "Todavía no hay pedidos." : items.length ? "Se terminó todo." : "Falta cargar las comidas."}>{hay ? <p>Tocá “Nuevo pedido” para tomar el primero.</p> : <><p>{items.length ? "Marcá qué hay para poder tomar pedidos." : "Poné qué hay hoy y cuánto sale. Después ya podés tomar pedidos."}</p><button className="btn" onClick={() => setVista("comidas")}>{items.length ? "Ver las comidas" : "Cargar las comidas"}</button></>}</Vacio> : <>
       {faltan.length > 0 && <div className="buffet-faltan"><h3>Falta entregar</h3><ul>{faltan.map(a => <li key={a.itemId}><b>{a.faltan}</b> {a.name}</li>)}</ul></div>}
       <div className="buffet-filtros">
         <div className="chips" role="group" aria-label="Qué pedidos ver">{FILTROS.map(([k, n, f]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}><b>{pedidos.filter(f).length}</b> {n}</button>)}</div>
@@ -107,8 +111,8 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
       })}</ul></>)}
 
     {vista === "cuentas" && <div className="cuentas">
-      <dl className="cuentas-total"><div><dt>Vendido</dt><dd>{pesos(r.vendido)}</dd></div><div><dt>En efectivo</dt><dd>{pesos(r.efectivo)}</dd></div><div><dt>Por transferencia</dt><dd>{pesos(r.transferencia)}</dd></div><div className={r.porCobrar ? "falta" : undefined}><dt>Falta cobrar</dt><dd>{pesos(r.porCobrar)}</dd></div>{r.aDevolver > 0 && <div className="falta"><dt>Hay que devolver</dt><dd>{pesos(r.aDevolver)}</dd></div>}</dl>
-      {deben.length > 0 && <div className="cuentas-deben"><h3>Quién debe</h3><ul>{deben.map(p => <li key={p.id}><span>{p.name}</span><button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => setCobro(p.id)} aria-label={`Cobrar ${pesos(saldo(p))} a ${p.name}`}>Cobrar {pesos(saldo(p))}</button></li>)}</ul></div>}
+      <div><dl className="cuentas-total"><div><dt>Vendido</dt><dd>{pesos(r.vendido)}</dd></div><div><dt>En efectivo</dt><dd>{pesos(r.efectivo)}</dd></div><div><dt>Por transferencia</dt><dd>{pesos(r.transferencia)}</dd></div><div className={r.porCobrar ? "falta" : undefined}><dt>Falta cobrar</dt><dd>{pesos(r.porCobrar)}</dd></div>{r.aDevolver > 0 && <div className="falta"><dt>Hay que devolver</dt><dd>{pesos(r.aDevolver)}</dd></div>}</dl>
+      {deben.length > 0 && <div className="cuentas-deben"><h3>Quién debe</h3><ul>{deben.map(p => <li key={p.id}><span>{p.name}</span><button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => setCobro(p.id)} aria-label={`Cobrar ${pesos(saldo(p))} a ${p.name}`}>Cobrar {pesos(saldo(p))}</button></li>)}</ul></div>}</div>
       {r.alimentos.length > 0 && <table><caption>Lo que se vendió</caption><thead><tr><th scope="col">Alimento</th><th scope="col">Cantidad</th><th scope="col">Total</th></tr></thead><tbody>{r.alimentos.map(a => <tr key={a.itemId}><th scope="row">{a.name}</th><td>{a.vendidos}</td><td>{pesos(a.importe)}</td></tr>)}</tbody></table>}
       <div className="acciones">{r.pedidos > 0 && <button className="btn linea" onClick={compartir}>Compartir las cuentas</button>}<button className="btn linea" onClick={() => setCerrar(true)}>Cerrar el buffet</button></div>
     </div>}

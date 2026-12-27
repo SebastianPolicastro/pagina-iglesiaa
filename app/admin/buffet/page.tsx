@@ -18,12 +18,11 @@ export default async function PaginaBuffet() {
     db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { id: true, openedAt: true } }),
   ]);
   return <section className={`panel buffet${actual ? " atendiendo" : ""}`}><div className="in">
-    {/* En el celular, con el buffet abierto, esto reemplaza a las pestañas: así los pedidos se ven sin bajar */}
-    {actual && <a className="volver" href="/admin"><Icono nombre="anterior" />Volver a Gestión</a>}
-    <div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
-    <Pestanas actual="buffet" />
+    {/* Con el buffet abierto no van las pestañas de Gestión, solo "Volver a Gestión": así hay un solo menú y los pedidos se ven sin bajar */}
     {actual
-      ? <Buffet key={actual.id} inicial={actual} />
-      : <Abrir hayMenu={!!ultimo} deHoy={ultimo && dia(ultimo.openedAt) === dia(new Date()) ? ultimo.id : null} />}
+      ? <><h1 className="oculto">Gestión</h1><Buffet key={actual.id} inicial={actual} /></>
+      : <><div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
+        <Pestanas actual="buffet" />
+        <Abrir hayMenu={!!ultimo} deHoy={ultimo && dia(ultimo.openedAt) === dia(new Date()) ? ultimo.id : null} /></>}
   </div></section>;
 }
