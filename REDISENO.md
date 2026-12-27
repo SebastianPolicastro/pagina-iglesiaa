@@ -11,7 +11,7 @@ La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa 
 
 - **Inicio:** bienvenida, historia, lema, y los días de reunión con el próximo encuentro. "Nuestra historia" y el lema van siempre, centrados en todos los tamaños.
 - **Horarios:** una puerta que se abre. El miércoles es la hoja y el sábado, la luz de atrás.
-- **Capacitaciones:** cuatro puertas iguales. La de Líderes es la única cerrada, con candado. Adentro de cada área no hay puerta: en Miembros y Líderes, el video de introducción va al lado del título.
+- **Capacitaciones:** cuatro puertas iguales. La de Líderes es la única cerrada, con candado. Adentro de cada área no hay puerta: en Miembros y Líderes, el video de introducción va al lado del título y asoma sobre los materiales.
 - **Jóvenes:** el color lo pone su propio logotipo; el resto usa la paleta del sitio.
 - **Anuncios:** abre con el último publicado.
 - **Calendario:** el mes a un costado, o arriba en celular, y primero lo que viene. Lo que pasó queda debajo.

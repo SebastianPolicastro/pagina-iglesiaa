@@ -242,12 +242,30 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
   .grupos .con-clave>div::before{background:var(--linea)}
   .grupos h2{font-size:min(2.75vw,2.5rem)}
 }
-/* El video de introducción acompaña al título: debajo en celular, al costado en computadora */
-.introduccion{display:block;width:min(100%,150svh);height:auto;aspect-ratio:16/9;border-radius:var(--radio);background:var(--negro);object-fit:contain}
-@media (max-width:59.99rem){.con-video .in{gap:var(--e-5)}.con-video .introduccion{margin-inline:auto}}
+/* El video de introducción, con portada propia */
+.introduccion{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:var(--radio);background:var(--negro);box-shadow:0 1.5rem 3rem -1.25rem #33271a80}
+.introduccion video{display:block;width:100%;height:100%;object-fit:contain}
+.portada-video{position:absolute;inset:0;display:flex;align-items:flex-end;gap:clamp(.75rem,2vw,1.25rem);width:100%;padding:clamp(.75rem,3.2vw,2.25rem);border:0;background:var(--negro);color:var(--marfil);font:inherit;text-align:left;cursor:pointer}
+.portada-video[hidden]{display:none}
+.portada-video img{object-fit:cover;transition:scale .6s cubic-bezier(.2,.7,.2,1)}
+.portada-video::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,#000d,#0008 26%,#0000 58%)}
+.portada-video:focus-visible{outline-offset:-6px}
+.portada-video>span{position:relative;z-index:2}
+.reproducir{flex:none;display:grid;place-items:center;width:clamp(3rem,8vw,5.5rem);aspect-ratio:1;border-radius:50%;background:var(--acento);transition:background-color var(--mov),scale var(--mov)}
+.reproducir svg{width:46%;fill:currentColor}
+.video-texto{display:grid;gap:.15rem;min-height:clamp(3rem,8vw,5.5rem);align-content:center;line-height:1.2}
+.video-texto b{font:700 clamp(1.0625rem,3.2vw,2.125rem)/1.1 var(--titulos);letter-spacing:-.022em}
+.video-texto span{color:var(--luz);font-size:clamp(.9375rem,1.6vw,1.125rem)}
+@media (hover:hover){.portada-video:hover img{scale:1.03}.portada-video:hover .reproducir{background:var(--marfil);color:var(--negro);scale:1.06}}
+@media (scripting:none){.portada-video{display:none}}
+/* Debajo del título en celular; al costado en computadora, y asoma sobre el fondo de los materiales */
+@media (max-width:59.99rem){.con-video .in{gap:var(--e-5)}.con-video .introduccion{width:min(100%,150svh)}}
 @media (min-width:60rem){
-  .con-video{padding-block:var(--e-7)}
-  .con-video .in{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center}
+  .con-video{padding-block:var(--e-6) 0}
+  .con-video .in{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:var(--e-5);align-items:center}
+  .con-video .encabezado-texto{padding-bottom:var(--e-6)}
+  .con-video .introduccion{margin-bottom:calc(var(--e-6)*-1)}
+  .con-video+.seccion{padding-top:calc(var(--e-seccion) + var(--e-5))}
 }
 .cerrar-lideres{margin-top:var(--e-4)}
 .materiales li{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:var(--e-3) var(--e-4);padding-block:var(--e-4)}
