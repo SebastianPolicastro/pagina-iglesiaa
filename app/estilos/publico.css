@@ -337,13 +337,6 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 }
 @media (min-width:60rem){.jovenes-portada{grid-template-columns:1.35fr 1fr;gap:var(--e-6)}.jovenes img{width:100%}}
 
-/* Privacidad: texto corrido, con los títulos a la izquierda en pantallas anchas */
-.legales{display:grid;gap:var(--e-6)}
-.legales section{display:grid;gap:var(--e-3)}
-.legales h2{font-size:var(--t-3)}
-.legales p{max-width:var(--lectura)}
-@media (min-width:60rem){.legales section{grid-template-columns:var(--columnas);column-gap:var(--e-7)}.legales p{grid-column:2}.legales h2{grid-row:1/span 2}}
-
 /* Ingreso, página no encontrada y errores */
 .acceso{display:grid;min-height:calc(100svh - var(--alto-barra))}
 .acceso{grid-template-rows:auto 1fr}

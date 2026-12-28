@@ -33,7 +33,7 @@ function limpiar() {
     db.loginFailure.deleteMany({ where: { createdAt: { lt } } }),
     db.loginAttempt.deleteMany({ where: { updatedAt: { lt } } }),
     db.authSession.deleteMany({ where: { expiresAt: { lt } } }),
-    // De los buffets viejos quedan las cantidades y los importes, no de quién era cada pedido. Está avisado en /privacidad.
+    // De los buffets viejos quedan las cantidades y los importes, no de quién era cada pedido.
     db.buffetOrder.updateMany({ where: { day: { closedAt: { lt } }, NOT: { name: SIN_NOMBRE, note: "" } }, data: { name: SIN_NOMBRE, note: "" } }),
     db.buffetLine.updateMany({ where: { order: { day: { closedAt: { lt } } }, note: { not: "" } }, data: { note: "" } }),
   ]).catch(error => console.error("No se pudo limpiar el registro de intentos", error)));

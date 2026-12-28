@@ -36,7 +36,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="acciones"><a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a>
           <a className="btn linea" href={escribir} target="_blank" rel="noreferrer"><Icono nombre="mensaje" />Escribinos<NuevaPestana /></a></div></div>
       <div className="pie-enlaces">
-        <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}<li className="pie-siempre"><Link href="/privacidad">Privacidad</Link></li><li><Link className="pie-gestion" href="/admin" prefetch={false} rel="nofollow">Gestión</Link></li></ul></nav>
+        <nav aria-label="Pie de página"><ul>{secciones.map(({ href, nombre }) => <li key={href}><Link href={href}>{nombre}</Link></li>)}<li><Link className="pie-gestion" href="/admin" prefetch={false} rel="nofollow">Gestión</Link></li></ul></nav>
         <ul aria-label="Instagram">
           <li><a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer" aria-label={`Instagram de la iglesia: @${sitio.instagram}${APARTE}`}><Icono nombre="instagram" />@{sitio.instagram}</a></li>
           <li><a href={instagram(sitio.instagramJovenes)} target="_blank" rel="noreferrer" aria-label={`Instagram de jóvenes: @${sitio.instagramJovenes}${APARTE}`}><Icono nombre="instagram" />@{sitio.instagramJovenes}</a></li></ul></div>
