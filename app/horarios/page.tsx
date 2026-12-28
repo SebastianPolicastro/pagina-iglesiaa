@@ -10,7 +10,7 @@ const general = (que: string) => que.startsWith("Reunión");
 
 // Primero, las dos reuniones generales en grande. Debajo, lo que pasa el resto de la semana y del mes.
 export default function Horarios() {
-  return <div className="horarios"><Encabezado titulo="Horarios y reuniones" bajada="¿Es tu primera vez? Elegí el día que mejor te quede y vení a conocernos." />
+  return <div className="horarios"><Encabezado titulo="Horarios y reuniones" bajada={`Hay un lugar para vos. Te esperamos en ${lugar}.`} />
     <div className="generales">{agenda.flatMap(({ dia, cada, horas }) => horas.filter(([, que]) => general(que)).map(([hora, que]) => <section key={dia}>
       <h2>{dia}</h2><p className="hora"><time>{hora}</time><small>hs</small></p><p><b>{que}</b><br />{cada}</p></section>))}</div>
     <div className="in resto">
