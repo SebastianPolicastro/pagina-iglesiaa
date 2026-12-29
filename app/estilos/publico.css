@@ -14,35 +14,36 @@
   .portada .puerta{width:auto;max-width:100%;height:min(40rem,calc(100svh - var(--alto-barra) - 9rem));min-height:30rem;margin:0 0 0 auto}
 }
 
-/* La luz que sale de la puerta ilumina la historia y termina en un corte con la misma inclinación con la que empieza */
-.historia{--corte:13.17vw;position:relative;margin-top:-1px;z-index:1;padding-block:clamp(1.5rem,3vw,3rem) calc(var(--e-6) + var(--corte));background:var(--luz);color:var(--negro);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--corte)),0 100%)}
-.historia .in{display:grid;justify-items:center;gap:var(--e-5)}
-.historia h2{font:var(--cartel);font-size:var(--t-1);text-align:center}
-.historia-texto{display:grid;justify-items:center;gap:var(--e-5);width:min(100%,46rem)}
+/* La luz que sale de la puerta ilumina "Nuestra esperanza" y termina en un corte con la misma inclinación con la que empieza */
+.esperanza{--corte:13.17vw;position:relative;margin-top:-1px;z-index:1;padding-block:clamp(1.5rem,3vw,3rem) calc(var(--e-6) + var(--corte));background:var(--luz);color:var(--negro);clip-path:polygon(0 0,100% 0,100% calc(100% - var(--corte)),0 100%)}
+.esperanza .in{display:grid;justify-items:center;gap:var(--e-4)}
+.esperanza h2{font:var(--cartel);font-size:var(--t-seccion);text-align:center}
+.esperanza-texto{display:grid;justify-items:center;gap:var(--e-5);width:min(100%,46rem)}
 /* La primera frase va centrada; si hay más párrafos, el bloque sigue centrado pero se lee desde la izquierda */
-.historia p{width:min(100%,var(--lectura));line-height:1.7;white-space:pre-line}
-.historia p:first-child{width:auto;font-size:var(--t-medio);line-height:1.5;text-align:center;text-wrap:balance}
-.historia p+p+p{margin-top:calc(var(--e-3)*-1)}
+.esperanza p{width:min(100%,var(--lectura));line-height:1.7;white-space:pre-line}
+.esperanza p:first-child{width:auto;font-size:var(--t-medio);line-height:1.5;text-align:center;text-wrap:balance}
+.esperanza p+p+p{margin-top:calc(var(--e-3)*-1)}
 
 @media (max-width:39.99rem){
   .portada .acciones{grid-template-columns:1fr 1fr}
   .portada .btn{padding-inline:.5rem}.portada .btn .icono{display:none}
-  .historia .in,.historia-texto{gap:var(--e-3)}
+  .esperanza .in,.esperanza-texto{gap:var(--e-3)}
 }
-/* El lema: la primera frase en tamaño de subtítulo y la segunda, debajo, en tamaño de título. En celular la primera ocupa dos renglones para no achicarse. */
+/* El lema: la primera frase en tamaño de subtítulo y la segunda, debajo, en el de los títulos de sección. En celular la primera ocupa dos renglones para no achicarse. */
 .lema{margin-top:calc(13.17vw*-1);padding-block:calc(13.17vw + var(--e-6)) var(--e-seccion);overflow:hidden}
-.lema p{font:var(--cartel);font-size:min(8.4vw,var(--t-2));line-height:1.08;letter-spacing:-.03em;text-align:center;text-wrap:balance}
+.lema p{font:var(--cartel);font-size:var(--t-sub);line-height:1.12;letter-spacing:-.03em;text-align:center;text-wrap:balance}
 .lema span{display:block}
-.lema span:last-child{margin-top:var(--e-1);font-size:min(10.9vw,var(--t-1));white-space:nowrap;line-height:1.05;letter-spacing:-.035em;color:var(--acento)}
+.lema span:last-child{margin-top:var(--e-1);font-size:var(--t-seccion);white-space:nowrap;line-height:1.05;letter-spacing:-.035em;color:var(--acento)}
+@media (max-width:39.99rem){.lema span:first-child{max-width:11em;margin-inline:auto}}   /* corta después de la coma */
 @media (min-width:40rem){
-  .lema p{font-size:min(4.4vw,var(--t-2));white-space:nowrap}
+  .lema p{font-size:min(4.4vw,var(--t-sub));white-space:nowrap}
 }
 
 /* Miércoles, sábados y el próximo encuentro: un renglón sobrio, con las mismas líneas finas del pie */
 .encuentros .in>*{border-top:1px solid var(--linea)}
 .encuentros dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-3);padding-block:var(--e-4)}
 .encuentros :is(dt,.proximo-inicio>span){color:var(--gris)}
-.encuentros dd{margin-top:var(--e-1);font:var(--cartel);letter-spacing:-.022em;font-size:var(--t-2);font-variant-numeric:lining-nums proportional-nums}
+.encuentros dd{margin-top:var(--e-1);font:var(--cartel);letter-spacing:-.022em;font-size:var(--t-sub);font-variant-numeric:lining-nums proportional-nums}
 .encuentros small{font:400 1rem var(--textos);color:var(--gris)}
 .proximo-inicio{display:block;padding-block:var(--e-4) var(--e-5);text-decoration:none}
 .proximo-inicio h3{margin-block:var(--e-1);font-size:var(--t-3);line-height:1.15;overflow-wrap:anywhere}
@@ -64,6 +65,17 @@
   .encuentros dl{gap:0}
   .encuentros .in>*{padding-block:var(--e-5)}
 }
+
+/* En computadora se lee de más lejos: todo Inicio crece junto, el texto también, para que los títulos no queden solos */
+@media (min-width:60rem){
+  :is(.portada,.esperanza,.lema,.encuentros){--t-seccion:clamp(3.75rem,1.5rem + 3.75vw,5.5rem);--t-sub:clamp(2.5rem,1.4rem + 2.1vw,3.5rem)}
+  .portada-texto>p,.esperanza p:first-child,.encuentros+.cierre p{font-size:clamp(1.5rem,.95rem + 1vw,1.875rem)}
+  .portada-texto>p{max-width:36rem}
+  .esperanza-texto{width:min(100%,54rem)}
+  .encuentros :is(dt,time,.proximo-inicio>span,.ver-mas),.encuentros+.cierre footer{font-size:clamp(1.125rem,.8rem + .6vw,1.375rem)}
+  .proximo-inicio h3{font-size:clamp(1.75rem,1.1rem + 1.25vw,2.25rem)}
+}
+@media (min-width:90rem){.portada h1{font-size:7.5rem}}
 
 /* Horarios: las dos reuniones generales en grande; el resto, debajo */
 /* El miércoles es la hoja de la puerta, entreabierta; el sábado, la luz que hay detrás */
@@ -368,3 +380,34 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
   .portada .puerta{height:32rem}
   .resto{column-gap:var(--e-4)}
 }
+
+/* Los vitrales del logotipo (app/ui/Vitral.tsx): la Santa Cena en Horarios, el fuego y la paloma en Capacitaciones */
+.vitral{width:var(--a,min(9rem,34.5vw));height:auto}
+
+/* Un versículo al lado o debajo del título */
+.cita{margin:0}
+.cita p{font:700 var(--t-medio)/1.3 var(--titulos);letter-spacing:-.022em;text-wrap:balance}
+.cita footer{margin-top:var(--e-1);color:var(--gris)}
+.cita+*{margin-top:var(--e-5)}
+@media (max-width:59.99rem){.encabezado .in:has(.cita){gap:var(--e-5)}}
+@media (min-width:60rem){.encabezado .in:has(.cita){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+
+.cita.cierre{padding:var(--e-5) var(--margen) var(--e-6);text-align:center}
+.cita.cierre p{margin:0;max-width:none;color:var(--negro)}
+.cita.cierre footer{color:var(--gris)}
+.horarios .cierre{padding-top:0}
+
+/* En las páginas interiores, el vitral se apoya sobre lo que sigue */
+.encabezado.con-arco{padding-bottom:0}
+.encabezado.con-arco .in{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--e-3)}
+.con-arco .encabezado-texto{align-self:center;padding-bottom:clamp(2rem,5vw,4.5rem)}
+/* En celular entra al lado del texto: el título ocupa todo el ancho y solo la bajada le deja lugar */
+@media (max-width:39.99rem){
+  .encabezado.con-arco .in{grid-template-columns:minmax(0,1fr)}
+  .con-arco :is(.encabezado-texto,.vitral){grid-area:1/1}
+  .con-arco .vitral{justify-self:end}
+  .con-arco:has(.volver) .encabezado-texto{align-self:start}
+  .con-arco:has(.volver) .vitral{margin-top:7.25rem}   /* debajo del título, que puede ocupar todo el ancho */
+  .con-arco .bajada{max-width:calc(100% - min(9rem,34.5vw) - var(--e-3))}
+}
+@media (min-width:40rem){.con-arco .vitral{--a:clamp(11rem,18vw,15rem)}.encabezado.con-arco{padding-top:var(--e-6)}}

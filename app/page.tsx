@@ -3,14 +3,15 @@ import Link from "next/link";
 import { sitio } from "@/lib/sitio";
 import { reuniones } from "@/lib/horarios";
 import { instagram, lugar, mapa, origen, whatsapp } from "@/lib/enlaces";
+import Cita from "./ui/Cita";
 import Ficha from "./ui/Ficha";
 import Icono from "./ui/Icono";
 import NuevaPestana from "./ui/NuevaPestana";
 import Proximo from "./ui/Proximo";
 import Puerta from "./ui/Puerta";
 
-// Un renglón en blanco en el texto de la historia separa párrafos; el primero se lee más grande.
-const historia = sitio.historia.split(/\n\s*\n/);
+// Un renglón en blanco en el texto de "Nuestra esperanza" separa párrafos; el primero se lee más grande.
+const esperanza = sitio.esperanza.split(/\n\s*\n/);
 
 // Lo que se lee en el resultado de Google. Los horarios salen de lib/horarios.ts.
 const nombre = "Una Puerta a la Esperanza", cuando = reuniones.map(({ dia, hora }) => `${dia.toLowerCase()} ${hora}`).join(" y ");
@@ -40,10 +41,9 @@ export default function Inicio() {
       <Puerta luz />
     </div></section>
 
-    <section className="historia" aria-labelledby="historia"><div className="in">
-      <h2 id="historia">Nuestra historia</h2>
-      {/* Mientras el texto sea provisorio, que Google no lo use en el resumen. Quitar data-nosnippet al cargar el real. */}
-      <div className="historia-texto" data-nosnippet="">{historia.map((parrafo, i) => <p key={i}>{parrafo}</p>)}</div>
+    <section className="esperanza" aria-labelledby="esperanza"><div className="in">
+      <h2 id="esperanza">Nuestra esperanza</h2>
+      <div className="esperanza-texto">{esperanza.map((parrafo, i) => <p key={i}>{parrafo}</p>)}</div>
     </div></section>
 
     <section className="lema" aria-label="Nuestro lema"><p className="in">{sitio.lema.map(frase => <span key={frase}>{frase} </span>)}</p></section>
@@ -55,5 +55,6 @@ export default function Inicio() {
       {/* Llega después que el resto: la portada no espera a la base */}
       <Suspense><Proximo /></Suspense>
     </div></section>
+    <Cita cierre de="Mateo 18:20">Donde están dos o tres congregados en mi nombre, allí estoy en medio de&nbsp;ellos.</Cita>
   </>;
 }

@@ -7,9 +7,14 @@ Los accesos de prueba a Gestión y Líderes están en `.local/accesos-locales.js
 **No uses `npm run dev` ni `npm start` para probar:** toman el archivo `.env`, que apunta a una base de Neon. Ingresar o publicar desde ahí escribe en esa base.
 
 ## Idea central
-La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa luz cae al piso e ilumina "Nuestra historia". Vuelve en los ingresos, en Horarios y en las cuatro puertas de Capacitaciones. En la página no encontrada, la puerta está cerrada.
+La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa luz cae al piso e ilumina "Nuestra esperanza". Vuelve en los ingresos, en Horarios y en las cuatro puertas de Capacitaciones. En la página no encontrada, la puerta está cerrada.
 
-- **Inicio:** bienvenida, historia, lema, y los días de reunión con el próximo encuentro. "Nuestra historia" y el lema van siempre, centrados en todos los tamaños.
+**Cristo es el centro.** Lo dicen la cruz de la puerta, los vitrales y los versículos, sin recargar. Después viene la comunidad y, en chico, las personas.
+- Los vitrales (`app/ui/Vitral.tsx`) son la decoración de las páginas interiores: dibujos chicos, de línea fina, con el arco, el escalón y los colores del logotipo. Hablan siempre de Cristo: la Santa Cena en Horarios, el fuego en Encuentristas, la paloma sobre el agua en Bautizantes y la Biblia en el video de introducción. Uno por página, y ninguno en Inicio: ahí ya está la puerta con su cruz.
+- No hay fotos: se probaron y no combinaban con el dibujo del sitio. Si alguna vez vuelven, la pastora y los líderes van sirviendo o en tamaño chico, nunca como imagen principal.
+- Los versículos (`app/ui/Cita.tsx`) van siempre con su cita y salen de la Reina-Valera 1909. Son una frase chica, sin franjas ni adornos.
+
+- **Inicio:** corto a propósito. Bienvenida, en quién creemos, lema, los días de reunión con el próximo encuentro y, al final, un versículo chico. "Nuestra esperanza" y el lema van siempre, centrados en todos los tamaños.
 - **Horarios:** una puerta que se abre. El miércoles es la hoja y el sábado, la luz de atrás.
 - **Capacitaciones:** cuatro puertas iguales. La de Líderes es la única cerrada, con candado. Adentro de cada área no hay puerta: en Miembros y Líderes, el video de introducción va al lado del título y asoma sobre los materiales.
 - **Jóvenes:** el color lo pone su propio logotipo; el resto usa la paleta del sitio.
@@ -42,8 +47,8 @@ Todos están en `app/estilos/tokens.css`, con su uso al lado. Los principales:
 - Textos de la iglesia, lema, dirección y redes: `lib/sitio.ts`.
 - Días y horarios de reunión: `lib/horarios.ts`.
 - Anuncios, encuentros y materiales: desde Gestión.
-- Video de introducción de Miembros y Líderes, y su portada: `public/videos`.
+- Video de introducción de Miembros y Líderes: `public/videos`. Su portada: `public/videos/portada.webp`.
 - Colores, letra y espacios: `app/estilos/tokens.css`.
 
 ## Pendiente
-- "Nuestra historia" sigue con el texto provisorio.
+- La historia de la iglesia: si aparece, vuelve como sección propia.

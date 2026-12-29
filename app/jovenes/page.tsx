@@ -3,6 +3,7 @@ import Link from "next/link";
 import { sitio } from "@/lib/sitio";
 import { instagram, lugar } from "@/lib/enlaces";
 import { agenda } from "@/lib/horarios";
+import Cita from "@/app/ui/Cita";
 import Icono from "@/app/ui/Icono";
 import NuevaPestana from "@/app/ui/NuevaPestana";
 
@@ -19,5 +20,6 @@ export default function Jovenes() {
       <Image src="/marciano.webp" alt="Logo de jóvenes: un extraterrestre con micrófono junto a una puerta de iglesia" width={800} height={800} sizes="(max-width: 960px) 70vw, 540px" loading="eager" fetchPriority="high" />
     </div>
     <dl className="jovenes-horas">{viernes.horas.map(([hora, que]) => <div key={que}><dt>{que}</dt><dd>{hora}<small> hs</small></dd></div>)}</dl>
+    <Cita cierre de="1 Timoteo 4:12">Ninguno tenga en poco tu&nbsp;juventud.</Cita>
   </section>;
 }
