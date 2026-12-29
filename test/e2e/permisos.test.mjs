@@ -207,6 +207,10 @@ test("lo que se publica, se cambia o se elimina en Gestión se ve en el sitio en
   const { id } = await db.event.findFirst({ where: { title: titulo } });
   await p.enviar(`/admin/editar/evento/${id}`, "start", { title: `${titulo} cambiado`, start: "2032-03-11T20:00", end: "", place: "Otro lugar", body: "" });
   assert.match(await ver(mes), new RegExp(`${titulo} cambiado`));
+  // Si termina antes de empezar no se guarda, y el aviso dice cuál es el problema
+  const alReves = { title: `${marca} al revés`, start: "2032-03-12T20:00", end: "2032-03-12T19:00", place: "", body: "" };
+  for (const ruta of ["/admin?tab=eventos", `/admin/editar/evento/${id}`]) assert.match(destino(await p.enviar(ruta, "start", alReves)), /error=fin/, ruta);
+  assert.equal(await db.event.count({ where: { title: alReves.title } }), 0);
   await ver("/anuncios");
   await p.enviar("/admin?tab=anuncios", "tipo", { title: `${marca} aviso`, body: "x" });
   assert.match(await ver("/anuncios"), new RegExp(`${marca} aviso`));

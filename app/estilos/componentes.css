@@ -138,9 +138,9 @@ body:has(.panel,.acceso) .pie-visita{display:none}
 body:has(.panel,.acceso) .pie-enlaces{margin:0;padding:0;border:0}
 
 /* Formularios */
-.formulario{display:grid;gap:var(--e-4);justify-items:stretch}
+.formulario{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-4);justify-items:stretch}
 .formulario>.btn{justify-self:start}
-.campo{display:grid;gap:.4rem}
+.campo{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem}
 .campo label,.opciones legend{font-weight:600}
 .campo small{color:var(--gris)}
 input:not([type=checkbox],[type=radio],[type=hidden]),textarea{display:block;width:100%;min-height:3.25rem;padding:.7rem .9rem;border:1.5px solid var(--borde);border-radius:var(--radio);background:var(--marfil);color:inherit;font:inherit;font-size:1.0625rem}

@@ -44,7 +44,7 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
   useEffect(() => { if (hayBorrador(inicial.id)) queueMicrotask(() => setNuevo(true)); }, [inicial.id]);
   const hay = items.some(i => i.available), sinEntregar = pedidos.filter(p => !p.anulado && !p.entregado).length, deben = pedidos.filter(p => !p.anulado && saldo(p) > 0);
   const cuantos: Partial<Record<Vista, [number, string]>> = { pedidos: [pedidos.filter(pendiente).length, "pendientes"], cocina: [porPreparar(pedidos).reduce((s, t) => s + t.pendientes, 0), "por preparar"] };
-  const cobro = pedidos.find(p => p.id === cobroId && saldo(p) > 0), anular = pedidos.find(p => p.id === anularId);
+  const cobro = pedidos.find(p => p.id === cobroId && saldo(p) !== 0), anular = pedidos.find(p => p.id === anularId);
 
   // Traba solo ese pedido mientras se guarda: un doble toque no lo marca y desmarca.
   const cambiar = (p: Pedido, accion: Parameters<typeof hacer>[0], cambio: Partial<Pedido>, texto: string, deshacer: () => void) => {
@@ -63,7 +63,7 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
     setCobro("");
     cambiar(p, () => marcarPago({ id: p.id, total: p.total, antes: previo, ahora }), ahora, texto, () => pagar(p, ahora, previo, "pago deshecho"));
   };
-  const cobrar = (p: Pedido, medio: "paidCash" | "paidTransfer") => pagar(p, p, { paidCash: p.paidCash, paidTransfer: p.paidTransfer, [medio]: p[medio] + saldo(p) }, saldo(p) < 0 ? `devolviste ${pesos(-saldo(p))}` : `pagó ${pesos(saldo(p))}${medio === "paidCash" ? " en efectivo" : " por transferencia"}`);
+  const cobrar = (p: Pedido, medio: "paidCash" | "paidTransfer") => pagar(p, p, { paidCash: p.paidCash, paidTransfer: p.paidTransfer, [medio]: p[medio] + saldo(p) }, `${saldo(p) < 0 ? `devolviste ${pesos(-saldo(p))}` : `pagó ${pesos(saldo(p))}`}${medio === "paidCash" ? " en efectivo" : " por transferencia"}`);
   // Se elimina de un toque, porque se puede deshacer. Solo pregunta si ya pagó, para que no quede plata sin devolver.
   const alAnular = (p: Pedido, si: boolean) => { setAnular(""); cambiar(p, () => anularPedido(p.id, si), { anulado: si }, `pedido ${si ? "eliminado" : "recuperado"}`, () => alAnular(p, !si)); };
   const guardado = (texto: string) => { setNuevo(false); setEditar(undefined); setVista("pedidos"); setHecho({ texto }); };
@@ -102,7 +102,7 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
             <div className="pedido-estados">
               <button type="button" className="estado" aria-pressed={p.entregado} disabled={ocupados.includes(p.id)} onClick={() => entregar(p, !p.entregado)}>{p.entregado && <Icono nombre="listo" />}{p.entregado ? "Entregado" : "Entregar"}</button>
               {s > 0 ? <button type="button" className="estado" disabled={ocupados.includes(p.id)} onClick={() => setCobro(p.id)} aria-label={`Cobrar ${pesos(s)} a ${p.name}`}>{pagado ? `Cobrar ${pesos(s)}` : "Cobrar"}</button>
-                : s < 0 ? <button type="button" className="estado" disabled={ocupados.includes(p.id)} onClick={() => cobrar(p, "paidCash")}>Ya le devolví</button>
+                : s < 0 ? <button type="button" className="estado" disabled={ocupados.includes(p.id)} onClick={() => setCobro(p.id)} aria-label={`Devolver ${pesos(-s)} a ${p.name}`}>Devolver</button>
                   : p.total === 0 ? <span className="estado sin-cargo">Sin cargo</span>
                     : <button type="button" className="estado" aria-pressed="true" disabled={ocupados.includes(p.id)} onClick={() => pagar(p, p, { paidCash: 0, paidTransfer: 0 }, "marcado como sin pagar")}><Icono nombre="listo" />Pagó</button>}
             </div>
@@ -123,7 +123,7 @@ export default function Buffet({ inicial }: { inicial: Dia }) {
 
     <Dialogo abierto={nuevo} alCerrar={() => setNuevo(false)} titulo="Nuevo pedido" escribir className="dialogo-pedido">{nuevo && <FormPedido dayId={dia.id} items={items} pedidos={pedidos} alGuardar={guardado} alCancelar={() => setNuevo(false)} alAbrir={(pedido, sumar) => { setNuevo(false); setEditar({ pedido, sumar }); }} />}</Dialogo>
     <Dialogo abierto={!!editar} alCerrar={() => setEditar(undefined)} titulo="Editar pedido" className="dialogo-pedido">{editar && <FormPedido key={editar.pedido.id} dayId={dia.id} items={items} {...editar} alGuardar={guardado} alCancelar={() => setEditar(undefined)} />}</Dialogo>
-    <Dialogo abierto={!!cobro} alCerrar={() => setCobro("")} titulo="Cobrar">{cobro && <Cobrar nombre={cobro.name} monto={saldo(cobro)} alCobrar={medio => cobrar(cobro, medio)} alVolver={() => setCobro("")} />}</Dialogo>
+    <Dialogo abierto={!!cobro} alCerrar={() => setCobro("")} titulo={cobro && saldo(cobro) < 0 ? "Devolver" : "Cobrar"}>{cobro && <Cobrar nombre={cobro.name} monto={saldo(cobro)} alCobrar={medio => cobrar(cobro, medio)} alVolver={() => setCobro("")} />}</Dialogo>
     <Dialogo abierto={!!anular} alCerrar={() => setAnular("")} titulo="Eliminar pedido">{anular && <><h2>¿Eliminar el pedido de {anular.name}?</h2><p>Ya pagó {pesos(anular.paidCash + anular.paidTransfer)}: acordate de devolvérselo.</p>
       <div className="acciones"><button className="btn peligro" onClick={() => alAnular(anular, true)}>Eliminar pedido</button><button className="btn linea" onClick={() => setAnular("")}>Volver</button></div></>}</Dialogo>
     <Dialogo abierto={cerrar} alCerrar={() => setCerrar(false)} titulo="Cerrar el buffet"><h2>¿Cerrar el buffet?</h2>

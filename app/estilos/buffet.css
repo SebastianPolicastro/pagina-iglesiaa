@@ -163,6 +163,7 @@
   .buffet{padding-block:var(--e-4) 7rem}
   .buffet h1{font-size:var(--t-2)}
   .buffet.atendiendo{padding-top:var(--e-3)}
+  .buffet.atendiendo:has(.buffet-aviso){padding-bottom:18rem}   /* al bajar del todo, el aviso flotante no tapa los últimos botones */
   .buffet .tabs{margin-block:var(--e-2) var(--e-4)}
   .buffet h2{font-size:1.5rem}
   body:has(.buffet) .pie{display:none}
@@ -212,3 +213,5 @@
   .cocina-comida>b{font-size:2.25rem}
   .cocina-comida strong{font-size:1.125rem}
 }
+/* En pantallas muy angostas, el botón del aviso va abajo: al lado dejaba el texto en una columna finita */
+@media (max-width:22.5rem){.buffet-aviso:has(.error){flex-wrap:wrap;justify-content:end}}

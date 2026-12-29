@@ -61,10 +61,12 @@ function leer(tipo: string, f: FormData) {
   if (tipo === "evento") { const r = eventSchema.safeParse(datos); return r.success ? { tipo: "evento" as const, data: { title: r.data.title, note: r.data.body, start: r.data.start, end: r.data.end, place: r.data.place || null } } : null; }
   return null;
 }
+// Por qué no pasó la validación, para decirlo en el aviso. Las fechas del formulario se pueden comparar como texto.
+const motivo = (tipo: string, f: FormData) => { const inicio = txt(f, "start"), fin = txt(f, "end"); return tipo === "evento" && inicio && fin && fin <= inicio ? "fin" : "datos"; };
 export async function guardar(f: FormData) {
   const actorId = await requireAdmin();
   const nuevo = leer(txt(f, "tipo"), f);
-  if (!nuevo) redirect(con(regreso(f), "error", "datos"));
+  if (!nuevo) redirect(con(regreso(f), "error", motivo(txt(f, "tipo"), f)));
   await db.$transaction(async (tx) => {
     const { id } = nuevo.tipo === "anuncio" ? await tx.post.create({ data: nuevo.data }) : await tx.event.create({ data: nuevo.data });
     await anotar(tx, actorId, "create", nuevo.tipo, [id]);
@@ -85,7 +87,7 @@ export async function actualizar(f: FormData) {
     guardarCambios = tx => tx.material.update({ where, data: { title, area: area as Area, ...examenes, description: description || null } });
   } else {
     const r = leer(tipo, f);
-    if (!r) redirect(con(editar, "error", "datos"));
+    if (!r) redirect(con(editar, "error", motivo(tipo, f)));
     guardarCambios = tx => r.tipo === "anuncio" ? tx.post.update({ where, data: r.data }) : tx.event.update({ where, data: r.data });
   }
   let existe = true;

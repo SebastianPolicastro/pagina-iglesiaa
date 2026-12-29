@@ -10,12 +10,12 @@
 .tabs a{display:flex;align-items:center;min-height:3.25rem;padding-inline:clamp(.75rem,3vw,1.5rem);text-decoration:none}
 .tabs a:hover{background:var(--niebla)}
 .tabs a[aria-current]{box-shadow:inset 0 -4px 0 var(--acento);font-weight:700}
-.panel-cuerpo{display:grid;gap:var(--e-6)}
+.panel-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-6)}
 .panel-form{padding:clamp(1.25rem,3vw,2rem);background:var(--niebla)}
 .panel-lista{min-width:0}
 .panel-buscar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--e-3)}
 .panel-buscar form{display:flex;flex:1 1 18rem;max-width:26rem;gap:var(--e-1)}
-.panel-buscar input:not([type=hidden]){min-height:2.75rem;padding-block:.4rem}
+.panel-buscar input:not([type=hidden]){min-width:0;min-height:2.75rem;padding-block:.4rem}
 .filtros{display:flex;flex-wrap:wrap;gap:0 var(--e-4);margin-top:var(--e-3)}
 .filtros a{display:flex;align-items:center;min-height:2.75rem;text-decoration:none;color:var(--gris)}
 .filtros .firme{justify-items:start}
