@@ -94,7 +94,6 @@
   .generales h2{font-size:var(--t-2)}.generales .hora{font-size:var(--t-portada)}
   .generales section{padding-block:var(--e-7)}
   .generales section:first-child{padding-left:max(var(--margen),50vw - var(--ancho)/2);clip-path:polygon(0 0,100% 2.5rem,100% calc(100% - 2.5rem),0 100%)}
-  .generales section:first-child::after{content:"";position:absolute;right:1.25rem;top:56%;width:1rem;height:1rem;border-radius:50%;background:var(--negro)}
   .generales section+section{padding-left:var(--e-6)}
 }
 @media (min-width:40rem) and (max-width:59.99rem){.resto>:last-child{grid-column:1/-1}.resto dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--e-6)}}
