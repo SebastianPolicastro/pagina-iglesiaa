@@ -54,10 +54,16 @@
 .cocina{display:grid;gap:var(--e-3)}
 .cocina-lista{display:grid;gap:var(--e-3);align-items:start}
 .cocina-lista>li{border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden}
-.cocina-comida{display:flex;align-items:center;gap:var(--e-3);min-height:4.25rem;padding:.5rem var(--e-3);background:var(--luz-suave)}
-.cocina-comida>b{min-width:1.2em;font:var(--cartel);font-size:3rem;line-height:1;font-variant-numeric:lining-nums tabular-nums}
-.cocina-comida h3{flex:1;min-width:0;font:700 1.25rem/1.25 var(--textos);letter-spacing:0;overflow-wrap:anywhere}
-.cocina-comida .btn{flex:none;margin-right:-.75rem}
+.cocina-total{display:grid;gap:.35rem;padding:.85rem 1rem;border-radius:var(--radio);background:var(--luz-suave)}
+.cocina-total h3{font:600 var(--t-chico)/1.3 var(--textos);letter-spacing:0;color:var(--gris)}
+.cocina-total ul{display:flex;flex-wrap:wrap;gap:.1rem var(--e-4);font-size:1.125rem;line-height:1.3}
+.cocina-total b{font:var(--cartel);font-size:2rem;line-height:1.15;font-variant-numeric:lining-nums tabular-nums}
+.cocina-pedido{display:flex;align-items:center;justify-content:space-between;gap:var(--e-3);min-height:4rem;padding:.5rem var(--e-3)}
+.cocina-pedido h3{min-width:0;font-size:1.375rem;overflow-wrap:anywhere}
+.cocina-pedido h3 span{margin-right:.2em;color:var(--gris);font-weight:400}
+.cocina-pedido .estado{flex:none;padding-inline:1rem}
+.estado.lleno{border-color:var(--negro);background:var(--negro);color:var(--marfil)}
+.cocina-lista .pedido-nota{margin:0 var(--e-3) var(--e-2)}
 .cocina-detalle>li{display:grid;grid-template-columns:minmax(0,1fr) 6rem;align-items:center;gap:var(--e-2);padding:.5rem var(--e-3);border-top:1px solid var(--linea)}
 .cocina-detalle p{display:flex;align-items:baseline;gap:.6rem;line-height:1.4}
 .cocina-detalle p>b{min-width:1.1em;font-size:1.25rem;line-height:1.2;font-variant-numeric:tabular-nums}
@@ -201,10 +207,8 @@
 @media (min-width:70rem){:is(.pedidos,.cocina-lista){--col:3}}
 
 @media (max-width:22.99rem){
-  .cocina-comida{gap:.6rem;padding-inline:.75rem}
   .cocina-detalle>li{grid-template-columns:minmax(0,1fr) 5rem;padding-inline:.75rem}
-  .cocina-comida>b{font-size:2.25rem}
-  .cocina-comida h3{font-size:1.125rem}
+  .cocina-pedido{padding-inline:.75rem}
 }
 /* En pantallas muy angostas, el botón del aviso va abajo: al lado dejaba el texto en una columna finita */
 @media (max-width:22.5rem){.buffet-aviso:has(.error){flex-wrap:wrap;justify-content:end}}
