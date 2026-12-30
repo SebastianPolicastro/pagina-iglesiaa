@@ -41,6 +41,8 @@ export const activeSessions = () => db.authSession.findMany({ where: { revokedAt
 export const isAdmin = async () => !!(await tiene("admin"));
 // Quién está en Gestión, o null. Para acciones que avisan en la pantalla en vez de mandar al ingreso y perder lo cargado.
 export const adminActual = () => tiene("admin");
+// De qué buffet es ayudante, o null. No alcanza para dejar pasar: hay que ver que siga abierto (ver lib/buffet-acceso).
+export const ayudanteActual = () => tiene("buffet");
 // Corta si no hay sesión de Gestión. Devuelve quién es, para el registro de cambios.
 export async function requireAdmin() { return (await tiene("admin")) ?? redirect("/admin/login"); }
 export async function requireArea(area: string) { if (area === "LIDERES" && !(await tiene("lider")) && !(await isAdmin())) redirect("/lideres"); }

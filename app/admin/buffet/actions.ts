@@ -2,8 +2,9 @@
 import { revalidatePath } from "next/cache";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { adminActual } from "@/lib/auth";
-import { alimentoSchema, llano, mismosRenglones, pagoSchema, pedidoSchema, totalDe } from "@/lib/buffet.mjs";
+import { login } from "@/lib/auth";
+import { buffetDelCodigo, quienAtiende } from "@/lib/buffet-acceso";
+import { alimentoSchema, desdeCuandoReabrir, llano, mismosRenglones, pagoSchema, pedidoSchema, totalDe } from "@/lib/buffet.mjs";
 import { cocinaSchema } from "@/lib/cocina.mjs";
 
 export type Resultado = { error?: string };
@@ -17,22 +18,27 @@ const codigo = (e: unknown) => e instanceof Prisma.PrismaClientKnownRequestError
 const anotar = (tx: Tx, actorId: string, action: string, entity: string, entityId: string) => tx.auditLog.create({ data: { actorId, action, entity, entityId } });
 
 // Las acciones devuelven el error en lugar de cambiar de página: así no se pierde un pedido a medio cargar.
-async function hacer(accion: (actorId: string) => Promise<unknown>): Promise<Resultado> {
-  const actorId = await adminActual();
-  if (!actorId) return { error: "Se cerró tu sesión. Ingresá a Gestión en otra pestaña y volvé a intentar acá." };
-  try { await accion(actorId); }
+// `atender` es para todo el que atiende. `administrar`, solo para Gestión: abrir, cerrar, y poner comidas y precios.
+const refrescar = () => { revalidatePath("/admin/buffet"); revalidatePath("/buffet"); };
+async function hacer(soloGestion: boolean, accion: (actorId: string) => Promise<unknown>): Promise<Resultado> {
+  const quien = await quienAtiende();
+  if (!quien) return { error: "Se cerró tu sesión. Volvé a entrar en otra pestaña y probá de nuevo acá." };
+  if (soloGestion && !quien.admin) return { error: "Eso lo puede hacer solo quien está a cargo del buffet." };
+  try { await accion(quien.id); }
   catch (e) {
     if (!(e instanceof Motivo)) { console.error("Falló una acción del buffet", e); return { error: "No se pudo guardar. Probá de nuevo." }; }
-    revalidatePath("/admin/buffet");
+    refrescar();
     return { error: e.message };
   }
-  revalidatePath("/admin/buffet");
+  refrescar();
   return {};
 }
+const atender = (accion: (actorId: string) => Promise<unknown>) => hacer(false, accion);
+const administrar = (accion: (actorId: string) => Promise<unknown>) => hacer(true, accion);
 const validar = (...ids: string[]) => { if (!ids.every(id => typeof id === "string" && ID.test(id))) throw new Motivo(NO_ESTA); };
 
 export async function abrirBuffet(copiarMenu: boolean) {
-  return hacer(async actorId => {
+  return administrar(async actorId => {
     const anterior = copiarMenu ? await db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { items: { orderBy: { position: "asc" }, select: { name: true, price: true } } } }) : null;
     try {
       await db.$transaction(async tx => {
@@ -44,7 +50,7 @@ export async function abrirBuffet(copiarMenu: boolean) {
   });
 }
 export async function cerrarBuffet(id: string) {
-  return hacer(async actorId => {
+  return administrar(async actorId => {
     validar(id);
     await db.$transaction(async tx => {
       const { count } = await tx.buffetDay.updateMany({ where: { id, open: true }, data: { open: null, closedAt: new Date() } });
@@ -53,12 +59,13 @@ export async function cerrarBuffet(id: string) {
   });
 }
 export async function reabrirBuffet(id: string) {
-  return hacer(async actorId => {
+  return administrar(async actorId => {
     validar(id);
     try {
       await db.$transaction(async tx => {
-        const { count } = await tx.buffetDay.updateMany({ where: { id, open: null }, data: { open: true, closedAt: null } });
-        if (count) await anotar(tx, actorId, "reopen", "buffet", id);
+        const { count } = await tx.buffetDay.updateMany({ where: { id, open: null, closedAt: { gt: desdeCuandoReabrir() } }, data: { open: true, closedAt: null } });
+        if (!count) throw new Motivo(NO_ESTA);
+        await anotar(tx, actorId, "reopen", "buffet", id);
       });
     } catch (e) { if (codigo(e) === "P2002") throw new Motivo("Hay otro buffet abierto. Cerralo primero."); throw e; }
   });
@@ -74,7 +81,7 @@ const trabarPedido = async (tx: Tx, id: string) => {
 };
 // Sin `id` agrega un alimento; con `id` lo cambia. Los pedidos ya tomados conservan su precio.
 export async function guardarAlimento(dayId: string, id: string | null, name: string, price: string) {
-  return hacer(async () => {
+  return administrar(async () => {
     validar(dayId, ...(id ? [id] : []));
     const r = alimentoSchema.safeParse({ name, price });
     if (!r.success) throw new Motivo("Escribí el nombre y el precio en pesos, sin centavos. Por ejemplo, 3500.");
@@ -88,13 +95,13 @@ export async function guardarAlimento(dayId: string, id: string | null, name: st
   });
 }
 export async function marcarDisponible(dayId: string, id: string, available: boolean) {
-  return hacer(async () => {
+  return atender(async () => {
     validar(dayId, id);
     await db.$transaction(async tx => { await trabar(tx, dayId); await tx.buffetItem.updateMany({ where: { id, dayId }, data: { available: available === true } }); });
   });
 }
 export async function quitarAlimento(dayId: string, id: string) {
-  return hacer(async () => {
+  return administrar(async () => {
     validar(dayId, id);
     await db.$transaction(async tx => {
       await trabar(tx, dayId);   // así nadie lo pide justo mientras se quita
@@ -106,7 +113,7 @@ export async function quitarAlimento(dayId: string, id: string) {
 
 // Crea el pedido, o lo cambia si ya existe. El código lo arma el teléfono: si la señal se corta y se reintenta, no queda duplicado.
 export async function guardarPedido(datos: unknown) {
-  return hacer(async () => {
+  return atender(async () => {
     const r = pedidoSchema.safeParse(datos);
     if (!r.success) throw new Motivo("Poné un nombre y elegí al menos un alimento.");
     const { id, dayId, name, note, pago, lines, antes: visto } = r.data;
@@ -142,7 +149,7 @@ export async function guardarPedido(datos: unknown) {
   });
 }
 export async function marcarEntregado(id: string, entregado: boolean) {
-  return hacer(async () => {
+  return atender(async () => {
     validar(id);
     await db.$transaction(async tx => {
       await trabarPedido(tx, id);
@@ -154,7 +161,7 @@ export async function marcarEntregado(id: string, entregado: boolean) {
 // Un renglón, un pedido entero o todas las hamburguesas: es la misma acción, y se guarda todo o nada.
 // Solo cambia lo que sigue como se veía en la pantalla. Si dos personas tocan lo mismo a la vez, la segunda no lo cuenta de nuevo.
 export async function marcarCocina(dayId: string, cambios: unknown) {
-  return hacer(async () => {
+  return atender(async () => {
     validar(dayId);
     const r = cocinaSchema.safeParse(cambios);
     if (!r.success) throw new Motivo(NO_ESTA);
@@ -173,7 +180,7 @@ export async function marcarCocina(dayId: string, cambios: unknown) {
 }
 // Solo cambia el pago si nadie lo tocó desde que se mostró: dos personas cobrando a la vez no lo cuentan dos veces.
 export async function marcarPago(datos: unknown) {
-  return hacer(async () => {
+  return atender(async actorId => {
     const r = pagoSchema.safeParse(datos);
     if (!r.success) throw new Motivo(NO_ESTA);
     const { id, total, antes, ahora } = r.data;
@@ -181,11 +188,13 @@ export async function marcarPago(datos: unknown) {
       await trabarPedido(tx, id);
       const { count } = await tx.buffetOrder.updateMany({ where: { id, total, ...antes, cancelledAt: null }, data: ahora });
       if (!count) throw new Motivo("Otra persona cambió este pedido recién. Fijate cómo quedó.");
+      // Si baja lo cobrado (se devolvió plata o se quitó un pago), queda en el registro quién y cuándo.
+      if (ahora.paidCash + ahora.paidTransfer < antes.paidCash + antes.paidTransfer) await anotar(tx, actorId, "refund", "pedido", id);
     });
   });
 }
 export async function anularPedido(id: string, anular: boolean) {
-  return hacer(async actorId => {
+  return atender(async actorId => {
     validar(id);
     await db.$transaction(async tx => {
       await trabarPedido(tx, id);
@@ -193,4 +202,12 @@ export async function anularPedido(id: string, anular: boolean) {
       if (count) await anotar(tx, actorId, anular ? "cancel" : "restore", "pedido", id);
     });
   });
+}
+
+// Entra como ayudante con el código que muestra quien está a cargo. No hay nada que adivinar: el código lleva una firma del sitio.
+export async function entrarComoAyudante(codigo: unknown): Promise<Resultado> {
+  const dayId = await buffetDelCodigo(codigo);
+  if (!dayId) return { error: "Este código ya no sirve. Pedile uno nuevo a quien está a cargo del buffet." };
+  await login(dayId, "buffet");
+  return {};
 }

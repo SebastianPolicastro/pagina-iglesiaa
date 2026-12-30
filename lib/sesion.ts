@@ -1,7 +1,8 @@
 import { jwtVerify } from "jose";
 import { db } from "@/lib/db";
 
-export type Rol = "admin" | "lider";
+// "buffet": quien ayuda en el buffet. Su sesión es de un solo día de buffet (ver lib/buffet-acceso).
+export type Rol = "admin" | "lider" | "buffet";
 export function key() {
   const s = process.env.AUTH_SECRET;
   if (!s || s.length < 32) throw new Error("Falta AUTH_SECRET (32+ caracteres)");

@@ -1,11 +1,15 @@
 import { db } from "@/lib/db";
 import { fechaBreve } from "@/lib/fechas";
 import { activeSessions } from "@/lib/auth";
+import { AYUDANTE } from "@/lib/buffet-acceso";
 import { revocarSesion } from "./actions";
 import BotonEnviar from "../ui/BotonEnviar";
 
-const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró", restore: "Recuperó", enable: "Activó", disable: "Desactivó", open: "Abrió", close: "Cerró", reopen: "Reabrió", cancel: "Eliminó" };
+const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró", restore: "Recuperó", enable: "Activó", disable: "Desactivó", open: "Abrió", close: "Cerró", reopen: "Reabrió", cancel: "Eliminó", refund: "Devolvió o quitó un pago de" };
 const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", session: "una sesión", verificacion: "la verificación en dos pasos", buffet: "el buffet", pedido: "un pedido del buffet" };
+
+// La clave de líderes y el código del buffet los usan varias personas: no se sabe quién es cada una.
+const COMPARTIDOS: Record<string, [string, string]> = { lider: ["Líderes", "Acceso con clave compartida"], buffet: ["Ayudante del buffet", "Entró con el código"] };
 
 // Sesiones abiertas y últimos cambios. Muestra emails y títulos en lugar de códigos internos cuando existen.
 export default async function Registro() {
@@ -16,21 +20,22 @@ export default async function Registro() {
     db.material.findMany(donde), db.post.findMany(donde), db.event.findMany(donde),
   ]);
   const email = new Map(admins.map(a => [a.id, a.email])), titulo = new Map(contenidos.flat().map(c => [c.id, c.title]));
+  const quien = (s: { role: string; subject: string }) => COMPARTIDOS[s.role]?.[0] ?? email.get(s.subject) ?? s.subject;
   return <div className="panel-registro">
     <section><h2>Sesiones activas</h2>
       <p className="registro-seguridad">Protegé tu ingreso con un código del teléfono: <a href="/admin/verificacion">verificación en dos pasos</a>.</p>
       {!sesiones.length && <p>No hay sesiones activas.</p>}
       {sesiones.map(s => <form className="item" action={revocarSesion} key={s.id}>
         <input type="hidden" name="sessionId" value={s.id} />
-        <div className="info"><b>{s.role === "admin" ? email.get(s.subject) ?? s.subject : "Líderes"}</b><small>{s.role === "admin" ? "Administrador" : "Acceso con clave compartida"}</small><small><span className="junto">Desde el {fechaBreve(s.createdAt)},</span> <span className="junto">vence el {fechaBreve(s.expiresAt)}</span></small></div>
-        <BotonEnviar className="btn linea chico" enviando="Cerrando…" aria-label={`Cerrar la sesión de ${s.role === "admin" ? email.get(s.subject) ?? s.subject : "Líderes"}`}>Cerrar</BotonEnviar>
+        <div className="info"><b>{quien(s)}</b><small>{COMPARTIDOS[s.role]?.[1] ?? "Administrador"}</small><small><span className="junto">Desde el {fechaBreve(s.createdAt)},</span> <span className="junto">vence el {fechaBreve(s.expiresAt)}</span></small></div>
+        <BotonEnviar className="btn linea chico" enviando="Cerrando…" aria-label={`Cerrar la sesión de ${quien(s)}`}>Cerrar</BotonEnviar>
       </form>)}
     </section>
     <section><h2>Actividad reciente</h2>
       {!cambios.length && <p>Todavía no hay actividad registrada.</p>}
       {cambios.map(c => <div className="item" key={c.id} title={`Código ${c.entityId}`}>
         <div className="info"><b>{ACCIONES[c.action] ?? c.action} {ENTIDADES[c.entity] ?? c.entity}{titulo.has(c.entityId) && `: ${titulo.get(c.entityId)}`}</b>
-          <small>{email.get(c.actorId) ?? c.actorId}, {fechaBreve(c.createdAt)}</small></div>
+          <small>{email.get(c.actorId) ?? (c.actorId === AYUDANTE ? "Un ayudante del buffet" : c.actorId)}, {fechaBreve(c.createdAt)}</small></div>
       </div>)}
     </section>
   </div>;

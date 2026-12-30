@@ -3,6 +3,7 @@
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
 import { PrismaClient } from "@prisma/client";
+import { SignJWT } from "jose";
 import { codigoDe } from "../../lib/totp.mjs";
 
 const { SITIO = "http://localhost:3000", DATABASE_URL = "", LIDERES_CLAVE = "", ADMIN_EMAIL = "", ADMIN_CLAVE = "" } = process.env;
@@ -214,6 +215,28 @@ test("lo que se publica, se cambia o se elimina en Gestión se ve en el sitio en
   await ver("/anuncios");
   await p.enviar("/admin?tab=anuncios", "tipo", { title: `${marca} aviso`, body: "x" });
   assert.match(await ver("/anuncios"), new RegExp(`${marca} aviso`));
+});
+
+test("quien ayuda en el buffet entra solo al buffet, y deja de entrar cuando se cierra", async () => {
+  await db.buffetDay.updateMany({ where: { open: true }, data: { open: null, closedAt: new Date() } });
+  const dia = await db.buffetDay.create({ data: { open: true } }), p = persona(), jti = `${marca}-ayuda`;
+  buffets.push(dia);
+  await db.authSession.create({ data: { id: jti, subject: dia.id, role: "buffet", expiresAt: new Date(Date.now() + 36e5) } });
+  const token = await new SignJWT({ role: "buffet" }).setProtectedHeader({ alg: "HS256" }).setJti(jti).setSubject(dia.id).setExpirationTime("1h").sign(new TextEncoder().encode(process.env.AUTH_SECRET));
+  p.cookies.set("buffet", token);
+  assert.equal((await p.ir("/admin/buffet/datos")).status, 200);
+  const pagina = await (await p.ir("/buffet")).text();
+  assert.match(pagina, /Nuevo pedido|Falta cargar las comidas/);
+  assert.doesNotMatch(pagina, /Cuentas|Sumar ayudantes|Volver a Gestión/);
+  // Ni con la cookie en el lugar de la de Gestión o la de líderes se abre otra cosa
+  for (const nombre of ["admin", "lider"]) p.cookies.set(nombre, token);
+  for (const ruta of ["/admin", "/admin/buffet", "/admin?tab=registro"]) assert.match(destino(await p.ir(ruta)), /\/admin\/login$/, ruta);
+  assert.match(destino(await p.ir("/capacitaciones/lideres")), /\/lideres$/);
+  assert.equal((await p.ir("/api/subir", { method: "POST", body: "{}" })).status, 401);
+  await db.buffetDay.update({ where: { id: dia.id }, data: { open: null, closedAt: new Date() } });
+  assert.equal((await p.ir("/admin/buffet/datos")).status, 401);
+  assert.match(await (await p.ir("/buffet")).text(), /escaneá el código/);
+  await db.authSession.delete({ where: { id: jti } });
 });
 
 // La limpieza corre con el primer ingreso después de arrancar el sitio: hay que probar con el sitio recién iniciado.

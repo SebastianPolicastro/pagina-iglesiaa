@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alimentoSchema, cuentasEnTexto, llano, mismosRenglones, numerar, pedidoSchema, pendiente, pesos, precioSchema, resumen, saldo, totalDe } from "../lib/buffet.mjs";
+import { alimentoSchema, cuentasEnTexto, desdeCuandoReabrir, llano, mismosRenglones, numerar, pedidoSchema, pendiente, pesos, precioSchema, quedoAbierto, resumen, saldo, totalDe } from "../lib/buffet.mjs";
 
 const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity, delivered: 0 });
 const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
@@ -40,12 +40,15 @@ test("el resumen separa efectivo y transferencia, y no cuenta los anulados", () 
     pedido([linea("empanada", 1000, 50)], { anulado: true, paidCash: 50000 }),
   ]);
   assert.deepEqual([r.pedidos, r.vendido, r.efectivo, r.transferencia, r.porCobrar, r.aDevolver], [3, 8000, 6500, 1000, 1000, 500]);
-  assert.deepEqual(r.alimentos.map((a) => [a.name, a.vendidos, a.faltan, a.importe]), [["empanada", 5, 2, 5000], ["gaseosa", 2, 1, 3000]]);
+  assert.deepEqual(r.alimentos.map((a) => [a.name, a.vendidos, a.importe]), [["empanada", 5, 5000], ["gaseosa", 2, 3000]]);
 });
 
-test("si se suma algo a un pedido ya entregado, falta entregar solo lo nuevo", () => {
-  const r = resumen([pedido([{ ...linea("hamburguesa", 4500, 3), delivered: 2 }, { ...linea("gaseosa", 1500, 1), delivered: 1 }, linea("cafe", 1000, 1)])]);
-  assert.deepEqual(r.alimentos.filter((a) => a.faltan).map((a) => [a.name, a.faltan]), [["hamburguesa", 1], ["cafe", 1]]);
+test("un buffet que pasa la medianoche no figura como abierto de otro día, y se puede reabrir", () => {
+  const abierto = new Date("2026-12-26T23:00:00-03:00"), a = (t) => new Date(t).getTime();
+  assert.equal(quedoAbierto(abierto, a("2026-12-27T00:30:00-03:00")), false);
+  assert.equal(quedoAbierto(abierto, a("2026-12-27T19:00:00-03:00")), true);
+  assert.ok(new Date("2026-12-27T00:10:00-03:00") > desdeCuandoReabrir(a("2026-12-27T00:15:00-03:00")));
+  assert.ok(new Date("2026-12-27T00:10:00-03:00") < desdeCuandoReabrir(a("2026-12-27T19:00:00-03:00")));
 });
 
 test("las cuentas para compartir dicen quién debe y no cuentan los anulados", () => {

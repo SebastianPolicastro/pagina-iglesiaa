@@ -32,6 +32,7 @@ export default function FormPedido({ dayId, items, pedido, sumar, pedidos = [], 
     for (const [k, n] of Object.entries(sumar?.notas ?? {})) if (n) t[k] = t[k] ? `${t[k]}, ${n}`.slice(0, 200) : n;
     return t;
   });
+  const [conNota] = useState(!!note);
   const { guardando, error, hacer } = useAccion();
   useEffect(() => { if (!pedido) anotar(clave, name.trim() || Object.values(cantidades).some(Boolean) ? { id, name, note, pago, cantidades, notas } : null); }, [pedido, clave, id, name, note, pago, cantidades, notas]);
   const yaTiene = llano(name) && !guardando ? pedidos.find(p => !p.anulado && p.id !== id && llano(p.name) === llano(name)) : undefined;
@@ -66,7 +67,8 @@ export default function FormPedido({ dayId, items, pedido, sumar, pedidos = [], 
             : <input className="elegir-nota" value={notas[i.id]} onChange={e => anotarEn(i.id, e.target.value)} maxLength={200} placeholder={n > 1 ? "Ejemplo: una sin cebolla" : "Ejemplo: sin cebolla"} aria-label={`Aclaración para ${i.name}`} autoComplete="off" enterKeyHint="done" autoFocus={!notas[i.id]} />)}
         </li>;
       })}</ul>
-      <div className="campo"><label htmlFor={`${id}-nota`}>Algo para todo el pedido (opcional)</label><input id={`${id}-nota`} value={note} onChange={e => setNote(e.target.value)} maxLength={200} placeholder="Para llevar" autoComplete="off" enterKeyHint="done" /></div>
+      {/* La aclaración va en cada comida. Esta queda solo para los pedidos que ya la tenían, así no se pierde. */}
+      {conNota && <div className="campo"><label htmlFor={`${id}-nota`}>Algo para todo el pedido (opcional)</label><input id={`${id}-nota`} value={note} onChange={e => setNote(e.target.value)} maxLength={200} autoComplete="off" enterKeyHint="done" /></div>}
       {!pedido && <fieldset className="opciones"><legend>¿Ya pagó?</legend>{PAGOS.map(([v, n]) => <label key={v}><input type="radio" name={`${id}-pago`} checked={pago === v} onChange={() => setPago(v)} />{n}</label>)}</fieldset>}
     </div>
     <div className="pedido-form-pie">
