@@ -386,8 +386,8 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 
 /* Un versículo: cierra la página, nunca la abre. Primero va lo que la persona vino a buscar */
 .cita{margin:0}
-.cita p{font-size:var(--t-base);font-weight:700;line-height:1.45;text-wrap:balance}
-.cita footer{margin-top:.25rem;font-size:var(--t-chico);color:var(--gris)}
+.cita p{font-size:var(--t-medio);font-weight:700;line-height:1.4;text-wrap:balance}
+.cita footer{margin-top:.25rem;font-size:var(--t-base);color:var(--gris)}
 
 .cita.cierre{padding:var(--e-5) var(--margen) var(--e-6);text-align:center}
 .cita.cierre p{margin:0;max-width:none;color:var(--negro)}
