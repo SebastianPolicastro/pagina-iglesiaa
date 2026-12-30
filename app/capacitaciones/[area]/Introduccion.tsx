@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 // El video de bienvenida, con portada propia: los controles del navegador recién aparecen al reproducir, y al terminar vuelve la portada.
-// Hasta entonces solo se baja la imagen (preload="none"). Para cambiarlo: reemplazar public/videos/introduccion.mp4, sus subtítulos en introduccion.vtt y, si hace falta, su portada, public/videos/portada-biblia.webp, en proporción 16:9.
+// Hasta entonces solo se baja la imagen (preload="none"). Para cambiarlo: reemplazar public/videos/introduccion.mp4 y, si hace falta, su portada, public/videos/portada-biblia.webp, en proporción 16:9.
 export default function Introduccion({ titulo }: { titulo: string }) {
   const video = useRef<HTMLVideoElement>(null), boton = useRef<HTMLButtonElement>(null);
   const [visto, setVisto] = useState(false);
@@ -25,7 +25,6 @@ export default function Introduccion({ titulo }: { titulo: string }) {
   return <div className="introduccion">
     <video ref={video} controls playsInline preload="none" width={1024} height={576} poster="/videos/portada-biblia.webp" aria-label={titulo} onEnded={terminar}>
       <source src="/videos/introduccion.mp4" type="video/mp4" />
-      <track kind="captions" srcLang="es-AR" label="Español" src="/videos/introduccion.vtt" default />
       <a href="/videos/introduccion.mp4">Ver el video de introducción</a>
     </video>
     <button ref={boton} className="portada-video" type="button" hidden={visto} onClick={reproducir}>

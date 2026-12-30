@@ -386,7 +386,7 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 
 /* Un versículo: cierra la página, nunca la abre. Primero va lo que la persona vino a buscar */
 .cita{margin:0}
-.cita p{font-size:var(--t-base);font-weight:500;line-height:1.45;text-wrap:balance}
+.cita p{font-size:var(--t-base);font-weight:700;line-height:1.45;text-wrap:balance}
 .cita footer{margin-top:.25rem;font-size:var(--t-chico);color:var(--gris)}
 
 .cita.cierre{padding:var(--e-5) var(--margen) var(--e-6);text-align:center}
@@ -408,6 +408,9 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
   .con-arco .bajada{max-width:calc(100% - min(9rem,34.5vw) - var(--e-3))}
 }
 @media (min-width:40rem){.con-arco .vitral{--a:clamp(11rem,18vw,15rem)}.encabezado.con-arco{padding-top:var(--e-6)}}
+
+/* Con un solo anuncio, el fondo de la cabecera llega hasta el pie */
+main:has(>.con-anuncio:last-child){background:var(--niebla)}
 
 /* Un área sin material, o Anuncios sin publicaciones: en computadora, el estado de un lado y qué se puede hacer del otro */
 .sin-material .vacio{max-width:none;padding-top:var(--e-4);border-top:2px solid var(--negro)}

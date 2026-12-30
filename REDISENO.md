@@ -12,7 +12,7 @@ La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa 
 **Cristo es el centro.** Lo dicen la cruz de la puerta, los vitrales y los versículos, sin recargar. Después viene la comunidad y, en chico, las personas.
 - Los vitrales (`app/ui/Vitral.tsx`) son la decoración de las páginas interiores: dibujos chicos, de línea fina, con el arco, el escalón y los colores del logotipo. Hablan siempre de Cristo: la Santa Cena (la cruz y el pan partido; nunca una hostia, un cáliz ni nada que parezca católico: la iglesia es evangélica) en Horarios, la tumba abierta en Anuncios, el fuego en Encuentristas, la paloma sobre el agua en Bautizantes y la Biblia en el video de introducción. Uno por página como mucho. En Inicio ya está la puerta con su cruz, y Calendario va sin dibujo porque es para consultar rápido.
 - No hay fotos: se probaron y no combinaban con el dibujo del sitio. Si alguna vez vuelven, la pastora y los líderes van sirviendo o en tamaño chico, nunca como imagen principal.
-- Los versículos (`app/ui/Cita.tsx`) van siempre con su cita y salen de la Reina-Valera 1909. Son una frase chica, sin franjas ni adornos, y cierran la página: arriba va siempre lo que la persona vino a buscar.
+- Los versículos (`app/ui/Cita.tsx`) van siempre con su cita y salen de la Reina-Valera 1909. Son una frase chica en negrita, sin franjas ni adornos, y cierran la página: arriba va siempre lo que la persona vino a buscar.
 
 - **Inicio:** corto a propósito. Bienvenida, en quién creemos, lema, los días de reunión con la próxima reunión especial y, al final, un versículo chico. "Nuestra esperanza" y el lema van siempre, centrados en todos los tamaños.
 - **Horarios:** una puerta que se abre. El miércoles es la hoja y el sábado, la luz de atrás.
@@ -47,7 +47,7 @@ Todos están en `app/estilos/tokens.css`, con su uso al lado. Los principales:
 - Textos de la iglesia, lema, dirección y redes: `lib/sitio.ts`.
 - Días y horarios de reunión: `lib/horarios.ts`.
 - Anuncios, encuentros y materiales: desde Gestión.
-- Video de introducción de Miembros y Líderes: `public/videos`. Su portada: `public/videos/portada-biblia.webp`. Sus subtítulos: `public/videos/introduccion.vtt`.
+- Video de introducción de Miembros y Líderes: `public/videos`. Su portada: `public/videos/portada-biblia.webp`.
 - Colores, letra y espacios: `app/estilos/tokens.css`.
 
 ## Pendiente
