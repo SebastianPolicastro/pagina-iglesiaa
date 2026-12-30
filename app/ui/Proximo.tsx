@@ -15,7 +15,7 @@ export default async function Proximo() {
   const semana = parte(e.start, { weekday: "long" });
   const nombre = cuando === dia(ahora) ? "Hoy" : cuando === manana ? "Mañana" : semana[0].toUpperCase() + semana.slice(1);
   return <Link className="proximo-inicio" href={enlaceEncuentro(e)} prefetch={false}>
-    <span>Próxima fecha especial</span>
+    <span>Próxima reunión especial</span>
     <h3>{e.title}</h3>
     <time dateTime={e.start.toISOString()}>{nombre} {Number(cuando.slice(8))} de {parte(e.start, { month: "long" })}, {hora(e.start)}&nbsp;hs<Icono nombre="siguiente" /></time>
   </Link>;

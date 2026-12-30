@@ -10,12 +10,13 @@ function Rayos({ y, colores }: { y: number; colores: string[] }) {
 
 const ala = <><path fill={M} d="M162 196C128 186 84 160 46 104c-8 44 4 74 24 94-8 2-12 2-16 0 8 26 30 42 50 42-6 6-12 8-18 8 18 18 48 20 76 2z" /><path fill="none" d="M70 198c22 14 48 16 70 10M104 240c16 0 30-4 42-12" /></>;
 
+const mitadDelPan = <><path fill={A} d="M0-58C-40-72-96-62-122-26-142 4-132 44-98 52-64 60-30 56 0 56l-10-22 14-22-16-22L2-34z" />
+  <path fill={M} d="M0-58C16-56 26-34 26 0S16 54 0 56l-10-22 14-22-16-22L2-34zM-104 6q-2-34 20-52q10 26-6 58q-8 4-14-6zM-62 8q-2-38 18-58q12 28-2 62q-8 4-16-4z" /></>;
+
 const MOTIVOS = {
-  cena: <><Rayos y={150} colores={[S, L]} /><circle cx={X} cy="190" r="112" fill={M} /><path fill={N} d="M-10 446h361v80H-10z" />
-    <path fill={A} d="M100 128h141c0 62-26 92-56 100v70c0 14 28 18 36 40H120c8-22 36-26 36-40v-70c-30-8-56-38-56-100z" /><path fill={C} d="M100 128h141q0 22-6 40H106q-6-18-6-40z" /><path fill={L} d="M148 228h45v18h-45z" />
-    {/* El pan, partido en dos */}
-    <path fill={C} d="M160 352l-12 22 14 18-12 22 8 32H62c-26 0-40-16-38-40 4-38 62-66 136-54z" /><path fill={C} d="M181 352l-10 24 14 18-12 22 10 30h96c26 0 40-16 38-40-4-38-62-66-136-54z" />
-    <path fill="none" d="M58 392q10-16 28-22M94 386q8-14 24-18M283 392q-10-16-28-22M247 386q-8-14-24-18" /></>,
+  // La cruz y el pan partido. Sin copa, círculos ni nada que parezca una hostia: la iglesia es evangélica
+  cena: <><Rayos y={200} colores={[S, L]} /><path fill={N} d="M161 96h19v44h42v19h-42v112h-19V159h-42v-19h42zM-10 446h361v80H-10z" />
+    <g transform="translate(140.5 388) rotate(7) scale(.92)">{mitadDelPan}</g><g transform="translate(200.5 388) scale(-1 1) rotate(7) scale(.92)">{mitadDelPan}</g></>,
   paloma: <><Rayos y={120} colores={[S, L]} /><circle cx={X} cy="200" r="128" fill={L} />
     {([[372, L], [406, C], [440, A], [474, N]] as const).map(([y, color]) => <path key={y} fill={color} d={`M-20 ${y}${"q24-26 48 0t48 0".repeat(4)}V520H-20z`} />)}
     <path fill={M} d="M146 108q24.5-16 49 0l-13 80h-23zM163 104l5 70M178 104l-5 70" />{ala}<g transform="matrix(-1 0 0 1 341 0)">{ala}</g>
@@ -28,12 +29,6 @@ const MOTIVOS = {
     <path fill={N} d="M84 446V322a62 62 0 0 1 124 0v124z" /><path fill={M} d="M102 446V324a44 44 0 0 1 88 0v122z" /><path fill={L} d="M102 446h88l34 80H58z" />
     <circle cx="258" cy="392" r="62" fill={L} /><path fill="none" d="M222 372q14-24 40-24M286 420q-12 12-30 12" />
     <path fill={N} d="M163 70h15v34h32v15h-32v66h-15v-66h-32v-15h32z" /></>,
-  // La vid y los pámpanos
-  vid: <><Rayos y={210} colores={[S, L]} /><path fill="none" strokeWidth="16" d="M-10 96C60 60 90 128 170 112s100-52 190-24" /><path fill="none" strokeWidth="9" d="M170 112c4 24 0 40 0 66" />
-    <path fill={A} d="M160 128c-30-22-70-22-104 4 10 6 14 12 14 20-12 2-22 10-28 22 16 0 24 6 28 14-6 10-8 20-4 34 40-2 78-34 94-94z" /><path fill="none" d="M156 134q-44 20-82 82M112 164l-36-10M96 184l4 26" />
-    <path fill={A} d="M184 122c30-22 70-22 104 4-10 6-14 12-14 20 12 2 22 10 28 22-16 0-24 6-28 14 6 10 8 20 4 34-40-2-78-34-94-94z" /><path fill="none" d="M188 128q44 20 82 82M232 158l36-10M248 178l-4 26" />
-    {[[104, 236], [148, 226], [193, 226], [237, 236], [126, 276], [170, 268], [215, 276], [148, 316], [193, 316], [126, 318], [215, 318], [170, 356], [148, 360], [193, 360], [170, 400]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="25" fill={C} />)}
-    <path fill={N} d="M-10 462h361v60H-10z" /></>,
 };
 export type Motivo = keyof typeof MOTIVOS;
 

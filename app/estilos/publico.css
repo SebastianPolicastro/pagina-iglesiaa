@@ -33,7 +33,7 @@
 .lema{margin-top:calc(13.17vw*-1);padding-block:calc(13.17vw + var(--e-6)) var(--e-seccion);overflow:hidden}
 .lema p{font:var(--cartel);font-size:var(--t-sub);line-height:1.12;letter-spacing:-.03em;text-align:center;text-wrap:balance}
 .lema span{display:block}
-.lema span:last-child{margin-top:var(--e-1);font-size:var(--t-seccion);white-space:nowrap;line-height:1.05;letter-spacing:-.035em}
+.lema span:last-child{margin-top:var(--e-1);font-size:var(--t-seccion);white-space:nowrap;line-height:1.05;letter-spacing:-.035em;color:var(--acento)}
 @media (max-width:39.99rem){.lema span:first-child{max-width:11em;margin-inline:auto}}   /* corta después de la coma */
 @media (min-width:40rem){
   .lema p{font-size:min(4.4vw,var(--t-sub));white-space:nowrap}
@@ -195,20 +195,10 @@ main:has(.calendario){background:var(--niebla)}
 @media (min-width:60rem){
   .calendario>.in{grid-template:"titulo mes" auto "agenda mes" 1fr/minmax(0,1.3fr) minmax(0,1fr);gap:var(--e-5)}
   .calendario-titulo{grid-area:titulo}.agenda{grid-area:agenda}
-  .calendario-lado{grid-area:mes;align-self:start;position:sticky;top:6rem;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e-5) var(--e-4)}
-  .mes-caja{grid-column:1/-1}
-  .calendario .vitral{--a:7.5rem}
+  .mes-caja{grid-area:mes;align-self:start;position:sticky;top:6rem}
 }
 @media (min-width:60rem) and (max-width:74.99rem){.dias>li{grid-template-columns:minmax(0,1fr);gap:var(--e-2)}.mes-caja{padding:var(--e-3)}.mes-barra h2{font-size:1.35rem}.dias>li .fecha{margin-top:0}}
 @media (min-width:75rem){.calendario>.in{column-gap:var(--e-7)}}
-/* Hasta 960px el costado se reparte: el vitral al lado del título, el mes, los encuentros y el versículo al final */
-@media (max-width:59.99rem){
-  .calendario>.in{grid-template:"titulo arco" auto "mes mes" auto "agenda agenda" auto "cita cita" auto/minmax(0,1fr) auto}
-  .calendario-lado{display:contents}
-  .calendario-titulo{grid-area:titulo;align-self:center}.mes-caja{grid-area:mes}.agenda{grid-area:agenda}
-  .calendario .vitral{--a:clamp(4.5rem,20vw,8rem);grid-area:arco;align-self:end}
-  .calendario .cita{grid-area:cita;text-align:center}
-}
 /* En celular el mes va compacto, para que lo próximo asome en la primera pantalla, y cada día ocupa menos: la fecha a la izquierda y los encuentros al lado */
 @media (max-width:39.99rem){
   .calendario>.in{gap:var(--e-4)}
@@ -394,18 +384,15 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 /* Los vitrales del logotipo (app/ui/Vitral.tsx): la Santa Cena en Horarios, el fuego y la paloma en Capacitaciones */
 .vitral{width:var(--a,min(9rem,34.5vw));height:auto}
 
-/* Un versículo al lado o debajo del título */
+/* Un versículo: cierra la página, nunca la abre. Primero va lo que la persona vino a buscar */
 .cita{margin:0}
-.cita p{font:700 var(--t-medio)/1.3 var(--titulos);letter-spacing:-.022em;text-wrap:balance}
-.cita footer{margin-top:var(--e-1);color:var(--gris)}
-.cita+*{margin-top:var(--e-5)}
-@media (max-width:59.99rem){.encabezado .in:has(.cita){gap:var(--e-5)}}
-@media (min-width:60rem){.encabezado .in:has(.cita){grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}}
+.cita p{font-size:var(--t-base);font-weight:500;line-height:1.45;text-wrap:balance}
+.cita footer{margin-top:.25rem;font-size:var(--t-chico);color:var(--gris)}
 
 .cita.cierre{padding:var(--e-5) var(--margen) var(--e-6);text-align:center}
 .cita.cierre p{margin:0;max-width:none;color:var(--negro)}
 .cita.cierre footer{color:var(--gris)}
-.horarios .cierre{padding-top:0}
+.horarios .cierre,.seccion+.cierre{padding-top:0}
 
 /* En las páginas interiores, el vitral se apoya sobre lo que sigue */
 .encabezado.con-arco{padding-bottom:0}
@@ -422,10 +409,11 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 }
 @media (min-width:40rem){.con-arco .vitral{--a:clamp(11rem,18vw,15rem)}.encabezado.con-arco{padding-top:var(--e-6)}}
 
-/* Un área sin material, o Anuncios sin publicaciones: el versículo de un lado y, del otro, qué se puede hacer mientras tanto */
-.sin-material{display:grid;gap:var(--e-6)}
-.sin-material>*{margin:0;padding-top:var(--e-4);border-top:2px solid var(--negro)}
-.sin-material>.vacio{max-width:none}
-.sin-material .cita p{font-size:var(--t-3);line-height:1.2}
+/* Un área sin material, o Anuncios sin publicaciones: en computadora, el estado de un lado y qué se puede hacer del otro */
+.sin-material .vacio{max-width:none;padding-top:var(--e-4);border-top:2px solid var(--negro)}
 .sin-material .acciones{margin-top:var(--e-2)}
-@media (min-width:60rem){.sin-material{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e-5)}}
+@media (min-width:60rem){
+  .sin-material .vacio{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--e-5)}
+  .sin-material .vacio>:not(.vacio-titulo){grid-column:2}
+  .sin-material .vacio-titulo+*{grid-row:1}
+}

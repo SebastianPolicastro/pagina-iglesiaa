@@ -22,7 +22,7 @@ import Introduccion from "./Introduccion";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ area: string }> };
 const CON_INTRODUCCION: Area[] = ["MIEMBROS", "LIDERES"];
-// Las áreas sin video abren con un vitral y un versículo
+// Las áreas sin video abren con un vitral y cierran con un versículo
 const VITRALES: Partial<Record<Area, { motivo: Motivo; de: string; texto: string }>> = {
   ENCUENTRISTAS: { motivo: "fuego", de: "Jeremías 29:13", texto: "Me buscaréis y hallaréis, porque me buscaréis de todo vuestro corazón." },
   BAUTIZANTES: { motivo: "paloma", de: "2 Corintios 5:17", texto: "Si alguno está en Cristo, nueva criatura es." },
@@ -45,12 +45,11 @@ export default async function Page({ params }: Props) {
     <Encabezado className={conVideo ? "con-video" : vitral ? "con-arco" : ""} titulo={info.nombre} bajada={lista.some(m => examenesDe(m).length) ? "Leé el material y después rendí el examen." : `${info.texto}.`}
       antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}
       pie={clave === "LIDERES" && <form className="cerrar-lideres" action={salirLideres}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form>}>{vitral && <Vitral motivo={vitral.motivo} />}{conVideo && <Introduccion titulo={`Video de introducción a la capacitación de ${info.nombre.toLowerCase()}`} />}</Encabezado>
-    <section className="seccion"><div className={vitral && !lista.length ? "in sin-material" : "in"}>
-      {vitral && <Cita de={vitral.de}>{vitral.texto}</Cita>}
+    <section className="seccion"><div className={lista.length ? "in" : "in sin-material"}>
       {lista.length > 0 && <ul className="materiales">{lista.map(m => <li key={m.id}><Sello id={m.id} /><div className="material-texto"><h2>{m.title} <Leido id={m.id} /></h2>{m.description && <p>{m.description}</p>}</div>
         <Acciones id={m.id} titulo={m.title} examenes={examenesDe(m)} ver={`/capacitaciones/${info.slug}/${m.id}`} /></li>)}</ul>}
       {!lista.length && <Vacio titulo="Todavía no hay material cargado."><p>Si querés saber más, escribinos.</p>
-        <div className="acciones"><a className="btn" href={escribir} target="_blank" rel="noreferrer"><Icono nombre="mensaje" />Escribinos<NuevaPestana /></a>
-          <Link className="btn linea" href="/capacitaciones">Ver las otras capacitaciones</Link></div></Vacio>}
-    </div></section></>;
+        <div className="acciones"><a className="btn" href={escribir} target="_blank" rel="noreferrer"><Icono nombre="mensaje" />Escribinos<NuevaPestana /></a></div><p><Link href="/capacitaciones">Ver las otras capacitaciones</Link></p></Vacio>}
+    </div></section>
+    {vitral && <Cita cierre de={vitral.de}>{vitral.texto}</Cita>}</>;
 }
