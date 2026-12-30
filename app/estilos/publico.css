@@ -69,10 +69,10 @@
 /* En computadora se lee de más lejos: todo Inicio crece junto, el texto también, para que los títulos no queden solos */
 @media (min-width:60rem){
   :is(.portada,.esperanza,.lema,.encuentros){--t-seccion:clamp(3.75rem,1.5rem + 3.75vw,5.5rem);--t-sub:clamp(2.5rem,1.4rem + 2.1vw,3.5rem)}
-  .portada-texto>p,.esperanza p:first-child,.encuentros+.cierre p{font-size:clamp(1.5rem,.95rem + 1vw,1.875rem)}
+  .portada-texto>p,.esperanza p:first-child{font-size:clamp(1.5rem,.95rem + 1vw,1.875rem)}
   .portada-texto>p{max-width:36rem}
   .esperanza-texto{width:min(100%,54rem)}
-  .encuentros :is(dt,time,.proximo-inicio>span,.ver-mas),.encuentros+.cierre footer{font-size:clamp(1.125rem,.8rem + .6vw,1.375rem)}
+  .encuentros :is(dt,time,.proximo-inicio>span,.ver-mas){font-size:clamp(1.125rem,.8rem + .6vw,1.375rem)}
   .proximo-inicio h3{font-size:clamp(1.75rem,1.1rem + 1.25vw,2.25rem)}
 }
 @media (min-width:90rem){.portada h1{font-size:7.5rem}}
