@@ -7,7 +7,6 @@ import Encabezado from "@/app/ui/Encabezado";
 import Fecha from "@/app/ui/Fecha";
 import { Vacio } from "@/app/ui/Mensajes";
 import NuevaPestana from "@/app/ui/NuevaPestana";
-import Vitral from "@/app/ui/Vitral";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Anuncios y novedades de la iglesia", description: "Novedades, avisos y actividades de la iglesia cristiana Una Puerta a la Esperanza, en Boedo, Buenos Aires." };
@@ -23,8 +22,8 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
   // Se pide uno de más para saber si hay otra página.
   const filas = await anuncios((pagina - 1) * POR_PAGINA, POR_PAGINA + 1);
   const [ultimo, ...anteriores] = filas.slice(0, POR_PAGINA), hayMas = filas.length > POR_PAGINA;
-  return <><Encabezado className={ultimo ? "con-anuncio" : "con-arco"} titulo="Anuncios" bajada="Lo que está pasando en nuestra iglesia.">
-      {ultimo ? <Anuncio p={ultimo} /> : <Vitral motivo="tumba" />}</Encabezado>
+  return <><Encabezado className={ultimo ? "con-anuncio" : ""} titulo="Anuncios" bajada="Lo que está pasando en nuestra iglesia.">
+      {ultimo && <Anuncio p={ultimo} />}</Encabezado>
     {anteriores.length > 0 && <section className="in anteriores" aria-label="Anuncios anteriores">{anteriores.map(p => <Anuncio key={p.id} p={p} />)}</section>}
     {(hayMas || pagina > 1) && <nav className="in anuncios-paginas" aria-label="Más anuncios">
       {pagina > 1 && <Link className="btn linea" href={pagina === 2 ? "/anuncios" : `?p=${pagina - 1}`}>Más nuevos</Link>}

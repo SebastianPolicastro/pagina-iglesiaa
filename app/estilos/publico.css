@@ -258,7 +258,7 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 .introduccion video{display:block;width:100%;height:100%;object-fit:contain}
 .portada-video{position:absolute;inset:0;display:flex;align-items:flex-end;gap:clamp(.75rem,2vw,1.25rem);width:100%;padding:clamp(.75rem,3.2vw,2.25rem);border:0;background:var(--negro);color:var(--marfil);font:inherit;text-align:left;cursor:pointer}
 .portada-video[hidden]{display:none}
-.portada-video img{object-fit:cover;transition:scale .6s cubic-bezier(.2,.7,.2,1)}
+.portada-video img{inset:9% 0 auto!important;height:56%!important;object-fit:contain;transition:scale .6s cubic-bezier(.2,.7,.2,1)}
 .portada-video::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(to top,#000d,#0008 26%,#0000 58%)}
 .portada-video:focus-visible{outline-offset:-6px}
 .portada-video>span{position:relative;z-index:2}
@@ -381,9 +381,6 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
   .resto{column-gap:var(--e-4)}
 }
 
-/* Los vitrales del logotipo (app/ui/Vitral.tsx): la Santa Cena en Horarios, el fuego y la paloma en Capacitaciones */
-.vitral{width:var(--a,min(9rem,34.5vw));height:auto}
-
 /* Un versículo: cierra la página, nunca la abre. Primero va lo que la persona vino a buscar */
 .cita{margin:0}
 .cita p{font-size:var(--t-base);font-weight:700;line-height:1.45;text-wrap:balance}
@@ -393,21 +390,6 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 .cita.cierre p{margin:0;max-width:none;color:var(--negro)}
 .cita.cierre footer{color:var(--gris)}
 .horarios .cierre,.seccion+.cierre{padding-top:0}
-
-/* En las páginas interiores, el vitral se apoya sobre lo que sigue */
-.encabezado.con-arco{padding-bottom:0}
-.encabezado.con-arco .in{grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:var(--e-3)}
-.con-arco .encabezado-texto{align-self:center;padding-bottom:clamp(2rem,5vw,4.5rem)}
-/* En celular entra al lado del texto: el título ocupa todo el ancho y solo la bajada le deja lugar */
-@media (max-width:39.99rem){
-  .encabezado.con-arco .in{grid-template-columns:minmax(0,1fr)}
-  .con-arco :is(.encabezado-texto,.vitral){grid-area:1/1}
-  .con-arco .vitral{justify-self:end}
-  .con-arco:has(.volver) .encabezado-texto{align-self:start}
-  .con-arco:has(.volver) .vitral{margin-top:7.25rem}   /* debajo del título, que puede ocupar todo el ancho */
-  .con-arco .bajada{max-width:calc(100% - min(9rem,34.5vw) - var(--e-3))}
-}
-@media (min-width:40rem){.con-arco .vitral{--a:clamp(11rem,18vw,15rem)}.encabezado.con-arco{padding-top:var(--e-6)}}
 
 /* Con un solo anuncio, el fondo de la cabecera llega hasta el pie */
 main:has(>.con-anuncio:last-child){background:var(--niebla)}

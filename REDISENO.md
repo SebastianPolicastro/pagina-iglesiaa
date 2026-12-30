@@ -9,8 +9,8 @@ Los accesos de prueba a Gestión y Líderes están en `.local/accesos-locales.js
 ## Idea central
 La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa luz cae al piso e ilumina "Nuestra esperanza". Vuelve en los ingresos, en Horarios y en las cuatro puertas de Capacitaciones. En la página no encontrada, la puerta está cerrada.
 
-**Cristo es el centro.** Lo dicen la cruz de la puerta, los vitrales y los versículos, sin recargar. Después viene la comunidad y, en chico, las personas.
-- Los vitrales (`app/ui/Vitral.tsx`) son la decoración de las páginas interiores: dibujos chicos, de línea fina, con el arco, el escalón y los colores del logotipo. Hablan siempre de Cristo: la Santa Cena (la cruz y el pan partido; nunca una hostia, un cáliz ni nada que parezca católico: la iglesia es evangélica) en Horarios, la tumba abierta en Anuncios, el fuego en Encuentristas, la paloma sobre el agua en Bautizantes y la Biblia en el video de introducción. Uno por página como mucho. En Inicio ya está la puerta con su cruz, y Calendario va sin dibujo porque es para consultar rápido.
+**Cristo es el centro.** Lo dicen la cruz de la puerta y los versículos, sin recargar. Después viene la comunidad y, en chico, las personas.
+- La única ilustración es la puerta del logotipo. No hay vitrales ni otros dibujos: se probaron y no gustaron. La iglesia es evangélica: nunca una hostia, un cáliz ni nada que parezca católico.
 - No hay fotos: se probaron y no combinaban con el dibujo del sitio. Si alguna vez vuelven, la pastora y los líderes van sirviendo o en tamaño chico, nunca como imagen principal.
 - Los versículos (`app/ui/Cita.tsx`) van siempre con su cita y salen de la Reina-Valera 1909. Son una frase chica en negrita, del mismo tamaño en todas las páginas, sin franjas ni adornos, y cierran la página: arriba va siempre lo que la persona vino a buscar.
 
@@ -18,7 +18,7 @@ La puerta del logotipo está entreabierta y de ella sale luz. En el inicio, esa 
 - **Horarios:** una puerta que se abre. El miércoles es la hoja y el sábado, la luz de atrás.
 - **Capacitaciones:** cuatro puertas iguales. La de Líderes es la única cerrada, con candado. Adentro de cada área no hay puerta: en Miembros y Líderes, el video de introducción va al lado del título y asoma sobre los materiales.
 - **Jóvenes:** el color lo pone su propio logotipo; el resto usa la paleta del sitio.
-- **Anuncios:** abre con el último publicado. Mientras no hay ninguno, abre con su vitral.
+- **Anuncios:** abre con el último publicado.
 - **Calendario:** el mes a un costado, o arriba en celular, y primero lo que viene. Lo que pasó queda debajo.
 - **Pie:** la dirección en grande con "Cómo llegar". En Gestión y en los ingresos quedan solo los enlaces.
 - **Gestión:** la misma identidad, más compacta.
@@ -47,7 +47,7 @@ Todos están en `app/estilos/tokens.css`, con su uso al lado. Los principales:
 - Textos de la iglesia, lema, dirección y redes: `lib/sitio.ts`.
 - Días y horarios de reunión: `lib/horarios.ts`.
 - Anuncios, encuentros y materiales: desde Gestión.
-- Video de introducción de Miembros y Líderes: `public/videos`. Su portada: `public/videos/portada-biblia.webp`.
+- Video de introducción de Miembros y Líderes: `public/videos`. La portada es el logotipo sobre negro.
 - Colores, letra y espacios: `app/estilos/tokens.css`.
 
 ## Pendiente

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 // El video de bienvenida, con portada propia: los controles del navegador recién aparecen al reproducir, y al terminar vuelve la portada.
-// Hasta entonces solo se baja la imagen (preload="none"). Para cambiarlo: reemplazar public/videos/introduccion.mp4 y, si hace falta, su portada, public/videos/portada-biblia.webp, en proporción 16:9.
+// Hasta entonces el video no se baja (preload="none"). Para cambiarlo: reemplazar public/videos/introduccion.mp4, en proporción 16:9.
 export default function Introduccion({ titulo }: { titulo: string }) {
   const video = useRef<HTMLVideoElement>(null), boton = useRef<HTMLButtonElement>(null);
   const [visto, setVisto] = useState(false);
@@ -23,13 +23,13 @@ export default function Introduccion({ titulo }: { titulo: string }) {
     requestAnimationFrame(() => boton.current?.focus({ preventScroll: true }));
   };
   return <div className="introduccion">
-    <video ref={video} controls playsInline preload="none" width={1024} height={576} poster="/videos/portada-biblia.webp" aria-label={titulo} onEnded={terminar}>
+    <video ref={video} controls playsInline preload="none" width={1024} height={576} aria-label={titulo} onEnded={terminar}>
       <source src="/videos/introduccion.mp4" type="video/mp4" />
       <a href="/videos/introduccion.mp4">Ver el video de introducción</a>
     </video>
     <button ref={boton} className="portada-video" type="button" hidden={visto} onClick={reproducir}>
-      {/* En la portada, la Biblia abierta; quien habla aparece al reproducir */}
-      <Image src="/videos/portada-biblia.webp" alt="" fill sizes="(min-width:68rem) 64rem, 100vw" loading="eager" fetchPriority="high" />
+      {/* En la portada, el logotipo; quien habla aparece al reproducir */}
+      <Image src="/logo-claro.webp" alt="" fill sizes="(min-width:60rem) 26rem, 60vw" loading="eager" />
       <span className="reproducir"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z" /></svg></span>
       <span className="video-texto"><b>Mirá la introducción</b><span>Un minuto y medio</span></span>
     </button>
