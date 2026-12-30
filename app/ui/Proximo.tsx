@@ -5,7 +5,7 @@ import { dia, hora, parte } from "@/lib/fechas";
 import { proximos } from "@/lib/publico";
 import Icono from "./Icono";
 
-// El próximo encuentro del calendario. Si no hay ninguno cargado, o la base no responde, deja en su lugar el enlace a los horarios.
+// La próxima fecha del calendario. Se llama "especial" porque antes puede haber una reunión de todas las semanas, que está al lado. Si no hay ninguno cargado, o la base no responde, deja en su lugar el enlace a los horarios.
 export default async function Proximo() {
   await connection();
   const ahora = new Date();
@@ -15,7 +15,7 @@ export default async function Proximo() {
   const semana = parte(e.start, { weekday: "long" });
   const nombre = cuando === dia(ahora) ? "Hoy" : cuando === manana ? "Mañana" : semana[0].toUpperCase() + semana.slice(1);
   return <Link className="proximo-inicio" href={enlaceEncuentro(e)} prefetch={false}>
-    <span>Próximo encuentro</span>
+    <span>Próxima fecha especial</span>
     <h3>{e.title}</h3>
     <time dateTime={e.start.toISOString()}>{nombre} {Number(cuando.slice(8))} de {parte(e.start, { month: "long" })}, {hora(e.start)}&nbsp;hs<Icono nombre="siguiente" /></time>
   </Link>;

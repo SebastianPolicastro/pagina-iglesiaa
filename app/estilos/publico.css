@@ -26,14 +26,14 @@
 
 @media (max-width:39.99rem){
   .portada .acciones{grid-template-columns:1fr 1fr}
-  .portada .btn{padding-inline:.5rem}.portada .btn .icono{display:none}
+  .portada .btn{gap:.4rem;padding-inline:.25rem}
   .esperanza .in,.esperanza-texto{gap:var(--e-3)}
 }
 /* El lema: la primera frase en tamaño de subtítulo y la segunda, debajo, en el de los títulos de sección. En celular la primera ocupa dos renglones para no achicarse. */
 .lema{margin-top:calc(13.17vw*-1);padding-block:calc(13.17vw + var(--e-6)) var(--e-seccion);overflow:hidden}
 .lema p{font:var(--cartel);font-size:var(--t-sub);line-height:1.12;letter-spacing:-.03em;text-align:center;text-wrap:balance}
 .lema span{display:block}
-.lema span:last-child{margin-top:var(--e-1);font-size:var(--t-seccion);white-space:nowrap;line-height:1.05;letter-spacing:-.035em;color:var(--acento)}
+.lema span:last-child{margin-top:var(--e-1);font-size:var(--t-seccion);white-space:nowrap;line-height:1.05;letter-spacing:-.035em}
 @media (max-width:39.99rem){.lema span:first-child{max-width:11em;margin-inline:auto}}   /* corta después de la coma */
 @media (min-width:40rem){
   .lema p{font-size:min(4.4vw,var(--t-sub));white-space:nowrap}
@@ -195,10 +195,20 @@ main:has(.calendario){background:var(--niebla)}
 @media (min-width:60rem){
   .calendario>.in{grid-template:"titulo mes" auto "agenda mes" 1fr/minmax(0,1.3fr) minmax(0,1fr);gap:var(--e-5)}
   .calendario-titulo{grid-area:titulo}.agenda{grid-area:agenda}
-  .mes-caja{grid-area:mes;align-self:start;position:sticky;top:6rem}
+  .calendario-lado{grid-area:mes;align-self:start;position:sticky;top:6rem;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--e-5) var(--e-4)}
+  .mes-caja{grid-column:1/-1}
+  .calendario .vitral{--a:7.5rem}
 }
 @media (min-width:60rem) and (max-width:74.99rem){.dias>li{grid-template-columns:minmax(0,1fr);gap:var(--e-2)}.mes-caja{padding:var(--e-3)}.mes-barra h2{font-size:1.35rem}.dias>li .fecha{margin-top:0}}
 @media (min-width:75rem){.calendario>.in{column-gap:var(--e-7)}}
+/* Hasta 960px el costado se reparte: el vitral al lado del título, el mes, los encuentros y el versículo al final */
+@media (max-width:59.99rem){
+  .calendario>.in{grid-template:"titulo arco" auto "mes mes" auto "agenda agenda" auto "cita cita" auto/minmax(0,1fr) auto}
+  .calendario-lado{display:contents}
+  .calendario-titulo{grid-area:titulo;align-self:center}.mes-caja{grid-area:mes}.agenda{grid-area:agenda}
+  .calendario .vitral{--a:clamp(4.5rem,20vw,8rem);grid-area:arco;align-self:end}
+  .calendario .cita{grid-area:cita;text-align:center}
+}
 /* En celular el mes va compacto, para que lo próximo asome en la primera pantalla, y cada día ocupa menos: la fecha a la izquierda y los encuentros al lado */
 @media (max-width:39.99rem){
   .calendario>.in{gap:var(--e-4)}
@@ -207,7 +217,7 @@ main:has(.calendario){background:var(--niebla)}
   .mes-barra .btn{border-color:transparent}
   .mes{font-size:1rem}
   .mes th{padding-block:.1rem}
-  .mes td{height:2.375rem}
+  .mes td{height:2.75rem}
   .mes a>i{bottom:.2rem}
   .mes a i i{width:4px;height:4px}
   .mes-volver{margin-top:0}
@@ -411,3 +421,11 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
   .con-arco .bajada{max-width:calc(100% - min(9rem,34.5vw) - var(--e-3))}
 }
 @media (min-width:40rem){.con-arco .vitral{--a:clamp(11rem,18vw,15rem)}.encabezado.con-arco{padding-top:var(--e-6)}}
+
+/* Un área sin material, o Anuncios sin publicaciones: el versículo de un lado y, del otro, qué se puede hacer mientras tanto */
+.sin-material{display:grid;gap:var(--e-6)}
+.sin-material>*{margin:0;padding-top:var(--e-4);border-top:2px solid var(--negro)}
+.sin-material>.vacio{max-width:none}
+.sin-material .cita p{font-size:var(--t-3);line-height:1.2}
+.sin-material .acciones{margin-top:var(--e-2)}
+@media (min-width:60rem){.sin-material{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e-5)}}

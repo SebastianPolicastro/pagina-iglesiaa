@@ -3,9 +3,11 @@ import { dia, hora, parte } from "@/lib/fechas";
 import { enlaceEncuentro, lugar, lugarCompleto, origen } from "@/lib/enlaces";
 import { encuentrosEntre, proximos } from "@/lib/publico";
 import Ficha from "@/app/ui/Ficha";
+import Cita from "@/app/ui/Cita";
 import Fecha from "@/app/ui/Fecha";
 import Icono from "@/app/ui/Icono";
 import { Vacio } from "@/app/ui/Mensajes";
+import Vitral from "@/app/ui/Vitral";
 import Agendar from "./Agendar";
 import CerrarAgendar from "./CerrarAgendar";
 import IrAlEncuentro from "./IrAlEncuentro";
@@ -69,7 +71,8 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
 
   return <div className="calendario">{futuros.length > 0 && <Ficha datos={ficha} />}<IrAlEncuentro /><CerrarAgendar /><div className="in">
     <div className="calendario-titulo"><h1>Calendario</h1><p className="bajada">Los encuentros de cada mes.</p></div>
-    <div className="mes-caja">
+    {/* En computadora, el mes y debajo el vitral; en celular, el vitral sube al lado del título y el versículo cierra la página */}
+    <div className="calendario-lado"><div className="mes-caja">
       <div className="mes-barra">
         <Link className="btn linea" href={`?mes=${mover(-1)}`} scroll={false} rel="nofollow" aria-label="Mes anterior"><Icono nombre="anterior" /></Link>
         <h2 id="mes" aria-live="polite">{nombreMes}</h2>
@@ -81,6 +84,7 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
           {del ? <a href={`#dia-${del[0].desde}`} aria-label={`${n}: ${del.map(({ e }) => e.title).join(", ")}`}>{n}{del.length > 1 && <i aria-hidden="true">{del.slice(0, 3).map(({ e }) => <i key={e.id} />)}</i>}</a> : n}</td>; })}</tr>)}</tbody></table>
       {mes !== esteMes && <p className="mes-volver"><Link href="/calendario" scroll={false}>Volver a este mes</Link></p>}
     </div>
+      <Vitral motivo="vid" /><Cita de="Jesús, en Juan 15:5">Yo soy la vid, vosotros los&nbsp;pámpanos.</Cita></div>
     <section className="agenda" aria-label="Encuentros del mes">
       {vienen.length > 0 && <>{mes === esteMes && <h2>Lo que viene</h2>}{lista(vienen, "vienen")}</>}
       {luego.length > 0 && <><h2>Lo que viene</h2><ol className="dias vienen">{luego.map(e => <li key={e.id}>
