@@ -410,6 +410,56 @@ test("los pedidos del buffet se borran a los dos meses, y las comidas quedan", a
   assert.equal(await quedan(db.buffetItem), 2);
 });
 
+test("eliminar los buffets guardados borra los cerrados y deja el abierto y la última lista de comidas", async () => {
+  await db.loginAttempt.deleteMany();
+  await db.buffetDay.updateMany({ where: { open: true }, data: { open: null, closedAt: new Date() } });
+  const p = persona();
+  await p.comoAdmin();
+  const crear = async (id, datos) => {
+    const dia = await db.buffetDay.create({ data: { ...datos, items: { create: { id: `${marca}-${id}`, name: "Empanada", price: 3500 } }, orders: { create: { id: `${marca}-${id}`, number: 1, name: "Persona de prueba", total: 3500, paidCash: 3500 } } } });
+    await db.buffetLine.create({ data: { orderId: `${marca}-${id}`, itemId: `${marca}-${id}`, name: "Empanada", price: 3500, quantity: 1 } });
+    buffets.push(dia);
+    return dia.id;
+  };
+  const eliminar = async (quien, hasta) => (await quien.llamar("/admin/buffet", "/admin/buffet", "eliminarBuffets", hasta)).text();
+  const pedidos = (...ids) => db.buffetOrder.count({ where: { id: { in: ids.map((i) => `${marca}-${i}`) } } });
+  const cerrado = await crear("viejo", { closedAt: new Date() }), hasta = Date.now();
+  await p.ir("/admin/buffet");
+  await eliminar(p, "ayer");
+  assert.equal(await pedidos("viejo"), 1);
+
+  // Uno que se cerró después de mirar la pantalla no se borra
+  const despues = await crear("despues", { closedAt: new Date(hasta + 1000) });
+  await eliminar(p, hasta);
+  assert.equal(await pedidos("viejo"), 0);
+  assert.equal(await pedidos("despues"), 1);
+  assert.equal(await db.buffetDay.count({ where: { id: cerrado } }), 0);
+
+  // El último pierde los pedidos y conserva las comidas: se puede abrir con ellas, pero no seguir con él
+  await eliminar(p, hasta + 1000);
+  assert.equal(await pedidos("despues"), 0);
+  assert.equal(await db.buffetItem.count({ where: { dayId: despues } }), 1);
+  assert.equal(await db.buffetDay.count({ where: { open: null } }), 1);
+  const pagina = await (await p.ir("/admin/buffet")).text();
+  assert.match(pagina, /Abrir con las comidas de la última vez/);
+  assert.doesNotMatch(pagina, /Seguir con el que cerraste|Buffets anteriores/);
+
+  // Con uno abierto, ese queda entero; y quien ayuda no puede eliminar nada
+  const abierto = await crear("abierto", { open: true }), otro = await crear("otro", { closedAt: new Date() }), jti = `${marca}-ayuda2`;
+  await db.authSession.create({ data: { id: jti, subject: abierto, role: "buffet", expiresAt: new Date(Date.now() + 36e5) } });
+  const ayudante = persona();
+  ayudante.cookies.set("buffet", await new SignJWT({ role: "buffet" }).setProtectedHeader({ alg: "HS256" }).setJti(jti).setSubject(abierto).setExpirationTime("1h").sign(new TextEncoder().encode(process.env.AUTH_SECRET)));
+  await eliminar(ayudante, Date.now());
+  await eliminar(persona(), Date.now());
+  assert.equal(await pedidos("abierto", "otro"), 2);
+  await eliminar(p, Date.now());
+  assert.equal(await pedidos("abierto"), 1);
+  assert.equal(await pedidos("otro"), 0);
+  assert.equal(await db.buffetLine.count({ where: { orderId: `${marca}-abierto` } }), 1);
+  assert.ok(otro);
+  await db.authSession.delete({ where: { id: jti } });
+});
+
 test("el video de introducción abre miembros y líderes, y no las otras áreas", async () => {
   const p = persona();
   await p.comoLider();

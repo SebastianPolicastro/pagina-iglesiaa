@@ -19,7 +19,7 @@ export default async function PaginaBuffet() {
   after(() => borrarPedidosViejos().catch(error => console.error("No se pudieron borrar los pedidos viejos", error)));
   const [actual, ultimo] = await Promise.all([
     buffetAbierto(),
-    db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { id: true, openedAt: true, closedAt: true } }),
+    db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { id: true, openedAt: true, closedAt: true, _count: { select: { orders: true } } } }),
   ]);
   return <section className={`panel buffet${actual ? " atendiendo" : ""}`}><div className="in">
     {/* Con el buffet abierto no van las pestañas de Gestión, solo "Volver a Gestión": así hay un solo menú y los pedidos se ven sin bajar */}
@@ -27,6 +27,6 @@ export default async function PaginaBuffet() {
       ? <><h1 className="oculto">Gestión</h1><Buffet key={actual.id} inicial={actual} codigo={await codigoPara(actual.id)} /></>
       : <><div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
         <Pestanas actual="buffet" />
-        <Abrir hayMenu={!!ultimo} reciente={ultimo?.closedAt && ultimo.closedAt > desdeCuandoReabrir() ? ultimo.id : null} /><Anteriores /></>}
+        <Abrir hayMenu={!!ultimo} reciente={ultimo?.closedAt && ultimo._count.orders > 0 && ultimo.closedAt > desdeCuandoReabrir() ? ultimo.id : null} /><Anteriores /></>}
   </div></section>;
 }

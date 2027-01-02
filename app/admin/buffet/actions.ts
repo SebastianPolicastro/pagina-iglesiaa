@@ -70,6 +70,23 @@ export async function reabrirBuffet(id: string) {
     } catch (e) { if (codigo(e) === "P2002") throw new Motivo("Hay otro buffet abierto. Cerralo primero."); throw e; }
   });
 }
+// Borra para siempre los buffets cerrados hasta ese momento, con sus pedidos y pagos. El abierto no se toca.
+// Del último queda solo la lista de comidas, que es la que se copia al abrir el próximo.
+export async function eliminarBuffets(hasta: number) {
+  return administrar(async actorId => {
+    if (!Number.isSafeInteger(hasta) || Number.isNaN(new Date(hasta).getTime())) throw new Motivo(NO_ESTA);
+    await db.$transaction(async tx => {
+      // Primero los traba: si alguien reabre uno justo ahora, o se reabre entero o se borra entero.
+      const dias = (await tx.buffetDay.updateManyAndReturn({ where: { open: null, closedAt: { lte: new Date(hasta) } }, data: { rev: { increment: 1 } }, select: { id: true } })).map(d => d.id);
+      const ultimo = await tx.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { id: true } });
+      const sobran = dias.filter(id => id !== ultimo?.id);
+      const { count } = await tx.buffetOrder.deleteMany({ where: { dayId: { in: dias } } });
+      await tx.buffetItem.deleteMany({ where: { dayId: { in: sobran } } });
+      await tx.buffetDay.deleteMany({ where: { id: { in: sobran } } });
+      if (count) await anotar(tx, actorId, "delete", "buffets", dias[0]);
+    });
+  });
+}
 
 // Todo cambio del día empieza por acá: traba el día, controla que siga abierto y sube la versión. Así los cambios pasan de a uno,
 // nadie calcula sobre datos viejos, y la versión y lo que cambió se guardan juntos o no se guardan.

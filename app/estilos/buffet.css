@@ -136,6 +136,7 @@
 .buffet-anteriores summary b{font-variant-numeric:tabular-nums}
 .buffet-anteriores .cuentas{padding-block:var(--e-3) var(--e-4)}
 .buffet-anteriores .acciones{align-items:center}
+.buffet-anteriores>.acciones{margin-top:var(--e-5)}
 
 /* Cargar un pedido: el total y el botón quedan siempre a la vista */
 .buffet .dialogo:focus{outline:0}

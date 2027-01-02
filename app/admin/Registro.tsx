@@ -6,7 +6,7 @@ import { revocarSesion } from "./actions";
 import BotonEnviar from "../ui/BotonEnviar";
 
 const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró", restore: "Recuperó", enable: "Activó", disable: "Desactivó", open: "Abrió", close: "Cerró", reopen: "Reabrió", cancel: "Eliminó", refund: "Devolvió o quitó un pago de" };
-const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", examen: "un examen", codigos: "códigos o notas de un examen", session: "una sesión", verificacion: "la verificación en dos pasos", buffet: "el buffet", pedido: "un pedido del buffet" };
+const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", examen: "un examen", codigos: "códigos o notas de un examen", session: "una sesión", verificacion: "la verificación en dos pasos", buffet: "el buffet", buffets: "los buffets guardados", pedido: "un pedido del buffet" };
 
 // La clave de líderes y el código del buffet los usan varias personas: no se sabe quién es cada una.
 const COMPARTIDOS: Record<string, [string, string]> = { lider: ["Líderes", "Acceso con clave compartida"], buffet: ["Ayudante del buffet", "Entró con el código"] };

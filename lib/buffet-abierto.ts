@@ -17,9 +17,11 @@ const comoPedido = (o: BuffetOrder & { lines: BuffetLine[] }): Pedido => ({
 });
 
 // Los buffets cerrados que todavía tienen pedidos, del más nuevo al más viejo. Quien la use tiene que haber llamado antes a requireAdmin.
+// `hasta` es el momento en que se miró: eliminarlos no alcanza a uno que se cierre después.
 export async function buffetsCerrados() {
-  const dias = await db.buffetDay.findMany({ where: { open: null, orders: { some: { cancelledAt: null } } }, orderBy: { openedAt: "desc" }, take: 30, include: { orders: { orderBy: { number: "asc" }, include: { lines: true } } } });
-  return dias.map(d => ({ id: d.id, titulo: parte(d.openedAt, { weekday: "long", day: "numeric", month: "long" }), pedidos: d.orders.map(comoPedido) }));
+  const hasta = Date.now(), where = { open: null, orders: { some: { cancelledAt: null } } };
+  const [cuantos, pedidos, dias] = await Promise.all([db.buffetDay.count({ where }), db.buffetOrder.count({ where: { cancelledAt: null, day: { open: null } } }), db.buffetDay.findMany({ where, orderBy: { openedAt: "desc" }, take: 30, include: { orders: { orderBy: { number: "asc" }, include: { lines: true } } } })]);
+  return { hasta, cuantos, pedidos, dias: dias.map(d => ({ id: d.id, titulo: parte(d.openedAt, { weekday: "long", day: "numeric", month: "long" }), pedidos: d.orders.map(comoPedido) })) };
 }
 
 // El buffet abierto, listo para mostrar, o null. Quien la use tiene que haber comprobado antes quién atiende (ver lib/buffet-acceso).
