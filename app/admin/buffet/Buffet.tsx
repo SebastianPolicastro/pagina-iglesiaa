@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useOptimistic, useState } from "react";
-import { cuentasEnTexto, llano, numerar, pendiente, pesos, resumen, saldo } from "@/lib/buffet.mjs";
+import { conStock, cuentasEnTexto, llano, numerar, pendiente, pesos, resumen, saldo } from "@/lib/buffet.mjs";
 import { alReves, aplicar, estaListo, porPreparar } from "@/lib/cocina.mjs";
 import Icono from "@/app/ui/Icono";
 import { Aviso, Vacio } from "@/app/ui/Mensajes";
@@ -25,9 +25,10 @@ const FILTROS = [
 // `codigo` es el que suma ayudantes, y solo lo tiene quien entró por Gestión. Sin él se ve la versión del ayudante: sin cuentas, precios ni cierre.
 export default function Buffet({ inicial, codigo }: { inicial: Dia; codigo?: string }) {
   const ayudante = !codigo, vistas = VISTAS.filter(([k]) => !ayudante || k !== "cuentas");
-  const { dia, aviso } = useAlDia(inicial), { items } = dia;
+  const { dia, aviso } = useAlDia(inicial);
   // Lo que se toca cambia al instante, sin esperar al servidor.
   const [todos, anticipar] = useOptimistic(dia.pedidos, (lista: Pedido[], cambio: Partial<Pedido> & { id: string } | Cambio[]) => Array.isArray(cambio) ? aplicar(lista, cambio) : lista.map(p => p.id === cambio.id ? { ...p, ...cambio } : p));
+  const items = conStock(dia.items, todos);
   const pedidos = numerar(todos), activos = pedidos.filter(p => !p.anulado), eliminados = pedidos.filter(p => p.anulado);
   const [vista, irA] = useState<Vista>(!items.length && !ayudante ? "comidas" : "pedidos");
   // La parte que se ve queda en la dirección: si se recarga la página, vuelve a la misma.
@@ -45,7 +46,7 @@ export default function Buffet({ inicial, codigo }: { inicial: Dia; codigo?: str
   if (filtro === "todos") visibles.reverse();
   // Si la página se recargó con un pedido a medio cargar, se vuelve a abrir donde estaba.
   useEffect(() => { if (hayBorrador(inicial.id)) queueMicrotask(() => setNuevo(true)); }, [inicial.id]);
-  const hay = items.some(i => i.available), sinEntregar = pedidos.filter(p => !p.anulado && !p.entregado).length, deben = pedidos.filter(p => !p.anulado && saldo(p) > 0);
+  const hay = items.some(i => i.hay), sinEntregar = pedidos.filter(p => !p.anulado && !p.entregado).length, deben = pedidos.filter(p => !p.anulado && saldo(p) > 0);
   const cuantos: Partial<Record<Vista, [number, string]>> = { pedidos: [pedidos.filter(pendiente).length, "pendientes"], cocina: [porPreparar(pedidos).reduce((s, t) => s + t.pendientes, 0), "por preparar"] };
   const cobro = pedidos.find(p => p.id === cobroId && saldo(p) !== 0), anular = pedidos.find(p => p.id === anularId);
 
@@ -88,7 +89,7 @@ export default function Buffet({ inicial, codigo }: { inicial: Dia; codigo?: str
     {vista === "cocina" && <Cocina pedidos={pedidos} ocupados={ocupados} marcar={marcar} />}
     {vista === "comidas" && <MenuDelDia dayId={dia.id} items={items} soloHay={ayudante} />}
 
-    {vista === "pedidos" && (!activos.length ? <Vacio titulo={hay ? "Todavía no hay pedidos." : items.length ? "Se terminó todo." : "Falta cargar las comidas."}>{hay ? <p>Tocá “Nuevo pedido” para tomar el primero.</p> : <><p>{items.length ? "Marcá qué hay para poder tomar pedidos." : ayudante ? "Las carga quien está a cargo del buffet." : "Poné qué hay hoy y cuánto sale. Después ya podés tomar pedidos."}</p>{(items.length > 0 || !ayudante) && <button className="btn" onClick={() => setVista("comidas")}>{items.length ? "Ver las comidas" : "Cargar las comidas"}</button>}</>}</Vacio> : <>
+    {vista === "pedidos" && (!activos.length ? <Vacio titulo={hay ? "Todavía no hay pedidos." : items.length ? "Se terminó todo." : "Falta cargar las comidas."}>{hay ? <p>Tocá “Nuevo pedido” para tomar el primero.</p> : <><p>{items.length ? "Actualizá qué hay para poder tomar pedidos." : ayudante ? "Las carga quien está a cargo del buffet." : "Poné qué hay hoy y cuánto sale. Después ya podés tomar pedidos."}</p>{(items.length > 0 || !ayudante) && <button className="btn" onClick={() => setVista("comidas")}>{items.length ? "Ver las comidas" : "Cargar las comidas"}</button>}</>}</Vacio> : <>
       <div className="buffet-filtros">
         <div className="chips" role="group" aria-label="Qué pedidos ver">{FILTROS.map(([k, n, f]) => <button key={k} type="button" aria-pressed={filtro === k} onClick={() => setFiltro(k)}><b>{activos.filter(f).length}</b> {n}</button>)}</div>
         {activos.length > 7 && <input type="search" value={buscar} onChange={e => setBuscar(e.target.value)} placeholder="Buscar por nombre" aria-label="Buscar por nombre" />}</div>

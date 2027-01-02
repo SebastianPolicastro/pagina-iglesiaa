@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { llano, MAX_CANTIDAD, pesos, totalDe } from "@/lib/buffet.mjs";
 import { Aviso } from "@/app/ui/Mensajes";
 import { guardarPedido } from "./actions";
-import type { Alimento, Pedido } from "./tipos";
+import type { AlimentoConStock, Pedido } from "./tipos";
 import { useAccion } from "./usarAccion";
 
 const PAGOS = [["", "Todavía no"], ["efectivo", "Efectivo"], ["transferencia", "Transferencia"]] as const;
@@ -15,7 +15,7 @@ const leer = (clave: string): Borrador | null => { try { return JSON.parse(sessi
 const anotar = (clave: string, b: Borrador | null) => { try { if (b) sessionStorage.setItem(clave, JSON.stringify(b)); else sessionStorage.removeItem(clave); } catch { /* sin lugar o bloqueado: se sigue sin borrador */ } };
 export const hayBorrador = (dayId: string) => !!leer(`buffet-${dayId}`);
 
-type Props = { dayId: string; items: Alimento[]; pedido?: Pedido; sumar?: Elegido; pedidos?: Pedido[]; alGuardar: (texto: string) => void; alCancelar: () => void; alAbrir?: (p: Pedido, elegido: Elegido) => void };
+type Props = { dayId: string; items: AlimentoConStock[]; pedido?: Pedido; sumar?: Elegido; pedidos?: Pedido[]; alGuardar: (texto: string) => void; alCancelar: () => void; alAbrir?: (p: Pedido, elegido: Elegido) => void };
 export default function FormPedido({ dayId, items, pedido, sumar, pedidos = [], alGuardar, alCancelar, alAbrir }: Props) {
   const clave = `buffet-${dayId}`, [previo] = useState(() => pedido ? null : leer(clave));
   const [id] = useState(() => pedido?.id ?? previo?.id ?? crypto.randomUUID());
@@ -39,7 +39,14 @@ export default function FormPedido({ dayId, items, pedido, sumar, pedidos = [], 
   const soltar = () => { if (!pedido) anotar(clave, null); };
   // Lo que ya estaba en el pedido conserva su precio y se sigue viendo aunque se haya terminado.
   const opciones = items.map(i => ({ ...i, antes: pedido?.lines.find(l => l.itemId === i.id) })).filter(i => i.available || i.antes || cantidades[i.id])
-    .map(i => ({ ...i, price: i.antes?.price ?? i.price, name: i.antes?.name ?? i.name, tope: i.available ? MAX_CANTIDAD : i.antes?.quantity ?? 0 }));
+    .map(i => ({ ...i, price: i.antes?.price ?? i.price, name: i.antes?.name ?? i.name, tope: i.hay ? Math.min(MAX_CANTIDAD, (i.quedan ?? MAX_CANTIDAD) + (i.antes?.quantity ?? 0)) : i.antes?.quantity ?? 0 }));
+  // Lo que queda va bajando a medida que se suma. Si otra persona pidió las últimas mientras tanto, lo dice ahí mismo.
+  const queda = (i: typeof opciones[number]) => {
+    const n = cantidades[i.id] ?? 0, resto = (i.quedan ?? 0) + (i.antes?.quantity ?? 0) - n;
+    if (!i.available || (i.quedan === 0 && !i.tope)) return ", se terminó";
+    if (i.quedan === null || guardando) return "";
+    return resto < 0 ? <em>, solo hay {i.tope}</em> : resto ? `, ${resto === 1 ? "queda 1" : `quedan ${resto}`}` : ", no quedan más";
+  };
   const lines = opciones.filter(i => cantidades[i.id] > 0).map(i => ({ itemId: i.id, price: i.price, quantity: cantidades[i.id], note: (notas[i.id] ?? "").trim() }));
   const anotarEn = (item: string, texto?: string) => setNotas(t => { const resto = { ...t }; if (texto === undefined) delete resto[item]; else resto[item] = texto; return resto; });
   const cambiar = (item: string, n: number) => { setCantidades(c => ({ ...c, [item]: Math.max(0, n) })); if (n < 1) anotarEn(item); };
@@ -59,7 +66,7 @@ export default function FormPedido({ dayId, items, pedido, sumar, pedidos = [], 
         const n = cantidades[i.id] ?? 0;
         return <li key={i.id} className={n ? "elegido" : undefined}>
           {/* Tocar el nombre suma uno: es lo más rápido con una sola mano */}
-          <button type="button" className="elegir-nombre" disabled={n >= i.tope} onClick={() => cambiar(i.id, n + 1)} aria-label={`Sumar ${i.name}`}><b>{i.name}</b><span>{pesos(i.price)}{!i.available && ", se terminó"}</span></button>
+          <button type="button" className="elegir-nombre" disabled={n >= i.tope} onClick={() => cambiar(i.id, n + 1)} aria-label={`Sumar ${i.name}`}><b>{i.name}</b><span>{pesos(i.price)}{queda(i)}</span></button>
           {n > 0 && <><button type="button" className="paso" onClick={() => cambiar(i.id, n - 1)} aria-label={`Sacar ${i.name}`}>−</button><output aria-label={`Cantidad de ${i.name}`}>{n}</output></>}
           <button type="button" className="paso" disabled={n >= i.tope} onClick={() => cambiar(i.id, n + 1)} aria-label={`Agregar ${i.name}`}>+</button>
           {n > 0 && (notas[i.id] === undefined

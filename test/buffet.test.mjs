@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alimentoSchema, cuentasEnTexto, desdeCuandoReabrir, llano, mismosRenglones, numerar, pedidoSchema, pendiente, pesos, precioSchema, quedoAbierto, resumen, saldo, totalDe } from "../lib/buffet.mjs";
+import { alimentoSchema, conStock, cuentasEnTexto, desdeCuandoReabrir, llano, mismosRenglones, numerar, pedidoSchema, pendiente, pesos, precioSchema, quedoAbierto, resumen, saldo, totalDe } from "../lib/buffet.mjs";
 
 const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity, delivered: 0 });
 const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
@@ -79,4 +79,21 @@ test("la aclaración es de cada comida, y si otra persona la cambió se nota", (
   const r = pedidoSchema.parse({ id: "a", dayId: "d", name: "Marta", note: "", pago: "", lines: [{ itemId: "x", quantity: 2, note: " una sin cebolla " }, { itemId: "y", quantity: 1 }] });
   assert.deepEqual(r.lines.map((l) => l.note), ["una sin cebolla", ""]);
   assert.equal(mismosRenglones([{ itemId: "a", quantity: 1, note: "" }], [{ itemId: "a", quantity: 1, note: "sin sal" }]), false);
+});
+
+test("el stock es opcional, y los números raros se rechazan", () => {
+  const con = (stock) => alimentoSchema.safeParse({ name: "Locro", price: "3500", stock });
+  for (const [texto, valor] of [["", null], [" ", null], ["0", 0], ["20", 20]]) assert.equal(con(texto).data?.stock, valor, texto);
+  for (const texto of ["-1", "2.5", "veinte", "99999"]) assert.equal(con(texto).success, false, texto);
+});
+
+test("el stock baja con cada pedido, vuelve al eliminarlo y se termina solo", () => {
+  const item = { id: "locro", available: true, stock: 20 }, ver = (ps, i = item) => { const [r] = conStock([i], ps); return [r.van, r.quedan, r.hay]; };
+  const a = pedido([linea("locro", 100, 15)]), b = pedido([linea("locro", 100, 5)], { entregado: true });
+  assert.deepEqual(ver([]), [0, 20, true]);
+  assert.deepEqual(ver([a]), [15, 5, true]);
+  assert.deepEqual(ver([a, b]), [20, 0, false]);
+  assert.deepEqual(ver([{ ...a, anulado: true }, b]), [5, 15, true]);
+  assert.deepEqual(ver([a, b], { ...item, stock: null }), [20, null, true], "sin límite");
+  assert.deepEqual(ver([], { ...item, available: false }), [0, 20, false], "marcada a mano");
 });

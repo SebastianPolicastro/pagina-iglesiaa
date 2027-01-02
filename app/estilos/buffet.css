@@ -80,6 +80,11 @@
 .alimento-form>:is(.btn,.acc){grid-column:1/-1}
 .agotado .info{color:var(--gris)}
 .agotado .info b{text-decoration:line-through}
+.alimento-form>.aviso,.alimento-form .stock{grid-column:1/-1}
+.stock>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--e-2)}
+.stock .btn[aria-pressed=true]{border-color:var(--negro);background:var(--negro);color:var(--marfil)}
+.stock small{color:var(--gris)}
+.sin-stock{padding-right:.5rem;color:var(--gris);font-size:var(--t-chico)}
 .buffet-menu .item:not(form){gap:var(--e-2)}
 .buffet-menu .item>.btn{margin-right:-.75rem}
 .buffet-menu .quitar{margin-left:auto}
@@ -131,6 +136,7 @@
 .elegir-nombre :is(b,span){display:block;overflow-wrap:anywhere}
 .elegir-nombre b{font-weight:600}
 .elegir-nombre span{color:var(--gris);font-size:1rem}
+.elegir-nombre em{color:var(--error);font-style:normal;font-weight:600}
 .elegir .elegir-aclarar{flex:1 0 100%;justify-content:flex-start;margin:-.6rem 0 .1rem;padding-inline:0}
 .elegir .elegir-nota{flex:1 0 100%;min-height:2.75rem;margin-bottom:.6rem;padding-block:.4rem}
 .paso{flex:none;width:3rem;height:3rem;border:1.5px solid var(--negro);border-radius:var(--radio);background:var(--marfil);color:inherit;font:600 1.5rem/1 var(--textos);cursor:pointer;touch-action:manipulation}

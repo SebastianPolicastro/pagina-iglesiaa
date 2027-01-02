@@ -112,6 +112,8 @@ model BuffetItem {
   name      String       @db.VarChar(80)
   price     Int
   available Boolean      @default(true)
+  // Unidades para todo el día, contando las ya pedidas. Vacío: sin límite. Lo que queda se calcula con los pedidos.
+  stock     Int?
   position  Int          @default(autoincrement())
   // Sin uso: todo se prepara en la cocina. Queda para no borrar una columna con datos.
   station   String       @default("cocina") @db.VarChar(20)
