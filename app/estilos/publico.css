@@ -307,6 +307,8 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 .lectura .in{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--e-3) var(--e-6)}
 .lectura h1{font-size:var(--t-2);line-height:1.05;overflow-wrap:anywhere}
 .lectura .volver{margin-bottom:0}
+.descargar{display:grid;gap:var(--e-2)}.descargar .btn{font-variant-numeric:tabular-nums}.descargar .nota{color:var(--gris);font-size:1rem}
+@media (max-width:39.99rem){.descargar{width:100%}}
 .lectura-cuerpo{background:var(--niebla);padding-block:var(--e-4) var(--e-6)}
 .visor{display:grid;gap:var(--e-3);max-width:60rem;margin-inline:auto}
 .visor.vertical{max-width:44rem}

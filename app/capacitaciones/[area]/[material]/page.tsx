@@ -9,6 +9,7 @@ import { material as buscarMaterial } from "@/lib/publico";
 import { Camino } from "@/app/ui/Ficha";
 import Icono from "@/app/ui/Icono";
 import { Cierre } from "../Leido";
+import Descargar from "./Descargar";
 import Visor from "./Visor";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function Page({ params }: Props) {
   return <><Camino pasos={[["Capacitaciones", "/capacitaciones"], [info.nombre, `/capacitaciones/${area}`], [m.title, `/capacitaciones/${area}/${m.id}`]]} />
     <div className="encabezado lectura"><div className="in">
       <div><Link className="volver" href={`/capacitaciones/${area}`}><Icono nombre="anterior" />{info.nombre}</Link><h1>{m.title}</h1></div>
-      <a className="btn linea" href={`${src}?descargar`}><Icono nombre="descargar" />Descargar PDF</a></div></div>
+      <Descargar src={src} titulo={m.title} /></div></div>
     <div className="lectura-cuerpo"><div className="in"><Visor src={src} /></div></div>
     <Cierre id={m.id} titulo={m.title} examenes={examenes} volver={`/capacitaciones/${area}`} /></>;
 }
