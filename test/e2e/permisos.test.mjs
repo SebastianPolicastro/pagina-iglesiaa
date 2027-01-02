@@ -306,6 +306,11 @@ test("un PDF se sube, se publica y se lee entero o por partes; lo que no es un P
   assert.equal(parte.headers.get("content-range"), `bytes 100-199/${pdf.length}`);
   assert.deepEqual(await bytes(parte), pdf.subarray(100, 200));
   assert.equal((await visita.ir(ruta, { method: "HEAD" })).headers.get("content-length"), String(pdf.length));
+  // El visor lo lee en la página; el botón "Descargar PDF" lo guarda con su título, también en el celular
+  assert.equal(entero.headers.get("content-disposition"), "inline");
+  const guardado = await visita.ir(`${ruta}?descargar`);
+  assert.equal(guardado.headers.get("content-disposition"), `attachment; filename*=UTF-8''${encodeURIComponent(`${titulo}.pdf`)}`);
+  assert.deepEqual(await bytes(guardado), pdf);
   assert.equal((await visita.ir(ruta, { headers: { "if-none-match": entero.headers.get("etag") } })).status, 304);
 });
 

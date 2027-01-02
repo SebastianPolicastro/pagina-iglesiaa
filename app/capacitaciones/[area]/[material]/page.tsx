@@ -35,7 +35,7 @@ export default async function Page({ params }: Props) {
   return <><Camino pasos={[["Capacitaciones", "/capacitaciones"], [info.nombre, `/capacitaciones/${area}`], [m.title, `/capacitaciones/${area}/${m.id}`]]} />
     <div className="encabezado lectura"><div className="in">
       <div><Link className="volver" href={`/capacitaciones/${area}`}><Icono nombre="anterior" />{info.nombre}</Link><h1>{m.title}</h1></div>
-      <a className="btn linea" href={src} download={`${m.title}.pdf`}><Icono nombre="descargar" />Descargar PDF</a></div></div>
+      <a className="btn linea" href={`${src}?descargar`}><Icono nombre="descargar" />Descargar PDF</a></div></div>
     <div className="lectura-cuerpo"><div className="in"><Visor src={src} /></div></div>
     <Cierre id={m.id} titulo={m.title} examenes={examenes} volver={`/capacitaciones/${area}`} /></>;
 }

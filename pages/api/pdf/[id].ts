@@ -8,6 +8,8 @@ import { sesionActiva } from "@/lib/sesion";
 // Se publica como /pdf/:id (ver next.config.ts). Está en pages/ porque las rutas de app/ quitan Content-Length,
 // y sin ese dato el visor no puede pedir el PDF por partes: espera el archivo entero para mostrar la primera página.
 export const config = { api: { responseLimit: false }, supportsResponseStreaming: true };
+// Con ?descargar el archivo se guarda con el título del material. El celular suele ignorar el atributo `download` del enlace y abre el PDF encima del sitio.
+const adjunto = (titulo: string) => `attachment; filename*=UTF-8''${encodeURIComponent(`${titulo}.pdf`).replace(/['()*]/g, c => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)}`;
 const uno = (v: string | string[] | undefined) => Array.isArray(v) ? v[0] : v;
 
 export default async function pdf(req: NextApiRequest, res: NextApiResponse) {
@@ -30,7 +32,7 @@ export default async function pdf(req: NextApiRequest, res: NextApiResponse) {
   if (etag) res.setHeader("ETag", etag);
   if (file.statusCode === 304) return res.status(304).end();
   const parte = file.headers.get("content-range"), largo = file.headers.get("content-length");
-  res.status(parte ? 206 : 200).setHeader("Content-Type", "application/pdf").setHeader("Content-Disposition", "inline").setHeader("Accept-Ranges", "bytes");
+  res.status(parte ? 206 : 200).setHeader("Content-Type", "application/pdf").setHeader("Content-Disposition", req.query.descargar === undefined ? "inline" : adjunto(material.title)).setHeader("Accept-Ranges", "bytes");
   if (parte) res.setHeader("Content-Range", parte);
   if (largo && !file.headers.get("content-encoding")) res.setHeader("Content-Length", largo);
   if (req.method === "HEAD") { corte.abort(); return res.end(); }
