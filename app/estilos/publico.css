@@ -77,18 +77,20 @@
 }
 @media (min-width:90rem){.portada h1{font-size:7.5rem}}
 
+/* Con la letra del teléfono al doble, una palabra larga se corta con guion en lugar de salirse de la pantalla */
+:is(.generales,.resto,.dias,.material-texto){overflow-wrap:break-word;hyphens:auto;hyphenate-limit-chars:10}
 /* Horarios: las dos reuniones generales en grande; el resto, debajo */
 /* El miércoles es la hoja de la puerta, entreabierta; el sábado, la luz que hay detrás */
 .generales{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--luz);color:var(--negro)}
 .generales section{position:relative;padding:var(--e-6) var(--e-1) var(--e-6) var(--e-3)}
 .generales section:first-child{padding-left:var(--margen);background:var(--marfil);clip-path:polygon(0 0,100% 1.25rem,100% calc(100% - 1.25rem),0 100%)}
 .generales h2{font:var(--cartel);font-size:min(7.5vw,var(--t-3))}
-.generales .hora{display:flex;flex-wrap:wrap;align-items:baseline;gap:.06em;margin-block:.08em .14em;font:var(--cartel);font-size:var(--t-1);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.035em}
+.generales .hora{display:flex;flex-wrap:wrap;align-items:baseline;margin-block:.08em .14em;font:var(--cartel);font-size:var(--t-1);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.035em}
 .generales .hora time{font-variant-numeric:inherit}
-.generales .hora small{font-size:min(5vw,max(.3em,1rem));letter-spacing:0}
+.generales .hora small{margin-left:.42rem;font-weight:400;font-size:1rem;letter-spacing:0;color:var(--gris)}
 .generales p:not(.hora){font-size:min(4.4vw,var(--t-base))}
 .generales b{font-size:min(4.6vw,var(--t-medio));font-weight:600}
-.resto{display:grid;gap:var(--e-5);padding-block:var(--e-seccion)}
+.resto{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-5);padding-block:var(--e-seccion)}
 .resto header{margin-bottom:var(--e-3);padding-top:var(--e-3);border-top:2px solid var(--negro)}
 .resto h2{font-size:var(--t-3)}
 .resto header p{margin-top:.25rem;color:var(--gris)}
@@ -96,6 +98,7 @@
 .resto li{display:grid;grid-template-columns:4.25rem 2.25rem minmax(0,1fr);align-items:baseline;padding-block:.3rem;font-size:var(--t-medio)}
 .resto time{font:var(--cartel);font-size:var(--t-3);letter-spacing:-.022em;font-variant-numeric:lining-nums tabular-nums}
 .resto li small{font:400 1rem var(--textos);color:var(--gris)}
+.resto .junto{display:inline-block;max-width:100%;white-space:normal}
 .resto section>p{margin-top:var(--e-2);color:var(--gris)}
 .resto dl div{padding-block:var(--e-1)}
 .resto dt{color:var(--gris)}
@@ -153,9 +156,9 @@ main:has(.calendario){background:var(--niebla)}
 .mes-volver{margin-top:var(--e-2);text-align:center}
 .mes-volver a{display:inline-flex;align-items:center;min-height:2.75rem;font-weight:600}
 .agenda{min-width:0}
-.agenda h2{font-size:var(--t-3)}
+.agenda h2{margin-bottom:.5rem;font-size:var(--t-3)}
 .dias>li{display:grid;gap:var(--e-2);padding-block:var(--e-4);border-bottom:1px solid var(--linea)}
-.dias>li>div{display:grid;gap:var(--e-3);min-width:0}
+.dias>li>div{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-3);min-width:0}
 .dias h3{line-height:1.15}
 .dias .cuando{font-weight:600}
 .dias .encuentro p{max-width:var(--lectura)}
@@ -198,7 +201,8 @@ main:has(.calendario){background:var(--niebla)}
   .mes-caja{grid-area:mes;align-self:start;position:sticky;top:6rem}
 }
 @media (min-width:60rem) and (max-width:74.99rem){.dias>li{grid-template-columns:minmax(0,1fr);gap:var(--e-2)}.mes-caja{padding:var(--e-3)}.mes-barra h2{font-size:1.35rem}.dias>li .fecha{margin-top:0}}
-@media (min-width:75rem){.calendario>.in{column-gap:var(--e-7)}}
+/* En la computadora, el día y el título van en el mismo renglón */
+@media (min-width:75rem){.calendario>.in{column-gap:var(--e-7)}.agenda{margin-top:1.25rem}.dias>li{align-items:baseline}.vienen .fecha{margin-top:0}.vienen .fecha span{align-self:center}}
 /* En celular el mes va compacto, para que lo próximo asome en la primera pantalla, y cada día ocupa menos: la fecha a la izquierda y los encuentros al lado */
 @media (max-width:39.99rem){
   .calendario>.in{gap:var(--e-4)}
@@ -289,14 +293,14 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 .sello.leido{border-color:var(--acento);background:var(--acento);color:var(--marfil)}
 .sello.leido .icono{width:1.6rem;height:1.6rem;stroke-width:2.5}
 .etiqueta-leido{display:inline-block;margin-left:var(--e-1);padding:.3rem .6rem;border-radius:var(--radio);background:var(--luz-suave);color:var(--negro);font:600 .9375rem/1 var(--textos);letter-spacing:0;word-spacing:0;vertical-align:middle}
-.material-texto{flex:1 1 9rem;display:grid;align-content:center;min-width:0;min-height:3.25rem;overflow-wrap:break-word}
+.material-texto{flex:1 1 9rem;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-width:0;min-height:3.25rem;overflow-wrap:break-word}
 .materiales .sello{margin-top:.125rem}
 .materiales h2{font-size:var(--t-3)}
 .material-texto p{max-width:var(--lectura);margin-top:var(--e-1);color:var(--gris);white-space:pre-line}
 @media (max-width:39.99rem){
   .materiales li{column-gap:var(--e-3)}
   .materiales .material-texto{flex-basis:0}
-  .materiales .acciones{grid-template-columns:1fr 1fr}
+  .materiales .acciones{grid-template-columns:repeat(auto-fit,minmax(min(100%,7.75rem),1fr))}
   .materiales .acciones.varios{grid-template-columns:1fr}
   .materiales .acciones>:only-child{grid-column:1/-1}
   .materiales .acciones .btn{padding-inline:.25rem;font-size:clamp(.9375rem,4.2vw,1rem);white-space:nowrap}.materiales .btn .icono{display:none}
@@ -316,7 +320,12 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 .visor-pagina>*{grid-area:1/1}
 .visor-pagina canvas{display:block;width:100%;height:100%}
 .visor-pagina p{padding:var(--e-3);text-align:center;color:var(--gris)}
-.visor-cuenta{position:sticky;bottom:var(--e-3);justify-self:center;padding:.35rem .9rem;border-radius:var(--radio);background:var(--negro);color:var(--marfil);font-weight:600;font-variant-numeric:tabular-nums}
+.visor-cuenta{position:sticky;bottom:var(--e-3);justify-self:center;display:grid;min-height:2.75rem;border-radius:var(--radio);background:var(--negro);color:var(--marfil);font-weight:600;font-variant-numeric:tabular-nums}
+.visor-cuenta>*{display:flex;align-items:center;gap:.3rem;padding-inline:1rem}
+.visor-cuenta button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.visor-cuenta select{field-sizing:content;text-align-last:right;width:auto;min-height:2.75rem;margin-left:-1rem;padding:0 0 0 1rem;border:0;background:none;color:inherit;font-weight:600;appearance:none;cursor:pointer}
+.visor-cuenta option{background:#fff;color:#000}
+.visor-cuenta label::after{content:"";width:.45rem;height:.45rem;margin:-.25rem 0 0 .35rem;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 .lectura-cuerpo .aviso{max-width:60rem;margin-inline:auto}
 .visor-espera{display:grid;gap:var(--e-3);max-width:60rem;min-height:60svh;align-content:start;margin-inline:auto;text-align:center;color:var(--gris)}
 .cierre{display:grid;justify-items:center;gap:var(--e-2);padding-block:var(--e-6);text-align:center}
@@ -341,7 +350,7 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 .jovenes-horas div+div{padding-left:var(--e-3);background:var(--luz)}
 .jovenes-horas dt{font-size:min(5.6vw,var(--t-medio));font-weight:600}
 .jovenes-horas dd{font:var(--cartel);font-size:var(--t-1);font-variant-numeric:lining-nums proportional-nums;letter-spacing:-.035em}
-.jovenes-horas dd small{margin-left:.15em;font-size:min(5vw,max(.3em,1rem));letter-spacing:0}
+.jovenes-horas dd small{font-weight:400;font-size:1rem;letter-spacing:0;color:var(--gris)}
 @media (min-width:40rem){
   .jovenes-texto p b{font-size:var(--t-2)}
   .jovenes-horas dd{font-size:var(--t-portada)}
@@ -388,9 +397,9 @@ main:has(.grupos){background:var(--luz)}   /* si sobra pantalla, el piso de luz 
 .cita p{font-size:var(--t-base);font-weight:700;line-height:1.45;text-wrap:balance}
 .cita footer{margin-top:.25rem;font-size:var(--t-chico);color:var(--gris)}
 
-.cita.cierre{padding:var(--e-5) var(--margen) var(--e-6);text-align:center}
+.cita.cierre{gap:0;padding:var(--e-5) var(--margen) var(--e-6);text-align:center}
 .cita.cierre p{margin:0;max-width:none;color:var(--negro)}
-.cita.cierre footer{color:var(--gris)}
+.cita.cierre footer{margin-top:.3rem;color:var(--gris)}
 .horarios .cierre,.seccion+.cierre{padding-top:0}
 
 /* Con un solo anuncio, el fondo de la cabecera llega hasta el pie */

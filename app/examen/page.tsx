@@ -15,7 +15,7 @@ export const dynamic = "force-dynamic";
 const cuantas = (n: number) => n === 1 ? "1 pregunta" : `${n} preguntas`;
 export default async function PaginaExamen() {
   const t = await turnoActual();
-  if (!t?.name) { despertar(); return <Acceso titulo="Examen"><Entrar /></Acceso>; }
+  if (!t?.name) { despertar(); return <Acceso titulo="Examen" bajada="El código te lo da quien te toma el examen."><Entrar /></Acceso>; }
   const { exam } = t, estado = estadoDe(t), preguntas = preguntasDe(t);
   if (estado === "sin empezar") return <OtroCodigo actual={t.code}><Acceso titulo={exam.title} bajada={`${t.name}, son ${cuantas(exam.ask ?? preguntasDe(exam).length)} y tenés ${exam.minutes === 1 ? "1 minuto" : `${exam.minutes} minutos`}.`}>
     <form className="formulario" action={empezar}><p>Hay un solo intento, y el tiempo no se detiene aunque cierres la página.</p>

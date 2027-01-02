@@ -26,5 +26,5 @@ export default function Entrar() {
 // En un teléfono donde ya rindió otra persona, un enlace con otro código abre la entrada y no el examen anterior.
 export function OtroCodigo({ actual, children }: { actual: string; children: ReactNode }) {
   const enlace = useEnlace();
-  return enlace && enlace !== actual ? <Acceso titulo="Examen"><Entrar /></Acceso> : children;
+  return enlace && enlace !== actual ? <Acceso titulo="Examen" bajada="El código te lo da quien te toma el examen."><Entrar /></Acceso> : children;
 }

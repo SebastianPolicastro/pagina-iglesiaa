@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Aviso } from "@/app/ui/Mensajes";
+import { dondeQuedo, recordar } from "@/lib/lectura.mjs";
 
 type Documento = { doc: PDFDocumentProxy; proporcion: string };
 type Abierto = Documento & { vertical: boolean };
@@ -27,9 +28,19 @@ async function pedir(src: string, desde: number, hasta: number, signal: AbortSig
   }
 }
 
+// La página en la que quedó se guarda solo en este teléfono. Si no deja guardar, el visor anda igual.
+const PAGINAS = "paginas";
+const guardadas = () => { try { return localStorage.getItem(PAGINAS) ?? "{}"; } catch { return "{}"; } };
+const guardar = (src: string, pagina: number, total: number) => { try { localStorage.setItem(PAGINAS, recordar(guardadas(), src, pagina, total)); } catch { /* sigue sin recordar */ } };
+
 // Muestra el PDF pidiendo solo las partes que hacen falta: la primera página aparece sin bajar el archivo entero.
 export default function Visor({ src }: { src: string }) {
   const [documento, setDocumento] = useState<Abierto | null>(null), [error, setError] = useState(false), [actual, setActual] = useState(1), [cortado, setCortado] = useState(false);
+  const [seguir, setSeguir] = useState<number | null>(null), hojas = useRef<HTMLDivElement>(null);
+  const cuantas = documento?.doc.numPages;
+  // Lo guardado no se pisa mientras se ofrece seguir. Si pasa la segunda página, eligió leer desde el principio.
+  const ofrecer = seguir !== null && actual <= 2;
+  useEffect(() => { if (cuantas && !ofrecer) guardar(src, actual, cuantas); }, [src, actual, cuantas, ofrecer]);
   useEffect(() => {
     let vivo = true, cerrar = () => {};
     const corte = new AbortController();
@@ -49,7 +60,9 @@ export default function Visor({ src }: { src: string }) {
       const tarea = pdfjs.getDocument({ ...origen, rangeChunkSize: PARTE, disableAutoFetch: true, disableStream: true, useWasm: false, wasmUrl: "/pdfjs/", standardFontDataUrl: "/pdfjs/" });
       cerrar = () => { tarea.destroy().catch(() => {}); };
       const doc = await tarea.promise, { width, height } = (await doc.getPage(1)).getViewport({ scale: 1 });
-      if (vivo) setDocumento({ doc, proporcion: `${width} / ${height}`, vertical: height > width });
+      if (!vivo) return;
+      setSeguir(dondeQuedo(guardadas(), src, doc.numPages));
+      setDocumento({ doc, proporcion: `${width} / ${height}`, vertical: height > width });
     })().catch(fallar);
     return () => { vivo = false; corte.abort(); cerrar(); };
   }, [src]);
@@ -58,9 +71,16 @@ export default function Visor({ src }: { src: string }) {
   if (error) return <Aviso tono="error">No se pudo mostrar el material acá. <a href={src} target="_blank">Abrir el PDF</a></Aviso>;
   if (!documento) return <div className="visor-espera" role="status"><div className="progreso" />{espera || "Abriendo el material…"}</div>;
   const { doc, proporcion, vertical } = documento, total = doc.numPages;
-  return <div className={vertical ? "visor vertical" : "visor"}>
+  const ir = (pagina: number) => {
+    setSeguir(null);
+    const hoja = hojas.current!.children[pagina - 1] as HTMLElement;
+    hoja.scrollIntoView({ behavior: "instant", block: hoja.offsetHeight < window.innerHeight ? "center" : "start" });
+  };
+  return <div className={vertical ? "visor vertical" : "visor"} ref={hojas}>
     {Array.from({ length: total }, (_, i) => <Pagina key={i} doc={doc} proporcion={proporcion} numero={i + 1} total={total} alVer={setActual} />)}
-    <p className="visor-cuenta" aria-hidden="true">{espera || `${actual} / ${total}`}</p>
+    <div className="visor-cuenta">{espera ? <span aria-hidden="true">{espera}</span>
+      : ofrecer ? <button type="button" onClick={() => ir(seguir)}>Seguir en la página {seguir}</button>
+      : <label><select aria-label="Ir a la página" value={actual} onChange={e => ir(Number(e.target.value))}>{Array.from({ length: total }, (_, i) => <option key={i}>{i + 1}</option>)}</select><span>/ {total}</span></label>}</div>
     <p className="oculto" role="status">{espera}</p></div>;
 }
 
