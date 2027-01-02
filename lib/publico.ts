@@ -1,8 +1,8 @@
-import type { Event, Post } from "@prisma/client";
+import type { Area, Event, Post } from "@prisma/client";
 import { unstable_cache } from "next/cache";
 import { db } from "@/lib/db";
 
-// Lo que ve cualquier visita se guarda en una copia: abre al instante aunque la base esté dormida, y si la base falla se sigue viendo lo último.
+// Lo que ve cualquier visita (encuentros, anuncios y materiales) se guarda en una copia: abre al instante aunque la base esté dormida, y si la base falla se sigue viendo lo último.
 // Al publicar, cambiar o eliminar desde Gestión, la copia se descarta en el momento. Un cambio hecho a mano en la base tarda hasta 5 minutos.
 export const CONTENIDO = "contenido";
 const opciones = { tags: [CONTENIDO], revalidate: 300 };
@@ -16,6 +16,14 @@ export const encuentrosEntre = async (desde: Date, hasta: Date) => conFechas(awa
 // Se guardan varios: si la copia es de ayer, los que ya empezaron se saltean y queda el que sigue.
 const leerProximos = unstable_cache(() => db.event.findMany({ where: { start: { gte: new Date() } }, orderBy: { start: "asc" }, take: 12 }), ["proximos"], opciones);
 export const proximos = async (desde: Date) => conFechas(await leerProximos()).filter(e => e.start >= desde);
+
+// El material de Líderes pide clave: no se guarda en la copia, se lee siempre de la base.
+const campos = { id: true, title: true, description: true, formUrl: true, moreForms: true };
+const delArea = (area: Area) => db.material.findMany({ where: { area }, orderBy: { date: "asc" }, select: campos });
+const delAreaEnCopia = unstable_cache(delArea, ["materiales"], opciones);
+export const materiales = (area: Area) => area === "LIDERES" ? delArea(area) : delAreaEnCopia(area);
+// Si no está en la copia, se busca en la base antes de decir que no existe.
+export const material = async (id: string, area: Area) => (await materiales(area)).find(m => m.id === id) ?? db.material.findFirst({ where: { id, area }, select: campos });
 
 const leerAnuncios = unstable_cache((saltear: number, cuantos: number) => db.post.findMany({ orderBy: [{ date: "desc" }, { id: "desc" }], skip: saltear, take: cuantos }), ["anuncios"], opciones);
 export const anuncios = async (saltear: number, cuantos: number): Promise<Post[]> => (await leerAnuncios(saltear, cuantos)).map(p => ({ ...p, date: new Date(p.date) }));

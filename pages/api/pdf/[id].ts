@@ -20,7 +20,9 @@ export default async function pdf(req: NextApiRequest, res: NextApiResponse) {
 
   const pedido: Record<string, string> = {};
   for (const k of ["range", "if-range"]) { const v = uno(req.headers[k]); if (v) pedido[k] = v; }
-  const file = await get(material.url, { access: "private", headers: pedido, ifNoneMatch: (!reservado && req.headers["if-none-match"]) || undefined });
+  // Con una señal de corte, Next entrega la respuesta sin guardar otra copia entera en memoria.
+  const corte = new AbortController();
+  const file = await get(material.url, { access: "private", abortSignal: corte.signal, headers: pedido, ifNoneMatch: (!reservado && req.headers["if-none-match"]) || undefined });
   if (!file) return res.status(404).send("No encontrado");
   // El navegador puede guardar una copia, pero siempre vuelve a preguntar antes de usarla. La de líderes no se guarda.
   res.setHeader("Cache-Control", reservado ? "private, no-store" : "private, no-cache");
@@ -31,7 +33,7 @@ export default async function pdf(req: NextApiRequest, res: NextApiResponse) {
   res.status(parte ? 206 : 200).setHeader("Content-Type", "application/pdf").setHeader("Content-Disposition", "inline").setHeader("Accept-Ranges", "bytes");
   if (parte) res.setHeader("Content-Range", parte);
   if (largo && !file.headers.get("content-encoding")) res.setHeader("Content-Length", largo);
-  if (req.method === "HEAD") { await file.stream.cancel(); return res.end(); }
+  if (req.method === "HEAD") { corte.abort(); return res.end(); }
   // Si la persona cierra el visor o este pasa a pedir por partes, se corta la descarga.
   try { await pipeline(Readable.fromWeb(file.stream as import("node:stream/web").ReadableStream), res); } catch { res.destroy(); }
 }

@@ -8,16 +8,28 @@ type Abierto = Documento & { vertical: boolean };
 
 // El plan gratuito del almacenamiento cuenta las lecturas: con tramos de 512 KB, leer un libro entero usa la cuarta parte que con 128 KB.
 const PARTE = 524288;
-// Pide un tramo del archivo. Si el servidor responde con el archivo entero, `total` queda vacío.
-async function pedir(src: string, desde: number, hasta: number, signal: AbortSignal) {
-  const r = await fetch(src, { headers: { Range: `bytes=${desde}-${hasta - 1}` }, signal });
-  if (!r.ok) throw new Error(`El PDF respondió ${r.status}`);
-  return { datos: new Uint8Array(await r.arrayBuffer()), total: r.status === 206 ? Number(r.headers.get("content-range")?.split("/")[1]) || 0 : 0 };
+// Pide un tramo del archivo. En el celular la señal se corta por momentos: prueba tres veces o, con `alEsperar`, avisa y sigue hasta que vuelva.
+// Si el servidor responde con el archivo entero, `total` queda vacío.
+async function pedir(src: string, desde: number, hasta: number, signal: AbortSignal, alEsperar?: () => void) {
+  for (let intento = 1; ; intento++) {
+    let estado = 0;
+    try {
+      const r = await fetch(src, { headers: { Range: `bytes=${desde}-${hasta - 1}` }, signal });
+      estado = r.status;
+      if (!r.ok) throw new Error(`El PDF respondió ${estado}`);
+      return { datos: new Uint8Array(await r.arrayBuffer()), total: estado === 206 ? Number(r.headers.get("content-range")?.split("/")[1]) || 0 : 0 };
+    } catch (e) {
+      // Un 4xx quiere decir que el archivo no está: insistir no sirve.
+      if (signal.aborted || (estado >= 400 && estado < 500) || (intento >= 3 && !alEsperar)) throw e;
+      if (intento >= 3) alEsperar?.();
+      await new Promise(r => setTimeout(r, Math.min(intento * 800, 3000)));
+    }
+  }
 }
 
 // Muestra el PDF pidiendo solo las partes que hacen falta: la primera página aparece sin bajar el archivo entero.
 export default function Visor({ src }: { src: string }) {
-  const [documento, setDocumento] = useState<Abierto | null>(null), [error, setError] = useState(false), [actual, setActual] = useState(1);
+  const [documento, setDocumento] = useState<Abierto | null>(null), [error, setError] = useState(false), [actual, setActual] = useState(1), [cortado, setCortado] = useState(false);
   useEffect(() => {
     let vivo = true, cerrar = () => {};
     const corte = new AbortController();
@@ -29,10 +41,8 @@ export default function Visor({ src }: { src: string }) {
       // Los archivos de /pdfjs/ son de la misma versión que la biblioteca: si se actualiza, hay que copiarlos de nuevo.
       class Partes extends pdfjs.PDFDataRangeTransport {
         async requestDataRange(desde: number, hasta: number) {
-          for (let intento = 1; ; intento++) {
-            try { this.onDataRange(desde, (await pedir(src, desde, hasta, corte.signal)).datos); return; }
-            catch (e) { if (corte.signal.aborted) return; if (intento === 3) return fallar(e); await new Promise(r => setTimeout(r, intento * 800)); }
-          }
+          // A mitad de la lectura se insiste todo lo que haga falta: si no, se perdería la página en la que estaba.
+          try { const { datos } = await pedir(src, desde, hasta, corte.signal, () => setCortado(true)); setCortado(false); this.onDataRange(desde, datos); } catch (e) { fallar(e); }
         }
       }
       const origen = inicio.total ? { range: new Partes(inicio.total, inicio.datos) } : { data: inicio.datos };
@@ -44,12 +54,14 @@ export default function Visor({ src }: { src: string }) {
     return () => { vivo = false; corte.abort(); cerrar(); };
   }, [src]);
 
+  const espera = cortado ? "Sin conexión. Probando de nuevo…" : "";
   if (error) return <Aviso tono="error">No se pudo mostrar el material acá. <a href={src} target="_blank">Abrir el PDF</a></Aviso>;
-  if (!documento) return <div className="visor-espera" role="status"><div className="progreso" />Abriendo el material…</div>;
+  if (!documento) return <div className="visor-espera" role="status"><div className="progreso" />{espera || "Abriendo el material…"}</div>;
   const { doc, proporcion, vertical } = documento, total = doc.numPages;
   return <div className={vertical ? "visor vertical" : "visor"}>
     {Array.from({ length: total }, (_, i) => <Pagina key={i} doc={doc} proporcion={proporcion} numero={i + 1} total={total} alVer={setActual} />)}
-    <p className="visor-cuenta" aria-hidden="true">{actual} / {total}</p></div>;
+    <p className="visor-cuenta" aria-hidden="true">{espera || `${actual} / ${total}`}</p>
+    <p className="oculto" role="status">{espera}</p></div>;
 }
 
 function Pagina({ doc, proporcion, numero, total, alVer }: Documento & { numero: number; total: number; alVer: (n: number) => void }) {

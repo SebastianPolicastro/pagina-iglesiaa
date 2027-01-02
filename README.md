@@ -6,7 +6,7 @@ Next.js 16, React 19, Prisma 6, PostgreSQL (Neon) y Vercel Blob para PDFs.
 
 ## Configuración local
 
-1. Usá Node.js 22 o superior y copiá `.env.example` a `.env`.
+1. Usá Node.js 24 o 26 (Vercel usa la 26) y copiá `.env.example` a `.env`.
 2. Completá `DATABASE_URL`, `AUTH_SECRET`, `LIDERES_CLAVE` y `BLOB_READ_WRITE_TOKEN` si vas a usar archivos.
 3. Generá un valor aleatorio nuevo por entorno para `AUTH_SECRET` con `openssl rand -base64 48`.
 4. Aplicá las migraciones con `npm run prisma:deploy`.
@@ -54,4 +54,4 @@ Editá los textos institucionales y datos de contacto en `lib/sitio.ts`. El domi
 ## Pruebas
 
 - `npm run typecheck`, `npm run lint` y `npm test` no necesitan base de datos.
-- `npm run test:e2e` recorre los permisos con el sitio en marcha. Escribe datos, así que se niega a correr si el sitio o la base no son locales. Las variables que usa están al principio de `test/e2e/permisos.test.mjs`.
+- `npm run test:e2e` recorre los permisos y la publicación de un PDF con el sitio en marcha, iniciado con `NODE_OPTIONS="--require ./test/e2e/almacen.cjs"` para que los archivos no salgan de la computadora. Escribe datos, así que se niega a correr si el sitio o la base no son locales. Las variables que usa están al principio de `test/e2e/permisos.test.mjs`.

@@ -40,7 +40,7 @@ Todos están en `app/estilos/tokens.css`, con su uso al lado. Los principales:
 | Fondo | Marfil `#FBF7EF`, y alternativo `#F5EEE2` |
 | La luz de la puerta | `#F1DCBE` |
 | Acento: acción principal, dónde estoy, lo próximo | Terracota `#A84A29` |
-| Texto | `#161514`, secundario `#5D5850` |
+| Texto | `#161514`, secundario `#4B463F` |
 | Errores y eliminar | `#A5142F` |
 
 ## Dónde se cambia cada cosa

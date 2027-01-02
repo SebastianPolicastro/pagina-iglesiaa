@@ -18,24 +18,10 @@ const con = (ruta: string, clave: "ok" | "error", valor: string) => `${ruta}${ru
 const regreso = (f: FormData) => { const v = txt(f, "volver"); return /^\/admin(\?|$)/.test(v) ? v : "/admin"; };
 // Después de guardar, devuelve el código del envío para que la pantalla borre ese borrador y ningún otro.
 const guardado = (f: FormData, texto: string) => { const ruta = con(regreso(f), "ok", texto), envio = txt(f, "envio"); return ID.test(envio) ? `${ruta}&envio=${envio}` : ruta; };
+// Se pide solo el principio del archivo: si es un PDF, lo dice ahí. Leer una parte y cancelar el resto puede quedar esperando para siempre, porque Next duplica la respuesta.
 async function esPdf(pathname: string) {
-  const file = await get(pathname, { access: "private" });
-  if (!file?.stream) return false;
-  const reader = file.stream.getReader();
-  try {
-    let bytes = new Uint8Array();
-    while (bytes.length < 1024) {
-      const { value, done } = await reader.read();
-      if (value) {
-        const combined = new Uint8Array(Math.min(1024, bytes.length + value.length));
-        combined.set(bytes);
-        combined.set(value.subarray(0, combined.length - bytes.length), bytes.length);
-        bytes = combined;
-      }
-      if (done || !value?.length) break;
-    }
-    return hasPdfSignature(bytes);
-  } finally { await reader.cancel().catch(() => undefined); }
+  const file = await get(pathname, { access: "private", headers: { range: "bytes=0-1023" } });
+  return !!file?.stream && hasPdfSignature(new Uint8Array(await new Response(file.stream).arrayBuffer()));
 }
 
 export async function guardarPdf(title: string, a: string, pathname: string, exams: string[], description: string) {
@@ -53,6 +39,7 @@ export async function guardarPdf(title: string, a: string, pathname: string, exa
       await anotar(tx, actorId, "create", "material", [material.id]);
     });
   } catch (error) { await descartar(m.pathname); throw new Error("No se pudo guardar el material.", { cause: error }); }
+  updateTag(CONTENIDO);
   revalidatePath("/admin");
 }
 

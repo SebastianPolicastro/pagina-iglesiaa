@@ -1,8 +1,12 @@
 // Recorre el sitio en marcha como lo haría una persona sin permiso. Solo corre contra una copia local con datos de prueba.
+// El sitio se inicia con el almacén de mentira (ver almacen.cjs).
 // Uso: SITIO=http://localhost:3000 DATABASE_URL=… LIDERES_CLAVE=… ADMIN_EMAIL=… ADMIN_CLAVE=… npm run test:e2e
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { createServer } from "node:http";
 import { PrismaClient } from "@prisma/client";
+import { upload } from "@vercel/blob/client";
 import { SignJWT } from "jose";
 import { codigoDe } from "../../lib/totp.mjs";
 
@@ -37,15 +41,15 @@ after(async () => {
   await db.$disconnect();
 });
 
-// El código de cada acción está en los archivos que baja la pantalla de los ayudantes, que es pública. Cambia en cada compilación.
-let acciones;
-const codigoDeAccion = async (nombre) => {
-  acciones ??= (async () => {
-    const html = await (await fetch(new URL("/buffet", SITIO))).text();
+// El código de cada acción está en los archivos que baja la pantalla que la usa. Cambia en cada compilación.
+const acciones = {};
+const codigoDeAccion = async (nombre, pantalla, ir) => {
+  acciones[pantalla] ??= (async () => {
+    const html = await (await ir(pantalla)).text();
     const archivos = [...new Set([...html.matchAll(/static\/chunks\/[^"'\\ ?]+\.js/g)].map(([a]) => a))];
     return (await Promise.all(archivos.map(async (a) => (await fetch(new URL(`/_next/${a}`, SITIO))).text()))).join("\n");
   })();
-  const codigo = new RegExp(`"([0-9a-f]{40,})",[^"]{0,120}"${nombre}"`).exec(await acciones)?.[1];
+  const codigo = new RegExp(`"([0-9a-f]{40,})",[^"]{0,120}"${nombre}"`).exec(await acciones[pantalla])?.[1];
   assert.ok(codigo, `No se encontró la acción ${nombre}`);
   return codigo;
 };
@@ -72,16 +76,18 @@ const persona = (ip = `10.9.0.${++ultimaIp}`) => {
     for (const [k, v] of Object.entries(datos)) cuerpo.append(k, v);
     return ir(ruta, { method: "POST", body: cuerpo, headers: { origin: new URL(SITIO).origin } });
   };
-  // Llama a una acción del buffet igual que la pantalla, y devuelve el error que se le muestra a la persona ("" si salió bien).
+  // Llama a una acción igual que la pantalla. El código se busca en `pantalla`, que en el buffet es la de los ayudantes porque es pública.
+  const llamar = async (ruta, pantalla, nombre, ...datos) => ir(ruta, { method: "POST", body: JSON.stringify(datos), signal: AbortSignal.timeout(15000), headers: { origin: new URL(SITIO).origin, accept: "text/x-component", "content-type": "text/plain;charset=UTF-8", "next-action": await codigoDeAccion(nombre, pantalla, ir) } });
+  // Una acción del buffet: devuelve el error que se le muestra a la persona ("" si salió bien).
   const accion = async (nombre, ...datos) => {
-    const r = await ir("/admin/buffet", { method: "POST", body: JSON.stringify(datos), headers: { origin: new URL(SITIO).origin, accept: "text/x-component", "content-type": "text/plain;charset=UTF-8", "next-action": await codigoDeAccion(nombre) } });
+    const r = await llamar("/admin/buffet", "/buffet", nombre, ...datos);
     const texto = await r.text();
     assert.equal(r.status, 200, `${nombre}: ${texto.slice(0, 300)}`);
     const resultado = /^1:(\{.*\})$/m.exec(texto);
     assert.ok(resultado, `${nombre} no devolvió un resultado: ${texto.slice(0, 300)}`);
     return JSON.parse(resultado[1]).error ?? "";
   };
-  return { cookies, ir, enviar, accion, comoLider: (clave = LIDERES_CLAVE) => enviar("/lideres", "clave", { clave }), comoAdmin: (password = ADMIN_CLAVE) => enviar("/admin/login", "password", { email: ADMIN_EMAIL, password }) };
+  return { cookies, ir, enviar, llamar, accion, comoLider: (clave = LIDERES_CLAVE) => enviar("/lideres", "clave", { clave }), comoAdmin: (password = ADMIN_CLAVE) => enviar("/admin/login", "password", { email: ADMIN_EMAIL, password }) };
 };
 const destino = (r) => (r.headers.get("location") ?? "").replace(SITIO, "");
 
@@ -225,7 +231,7 @@ test("los materiales públicos se ven y los buscadores no entran a zonas privada
   assert.doesNotMatch(await (await p.ir("/sitemap.xml")).text(), /lideres/);
 });
 
-test("lo que se publica, se cambia o se elimina en Gestión se ve en el sitio en el momento", async () => {
+test("lo que se publica, se cambia, se elimina o se recupera en Gestión se ve en el sitio en el momento", async () => {
   await db.loginAttempt.deleteMany();
   await db.admin.updateMany({ data: { totp: null, totpPendiente: null, totpPaso: null } });
   const p = persona(), visita = persona(), ver = async (ruta) => (await visita.ir(ruta)).text();
@@ -244,6 +250,63 @@ test("lo que se publica, se cambia o se elimina en Gestión se ve en el sitio en
   await ver("/anuncios");
   await p.enviar("/admin?tab=anuncios", "tipo", { title: `${marca} aviso`, body: "x" });
   assert.match(await ver("/anuncios"), new RegExp(`${marca} aviso`));
+  // Un material: se cambia, pasa a Líderes (deja de verse sin clave en ese mismo momento), vuelve y se elimina
+  const lista = "/capacitaciones/miembros", leccion = `${marca} lección`;
+  const m = await db.material.create({ data: { title: `${marca} sin copiar`, area: "MIEMBROS", url: `pdfs/${marca}-x.pdf` } });
+  const editar = (area) => p.enviar(`/admin/editar/material/${m.id}`, "title", { title: leccion, area, description: "", formUrl: "" });
+  await ver(lista);
+  assert.match(destino(await editar("MIEMBROS")), /ok=/);
+  assert.match(await ver(lista), new RegExp(leccion));
+  assert.match(await ver(`${lista}/${m.id}`), new RegExp(leccion));
+  await editar("LIDERES");
+  assert.doesNotMatch(await ver(lista), new RegExp(leccion));
+  assert.equal((await visita.ir(`${lista}/${m.id}`)).status, 404);
+  await editar("MIEMBROS");
+  assert.match(await ver(lista), new RegExp(leccion));
+  const busqueda = `/admin?q=${encodeURIComponent(leccion)}`, eliminar = /<button[^>]* name="(\$ACTION_ID_\w+)"/.exec(await (await p.ir(busqueda)).text())[1];
+  assert.match(destino(await p.enviar(busqueda, "ids", { ids: m.id, [eliminar]: "" })), /ok=Eliminados/);
+  assert.doesNotMatch(await ver(lista), new RegExp(leccion));
+  assert.match(destino(await p.enviar("/admin?tab=papelera", "id", {})), /ok=Recuperado/);
+  assert.match(await ver(lista), new RegExp(leccion));
+});
+
+test("un PDF se sube, se publica y se lee entero o por partes; lo que no es un PDF se rechaza y se borra", async (t) => {
+  await db.loginAttempt.deleteMany();
+  const archivos = new Map();
+  const almacen = createServer(async (q, r) => {
+    const { pathname, searchParams } = new URL(q.url, SITIO), cuerpo = Buffer.concat(await q.toArray());
+    if (q.method === "PUT") { const ruta = searchParams.get("pathname"); archivos.set(ruta, cuerpo); return r.end(JSON.stringify({ pathname: ruta })); }
+    if (q.method === "POST") { for (const ruta of JSON.parse(cuerpo).urls) archivos.delete(ruta); return r.end("{}"); }
+    const datos = archivos.get(pathname.slice(1)), [, desde, hasta] = /bytes=(\d+)-(\d+)/.exec(q.headers.range ?? "") ?? [], etag = '"1"';
+    if (!datos || q.headers["if-none-match"] === etag) return r.writeHead(datos ? 304 : 404).end();
+    const parte = desde ? datos.subarray(Number(desde), Number(hasta) + 1) : datos;
+    r.writeHead(desde ? 206 : 200, { etag, "content-length": parte.length, ...(desde && { "content-range": `bytes ${desde}-${Number(desde) + parte.length - 1}/${datos.length}` }) }).end(parte);
+  }).listen(4010);
+  t.after(() => { almacen.close(); almacen.closeAllConnections(); });
+  process.env.VERCEL_BLOB_API_URL = "http://localhost:4010/api";
+
+  const p = persona(), visita = persona(), lista = "/capacitaciones/miembros", titulo = `${marca} con archivo`;
+  await p.comoAdmin();
+  assert.notEqual((await p.ir("/api/subir", { method: "POST", body: "{}" })).status, 503, "El sitio tiene que estar iniciado con test/e2e/almacen.cjs");
+  const publicar = async (contenido) => {
+    const { pathname } = await upload(`pdfs/${randomUUID()}.pdf`, new Blob([contenido]), { access: "private", contentType: "application/pdf", handleUploadUrl: new URL("/api/subir", SITIO).href, headers: { cookie: [...p.cookies].map((c) => c.join("=")).join("; ") } });
+    return (await p.llamar("/admin", "/admin", "guardarPdf", titulo, "MIEMBROS", pathname, [], "")).status;
+  };
+  await visita.ir(lista);   // deja una copia guardada sin el material
+  assert.equal(await publicar("esto no es un PDF"), 500);
+  assert.equal(archivos.size, 0, "lo rechazado no tiene que quedar en el almacenamiento");
+  const pdf = Buffer.from(`%PDF-1.7\n${"renglón\n".repeat(500)}`);
+  assert.equal(await publicar(pdf), 200);
+  assert.match(await (await visita.ir(lista)).text(), new RegExp(titulo));
+
+  const ruta = `/pdf/${(await db.material.findFirst({ where: { title: titulo } })).id}`, bytes = async (r) => Buffer.from(await r.arrayBuffer());
+  const entero = await visita.ir(ruta), parte = await visita.ir(ruta, { headers: { range: "bytes=100-199" } });
+  assert.deepEqual(await bytes(entero), pdf);
+  assert.equal(parte.status, 206);
+  assert.equal(parte.headers.get("content-range"), `bytes 100-199/${pdf.length}`);
+  assert.deepEqual(await bytes(parte), pdf.subarray(100, 200));
+  assert.equal((await visita.ir(ruta, { method: "HEAD" })).headers.get("content-length"), String(pdf.length));
+  assert.equal((await visita.ir(ruta, { headers: { "if-none-match": entero.headers.get("etag") } })).status, 304);
 });
 
 test("quien ayuda en el buffet entra solo al buffet, y deja de entrar cuando se cierra", async () => {

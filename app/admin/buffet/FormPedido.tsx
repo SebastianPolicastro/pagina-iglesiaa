@@ -66,7 +66,7 @@ export default function FormPedido({ dayId, items, pedido, sumar, pedidos = [], 
         const n = cantidades[i.id] ?? 0;
         return <li key={i.id} className={n ? "elegido" : undefined}>
           {/* Tocar el nombre suma uno: es lo más rápido con una sola mano */}
-          <button type="button" className="elegir-nombre" disabled={n >= i.tope} onClick={() => cambiar(i.id, n + 1)} aria-label={`Sumar ${i.name}`}><b>{i.name}</b><span>{pesos(i.price)}{queda(i)}</span></button>
+          <button type="button" className="elegir-nombre" disabled={n >= i.tope} onClick={() => cambiar(i.id, n + 1)}><b><span className="oculto">Sumar </span>{i.name}</b><span>{pesos(i.price)}{queda(i)}</span></button>
           {n > 0 && <><button type="button" className="paso" onClick={() => cambiar(i.id, n - 1)} aria-label={`Sacar ${i.name}`}>−</button><output aria-label={`Cantidad de ${i.name}`}>{n}</output></>}
           <button type="button" className="paso" disabled={n >= i.tope} onClick={() => cambiar(i.id, n + 1)} aria-label={`Agregar ${i.name}`}>+</button>
           {n > 0 && (notas[i.id] === undefined

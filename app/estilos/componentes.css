@@ -140,6 +140,7 @@ body:has(.panel,.acceso) .pie-enlaces{margin:0;padding:0;border:0}
 /* Formularios */
 .formulario{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-4);justify-items:stretch}
 .formulario>.btn{justify-self:start}
+.formulario>[role=status]:empty{position:absolute}   /* el lugar del aviso no suma un espacio mientras está vacío */
 .campo{display:grid;grid-template-columns:minmax(0,1fr);gap:.4rem}
 .campo label,.opciones legend{font-weight:600}
 .campo small{color:var(--gris)}

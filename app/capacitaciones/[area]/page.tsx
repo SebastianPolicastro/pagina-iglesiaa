@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Area } from "@prisma/client";
-import { db } from "@/lib/db";
 import { requireArea } from "@/lib/auth";
 import { AREAS } from "@/lib/areas";
 import { escribir } from "@/lib/enlaces";
 import { salirLideres } from "@/app/lideres/actions";
 import BotonEnviar from "@/app/ui/BotonEnviar";
 import { examenesDe } from "@/lib/examenes";
+import { materiales } from "@/lib/publico";
 import { Camino } from "@/app/ui/Ficha";
 import Cita from "@/app/ui/Cita";
 import Encabezado from "@/app/ui/Encabezado";
@@ -39,7 +39,7 @@ export default async function Page({ params }: Props) {
   const clave = info.id as Area;
   await requireArea(clave);
   const conVideo = CON_INTRODUCCION.includes(clave), versiculo = VERSICULOS[clave];
-  const lista = await db.material.findMany({ where: { area: clave }, orderBy: { date: "asc" } });
+  const lista = await materiales(clave);
   return <><Camino pasos={[["Capacitaciones", "/capacitaciones"], [info.nombre, `/capacitaciones/${info.slug}`]]} />
     <Encabezado className={conVideo ? "con-video" : ""} titulo={info.nombre} bajada={lista.some(m => examenesDe(m).length) ? "Leé el material y después rendí el examen." : `${info.texto}.`}
       antes={<Link className="volver" href="/capacitaciones"><Icono nombre="anterior" />Capacitaciones</Link>}

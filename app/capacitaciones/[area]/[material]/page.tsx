@@ -2,10 +2,10 @@ import { cache } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Area } from "@prisma/client";
-import { db } from "@/lib/db";
 import { requireArea } from "@/lib/auth";
 import { AREAS } from "@/lib/areas";
 import { examenesDe } from "@/lib/examenes";
+import { material as buscarMaterial } from "@/lib/publico";
 import { Camino } from "@/app/ui/Ficha";
 import Icono from "@/app/ui/Icono";
 import { Cierre } from "../Leido";
@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ area: string; material: string }> };
 const buscar = (slug: string) => AREAS.find(a => a.slug === slug);
 // El título de la pestaña y la página usan la misma consulta.
-const leer = cache((id: string, area: string) => /^[\w-]{1,64}$/.test(id) ? db.material.findFirst({ where: { id, area: area as Area } }) : null);
+const leer = cache((id: string, area: string) => /^[\w-]{1,64}$/.test(id) ? buscarMaterial(id, area as Area) : null);
 
 export async function generateMetadata({ params }: Props) {
   const { area, material } = await params, info = buscar(area);
