@@ -39,7 +39,7 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
 .panel-registro{display:grid;gap:var(--e-6)}
 .panel-registro h2{margin-bottom:var(--e-3)}
 .panel-editar{max-width:44rem}
-.repetir{display:grid;gap:var(--e-3)}
+.repetir{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--e-3)}
 .repetir-mes{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--e-3)}
 .repetir-fechas{gap:var(--e-2);justify-items:start}
 .repetir :is(.repetir-mes,.repetir-fechas){display:none}

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { parte } from "@/lib/fechas";
 import { fechasDe, MAX_FECHAS, MAX_MESES, opcionesDelMes } from "@/lib/repetir.mjs";
 import Icono from "../ui/Icono";
@@ -26,6 +26,6 @@ export default function Repetir() {
     <fieldset className="opciones repetir-fechas"><legend>Otras fechas, a la misma hora</legend>
       {Array.from({ length: MAX_FECHAS - 1 }, (_, i) => <input type="date" name={campoDe(i)} key={i} hidden={i >= visibles} aria-label={`Otra fecha, ${i + 1}`} />)}
       {visibles < MAX_FECHAS - 1 && <button type="button" className="btn linea chico" onClick={() => setCuantos(visibles + 1)}><Icono nombre="mas" />Agregar otra fecha</button>}</fieldset>
-    <p className="repetir-lista" role="status">{fechas && fechas.length > 1 && <><b>Se cargan {fechas.length} eventos:</b> {fechas.map(f => <span className="junto" key={f}>{parte(new Date(`${f}:00-03:00`), { weekday: "short", day: "numeric", month: "short", ...(f.slice(0, 4) !== fechas[0].slice(0, 4) && { year: "numeric" }) }).replace(",", "")}{f !== fechas.at(-1) && ","} </span>)}</>}</p>
+    <p className="repetir-lista" role="status">{fechas && fechas.length > 1 && <><b>Se cargan {fechas.length} eventos:</b> {fechas.map(f => <Fragment key={f}><span className="junto">{parte(new Date(`${f}:00-03:00`), { weekday: "short", day: "numeric", month: "short", ...(f.slice(0, 4) !== fechas[0].slice(0, 4) && { year: "numeric" }) }).replace(",", "")}{f !== fechas.at(-1) && ","}</span> </Fragment>)}</>}</p>
   </div>;
 }
