@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { dia, hora, parte } from "@/lib/fechas";
-import { enlaceEncuentro, lugar, lugarCompleto, origen } from "@/lib/enlaces";
+import { dia, hora, parte, ultimoDia } from "@/lib/fechas";
+import { cuando, enlaceEncuentro, lugar, lugarCompleto, origen } from "@/lib/enlaces";
 import { encuentrosEntre, proximos } from "@/lib/publico";
+import Compartir from "@/app/ui/Compartir";
 import Ficha from "@/app/ui/Ficha";
 import Fecha from "@/app/ui/Fecha";
 import Icono from "@/app/ui/Icono";
@@ -21,8 +22,6 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
   const [a, m] = mes.split("-").map(Number);
   const mover = (n: number) => new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7);
   const desde = new Date(`${mes}-01T00:00:00-03:00`), hasta = new Date(`${mover(1)}-01T00:00:00-03:00`);
-  // Un campamento ocupa varios días; una vigilia que termina a la madrugada, uno solo.
-  const ultimoDia = (e: { start: Date; end: Date | null }) => { const d = e.end ? dia(new Date(e.end.getTime() - 6 * 36e5)) : ""; return d > dia(e.start) ? d : dia(e.start); };
   // La base trae lo que termina este mes; una vigilia del último día del mes anterior se ve solo en aquel mes.
   const eventos = (await encuentrosEntre(desde, hasta)).filter(e => ultimoDia(e) >= `${mes}-01`);
 
@@ -53,7 +52,7 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
 
   // Sin lugar cargado, es en la iglesia. En lo que ya pasó no se completa: puede haber sido en otro lado.
   const encuentro = (e: typeof eventos[number], viene: boolean) => { const donde = e.place ?? (viene ? lugar : null); return <div className="encuentro" key={e.id} id={`evento-${e.id}`}>
-      <h3>{e.title}</h3><div className="cuando-fila"><p className={ultimoDia(e) === dia(e.start) ? "cuando" : "cuando largo"}>{horario(e)}</p>{e.start > ahora && <Agendar encuentro={e} />}</div>
+      <h3>{e.title}</h3><div className="cuando-fila"><p className={ultimoDia(e) === dia(e.start) ? "cuando" : "cuando largo"}>{horario(e)}</p>{e.start > ahora && <span className="cuando-acciones"><Agendar encuentro={e} /><Compartir ruta={`/calendario/${e.id}`} texto={`${e.title}: ${cuando(e)}`} que={e.title} /></span>}</div>
       {donde && <p className="donde"><Icono nombre="lugar" /><span><span className="oculto">Lugar: </span>{donde}</span></p>}{e.note && <p className="nota">{e.note}</p>}</div>; };
   const lista = (ds: typeof dias, className: string) => <ol className={`dias ${className}`}>{ds.map(([n, es]) => <li key={n} id={`dia-${n}`}>
     <Fecha dia={n}>{parte(new Date(`${clave(n)}T12:00:00-03:00`), { weekday: "long" })}{className === "vienen" && falta(n) && <><br />{falta(n)}</>}</Fecha>

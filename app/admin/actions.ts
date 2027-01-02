@@ -1,4 +1,5 @@
 "use server";
+import { randomUUID } from "node:crypto";
 import { get } from "@vercel/blob";
 import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
@@ -6,8 +7,9 @@ import { Prisma, type Area } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireAdmin, revokeCurrentSession } from "@/lib/auth";
 import { guardarExamenes } from "@/lib/examenes";
-import { aPapelera, descartar, recuperar } from "@/lib/papelera";
+import { aPapelera, descartar, recuperar, serieAPapelera } from "@/lib/papelera";
 import { CONTENIDO } from "@/lib/publico";
+import { fechasDe, MAX_FECHAS } from "@/lib/repetir.mjs";
 import { announcementSchema, eventSchema, examsSchema, hasPdfSignature, materialEditSchema, materialSchema } from "@/lib/schemas.mjs";
 const txt = (f: FormData, k: string) => { const v = f.get(k); return typeof v === "string" ? v.trim() : ""; };
 const ID = /^[\w-]{1,64}$/;
@@ -56,12 +58,20 @@ export async function guardar(f: FormData) {
   const actorId = await requireAdmin();
   const nuevo = leer(txt(f, "tipo"), f);
   if (!nuevo) redirect(con(regreso(f), "error", motivo(txt(f, "tipo"), f)));
+  const fechas = nuevo.tipo === "evento" ? fechasDe({ inicio: txt(f, "start"), repite: txt(f, "repite"), cada: txt(f, "cada"), veces: Number(txt(f, "veces")), otras: Array.from({ length: MAX_FECHAS - 1 }, (_, i) => txt(f, `fecha${i}`)) }) : [""];
+  if (!fechas) redirect(con(regreso(f), "error", "repetir"));
   await db.$transaction(async (tx) => {
+    if (nuevo.tipo === "evento" && fechas.length > 1) {
+      // Un evento por fecha, cada uno con la misma duración. Después se cambian por separado.
+      const serie = randomUUID(), { start, end, ...resto } = nuevo.data;
+      await tx.event.createMany({ data: fechas.map(x => { const inicio = new Date(`${x}:00-03:00`); return { ...resto, serie, start: inicio, end: end && new Date(inicio.getTime() + end.getTime() - start.getTime()) }; }) });
+      return anotar(tx, actorId, "create", "serie", [serie]);
+    }
     const { id } = nuevo.tipo === "anuncio" ? await tx.post.create({ data: nuevo.data }) : await tx.event.create({ data: nuevo.data });
     await anotar(tx, actorId, "create", nuevo.tipo, [id]);
   });
   updateTag(CONTENIDO);
-  redirect(guardado(f, "Guardado"));
+  redirect(guardado(f, fechas.length > 1 ? `Guardado en ${fechas.length} fechas` : "Guardado"));
 }
 export async function actualizar(f: FormData) {
   const actorId = await requireAdmin();
@@ -100,7 +110,7 @@ export async function restaurar(f: FormData) {
   const actorId = await requireAdmin(), id = txt(f, "id");
   const tipo = ID.test(id) ? await db.$transaction(async (tx) => {
     const recuperado = await recuperar(tx, id);
-    if (recuperado) await anotar(tx, actorId, "restore", recuperado, [id]);
+    if (recuperado) await anotar(tx, actorId, "restore", recuperado.tipo, [recuperado.id]);
     return recuperado;
   }) : null;
   updateTag(CONTENIDO);
@@ -110,6 +120,18 @@ export async function borrarUno(itemId: string, f: FormData) {
   const actorId = await requireAdmin(), tipo = txt(f, "tipo");
   if (!ID.test(itemId) || !BORRABLES.includes(tipo)) redirect(con("/admin", "error", "falta"));
   redirect(await quitar(tipo, [itemId], actorId) ? con(regreso(f), "ok", "Eliminado") : con(regreso(f), "error", "falta"));
+}
+// Un evento que se repite, con todas sus fechas. Vuelve de la papelera también entero.
+export async function borrarSerie(serie: string, f: FormData) {
+  const actorId = await requireAdmin();
+  if (!ID.test(serie)) redirect(con("/admin?tab=eventos", "error", "falta"));
+  const cuantos = await db.$transaction(async (tx) => {
+    const quitados = await serieAPapelera(tx, serie, actorId);
+    if (quitados) await anotar(tx, actorId, "delete", "serie", [serie]);
+    return quitados;
+  });
+  updateTag(CONTENIDO);
+  redirect(cuantos ? con(regreso(f), "ok", `Eliminados: ${cuantos}`) : con(regreso(f), "error", "falta"));
 }
 export async function borrarVarios(f: FormData) {
   const actorId = await requireAdmin(), tipo = txt(f, "tipo");

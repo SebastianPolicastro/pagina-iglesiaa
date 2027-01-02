@@ -39,6 +39,14 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
 .panel-registro{display:grid;gap:var(--e-6)}
 .panel-registro h2{margin-bottom:var(--e-3)}
 .panel-editar{max-width:44rem}
+.repetir{display:grid;gap:var(--e-3)}
+.repetir-mes{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:var(--e-3)}
+.repetir-fechas{gap:var(--e-2);justify-items:start}
+.repetir :is(.repetir-mes,.repetir-fechas){display:none}
+.repetir:has([value=mes]:checked) .repetir-mes,.repetir:has([value=fechas]:checked) .repetir-fechas{display:grid}
+.repetir-fechas .btn{grid-column:1/-1}
+.repetir [hidden]{display:none}
+.repetir-lista:empty{position:absolute}
 .registro-seguridad{margin-bottom:var(--e-3)}
 .registro-copia{display:grid;justify-items:start;gap:var(--e-2)}.registro-copia h2{margin-bottom:0}
 .panel-lista>.suave{margin-block:var(--e-1) var(--e-4)}

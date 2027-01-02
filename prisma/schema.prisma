@@ -53,7 +53,10 @@ model Event {
   end   DateTime?
   place String?  @db.VarChar(160)
   note  String   @db.VarChar(1000)
+  // Los que se cargaron juntos, porque se repiten, comparten este código.
+  serie String?
   @@index([start])
+  @@index([serie])
 }
 
 model LoginAttempt {

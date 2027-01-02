@@ -43,6 +43,8 @@ Verificá que `DATABASE_URL` apunte al entorno correcto antes de ejecutar cambio
 - Lo que se elimina queda 30 días en la Papelera de Gestión y después se borra del todo, con su PDF.
 - Las cuentas de los buffets cerrados se ven en Gestión, en Buffet. Los pedidos se borran a los dos meses, cuando alguien ingresa a Gestión o a Líderes o abre el buffet. La lista de comidas se conserva. "Eliminar todos" los borra antes, sin vuelta atrás, y deja solo la última lista de comidas.
 - Los exámenes se crean en Gestión, en Exámenes. Cada código sirve para una persona y un solo intento; se rinde en `/examen`. La nota se calcula con las respuestas guardadas y cambiar el examen no toca las notas anteriores.
+- Un evento puede repetirse: se carga uno por fecha, unidos por `serie`. Se cambian de a uno y se pueden eliminar o recuperar todos juntos.
+- Al crear un examen se pueden pegar todas las preguntas juntas. Cómo se separan está en `lib/pegar.mjs`, con sus casos en `test/pegar.test.mjs`.
 - Cada cuenta puede activar la verificación en dos pasos en `/admin/verificacion`. Si se pierde el teléfono, `prisma/crear-admin.mjs` la apaga al cambiar la contraseña. Cambiar `AUTH_SECRET` obliga a hacer lo mismo con cada cuenta que la tenga activada.
 - Las visitas se cuentan con Vercel Web Analytics, sin cookies.
 - El panel limita listados a diez elementos, muestra actividad reciente y permite revocar sesiones activas.
@@ -61,5 +63,6 @@ Editá los textos institucionales y datos de contacto en `lib/sitio.ts`. El domi
 
 ## Pruebas
 
+- Antes de publicar, Vercel corre `npm run lint` y `npm test` (ver `buildCommand` en `vercel.json`). Si algo falla, sigue en línea la versión anterior.
 - `npm run typecheck`, `npm run lint` y `npm test` no necesitan base de datos.
 - `npm run test:e2e` recorre los permisos y la publicación de un PDF con el sitio en marcha, iniciado con `NODE_OPTIONS="--require ./test/e2e/almacen.cjs"` para que los archivos no salgan de la computadora. Escribe datos, así que se niega a correr si el sitio o la base no son locales. Las variables que usa están al principio de `test/e2e/permisos.test.mjs`.

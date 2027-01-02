@@ -32,3 +32,10 @@ export const material = async (id: string, area: Area) => (await materiales(area
 
 const leerAnuncios = unstable_cache((saltear: number, cuantos: number) => db.post.findMany({ orderBy: [{ date: "desc" }, { id: "desc" }], skip: saltear, take: cuantos }), ["anuncios"], opciones);
 export const anuncios = async (saltear: number, cuantos: number): Promise<Post[]> => (await leerAnuncios(saltear, cuantos)).map(p => ({ ...p, date: new Date(p.date) }));
+
+// Uno solo, para la página que se abre desde un link compartido.
+const CODIGO = /^[\w-]{1,64}$/;
+const leerEncuentro = unstable_cache((id: string) => db.event.findUnique({ where: { id } }), ["encuentro"], opciones);
+export const encuentro = async (id: string) => { const e = CODIGO.test(id) ? await leerEncuentro(id) : null; return e && conFechas([e])[0]; };
+const leerAnuncio = unstable_cache((id: string) => db.post.findUnique({ where: { id } }), ["anuncio"], opciones);
+export const anuncio = async (id: string) => { const p = CODIGO.test(id) ? await leerAnuncio(id) : null; return p && { ...p, date: new Date(p.date) }; };

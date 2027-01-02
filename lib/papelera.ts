@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { del } from "@vercel/blob";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -30,7 +31,15 @@ export async function aPapelera(tx: Tx, tipo: string, ids: string[], actorId: st
   return filas.map(f => f.id);
 }
 
-// Vuelve a publicar un elemento tal como estaba. Devuelve su tipo, o null si ya no está.
+// Todas las fechas de un evento que se repite pasan juntas, como un solo elemento. Devuelve cuántas eran.
+export async function serieAPapelera(tx: Tx, serie: string, actorId: string) {
+  const eventos = await tx.event.findMany({ where: { serie }, orderBy: { start: "asc" } });
+  if (!eventos.length) return 0;
+  await tx.papelera.create({ data: { id: randomUUID(), tipo: "serie", titulo: eventos[0].title, datos: JSON.parse(JSON.stringify(eventos)), actorId } });
+  return (await tx.event.deleteMany({ where: { id: { in: eventos.map(e => e.id) } } })).count;
+}
+
+// Vuelve a publicar un elemento tal como estaba. Devuelve qué era y su código, o null si ya no está.
 export async function recuperar(tx: Tx, id: string) {
   const x = await tx.papelera.findUnique({ where: { id } });
   if (!x || !(await tx.papelera.deleteMany({ where: { id } })).count) return null;
@@ -42,8 +51,13 @@ export async function recuperar(tx: Tx, id: string) {
     await tx.exam.create({ data: examen });
     await tx.examTurn.createMany({ data: turns.map(t => ({ ...t, questions: t.questions ?? undefined })) });
   }
+  else if (x.tipo === "serie") {
+    const eventos = x.datos as unknown as (Prisma.EventCreateManyInput & { serie: string })[];
+    await tx.event.createMany({ data: eventos });
+    return { tipo: x.tipo, id: eventos[0].serie };
+  }
   else await tx.event.create({ data: x.datos as Prisma.EventCreateInput });
-  return x.tipo;
+  return { tipo: x.tipo, id };
 }
 
 // Lo que pasó los 30 días se borra del todo, con su PDF.

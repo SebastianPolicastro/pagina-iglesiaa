@@ -38,6 +38,8 @@ ol.preguntas h2{font:600 var(--t-base)/1.4 var(--textos);letter-spacing:0;white-
 .codigos-crear .btn{width:auto}
 select{width:100%;min-height:3.25rem;padding:.7rem .9rem;border:1.5px solid var(--borde);border-radius:var(--radio);background:var(--marfil);color:inherit;font:inherit;font-size:1.0625rem}
 .examen-numeros{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:var(--e-3)}
+.examen-pegar{display:grid;min-width:0}.examen-pegar summary{justify-self:start;width:fit-content;list-style:none;cursor:pointer}.examen-pegar summary::-webkit-details-marker{display:none}
+.examen-pegar>.campo{margin-block:var(--e-3) var(--e-2)}.examen-pegar [role=status]:not(:empty){margin-top:var(--e-2);font-weight:600}
 .examen-preguntas{display:grid;gap:var(--e-5)}
 .pregunta{position:relative;display:grid;gap:var(--e-1);justify-items:start;min-width:0;margin:0;padding:0;border:0}
 .pregunta legend{padding:0;margin-bottom:.4rem;font-weight:600}

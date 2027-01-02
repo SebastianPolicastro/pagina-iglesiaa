@@ -173,12 +173,19 @@ main:has(.calendario){background:var(--niebla)}
 .pasaron .encuentro p{color:var(--gris)}
 /* "Agendar": chico y en terracota al lado de la hora, para que se note que se toca sin competir con el encuentro. Las opciones aparecen debajo, como enlaces. */
 .cuando-fila{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 var(--e-3)}
+.cuando-acciones{display:flex;flex-wrap:wrap;gap:0 var(--e-3)}
+@media (max-width:39.99rem){.cuando-acciones{flex-basis:100%;margin-top:.5rem}.compartido .encabezado .btn{justify-self:stretch}}
 .cuando-fila .cuando{flex:0 1 auto}
 .cuando-fila .largo{flex-basis:100%}
-.largo~.agendar summary,.largo~.agendar-directo{margin-top:0}
+.largo~.cuando-acciones{margin-top:.5rem}
 .agendar{min-width:0;color:var(--gris);font-size:var(--t-chico)}
 .agendar summary,.agendar-directo{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;margin-block:-.5rem;color:var(--acento);font-weight:600;cursor:pointer;list-style:none}
+.compartir{display:inline-flex;align-items:center;gap:.35rem;min-height:2.75rem;margin-block:-.5rem;color:var(--acento);font-weight:600;text-decoration:none}
+.anuncio .compartir{margin-block:var(--e-1) 0}
+@media (hover:hover){.compartir:hover{color:var(--tinta)}}
+.compartido .encabezado .btn{justify-self:start}main:has(>.compartido){background:var(--niebla)}.compartido .encuentro,.compartido .anuncio{margin-bottom:var(--e-5)}
 .agendar .icono{width:1.1rem;height:1.1rem}
+.agendar summary{display:flex}
 .agendar summary::-webkit-details-marker{display:none}
 @media (hover:hover){.agendar :is(summary,a):hover{color:var(--tinta)}}
 .agendar a{display:flex;align-items:center;min-height:2.75rem}

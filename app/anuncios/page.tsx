@@ -1,21 +1,16 @@
 import Link from "next/link";
-import { parte } from "@/lib/fechas";
 import { anuncios } from "@/lib/publico";
 import { sitio } from "@/lib/sitio";
 import { instagram } from "@/lib/enlaces";
 import Encabezado from "@/app/ui/Encabezado";
-import Fecha from "@/app/ui/Fecha";
 import { Vacio } from "@/app/ui/Mensajes";
 import NuevaPestana from "@/app/ui/NuevaPestana";
+import Anuncio from "./Anuncio";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Anuncios y novedades de la iglesia", description: "Novedades, avisos y actividades de la iglesia cristiana Una Puerta a la Esperanza, en Boedo, Buenos Aires." };
 
 const POR_PAGINA = 20;
-type Post = { id: string; title: string; body: string; date: Date };
-const Anuncio = ({ p }: { p: Post }) => <article className="anuncio">
-  <Fecha dia={Number(parte(p.date, { day: "numeric" }))}><time dateTime={p.date.toISOString()}>{parte(p.date, { month: "long" })}<br />{parte(p.date, { year: "numeric" })}</time></Fecha>
-  <div><h2>{p.title}</h2><p>{p.body}</p></div></article>;
 
 export default async function Anuncios({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const p = (await searchParams).p, pagina = typeof p === "string" && /^[1-9]\d{0,3}$/.test(p) ? Number(p) : 1;

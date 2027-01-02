@@ -11,6 +11,7 @@ const trazos = {
   calendario: "M4.5 6h15v14h-15zM4.5 10.5h15M8.5 3.5V8M15.5 3.5V8",
   archivo: "M6.5 3.5h7.5l4 4v13H6.5zM13.5 3.5V8H18M9.5 12.5h5M9.5 16h5",
   descargar: "M12 4v11.5M7 11l5 5 5-5M5 20h14",
+  compartir: "M12 15.5V4M7.5 8L12 3.5 16.5 8M7 11.5H5v9h14v-9h-2",
   examen: "M4.5 19.5l1-4.5L16 4.5l3.5 3.5L9 18.5zM13.5 7l3.5 3.5",
   borrar: "M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.3 11v5M13.7 11v5",
   buscar: "M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5L20 20",

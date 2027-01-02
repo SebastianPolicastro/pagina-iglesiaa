@@ -252,6 +252,43 @@ test("con la verificación en dos pasos, la contraseña sola no abre Gestión y 
   assert.match(destino(await persona().enviar("/admin/login?paso=codigo", "codigo", { codigo: codigoDe(secreto, paso() + 1) })), /error=vencido$/, "sin la contraseña no hay segundo paso");
 });
 
+test("un evento que se repite se carga junto, se cambia de a uno, y la serie se elimina y vuelve entera", async () => {
+  await db.loginAttempt.deleteMany();
+  await db.admin.updateMany({ data: { totp: null, totpPendiente: null, totpPaso: null } });
+  const p = persona(), titulo = `${marca} serie`, lista = "/admin?tab=eventos", suyos = () => db.event.findMany({ where: { title: { startsWith: titulo } }, orderBy: { start: "asc" } });
+  await p.comoAdmin();
+  const datos = { title: titulo, start: "2034-01-08T09:30", end: "2034-01-08T11:00", place: "", body: "", repite: "mes", cada: "semana", veces: "3" };
+  assert.match(destino(await p.enviar(lista, "start", datos)), /ok=Guardado%20en%203%20fechas/);
+  const creados = await suyos();
+  assert.deepEqual(creados.map((e) => [e.start.toISOString(), e.end - e.start]), [["2034-01-08T12:30:00.000Z", 54e5], ["2034-02-12T12:30:00.000Z", 54e5], ["2034-03-12T12:30:00.000Z", 54e5]]);
+  assert.match(destino(await p.enviar(lista, "start", { ...datos, title: `${titulo} mal`, repite: "fechas", fecha0: "" })), /error=repetir/);
+  await p.enviar(`/admin/editar/evento/${creados[1].id}`, "start", { title: `${titulo} cambiado`, start: "2034-02-19T10:00", end: "", place: "", body: "" });
+  const cambiados = await suyos();
+  assert.deepEqual(cambiados.map((e) => e.title), [titulo, `${titulo} cambiado`, titulo]);
+  const busqueda = `/admin?tab=eventos&q=${encodeURIComponent(titulo)}`, html = await (await p.ir(busqueda)).text();
+  assert.match(html, /Eliminar los (<!-- -->)?3/);
+  assert.doesNotMatch(await (await p.ir(`${busqueda}&ver=pasados`)).text(), /Eliminar los/);
+  // El botón que elimina la serie: el formulario sin JavaScript manda su código en el nombre
+  const boton = html.slice(0, html.search(/Eliminar los (<!-- -->)?3/)).match(/name="\$ACTION_REF_[^"]+"/g).at(-1).slice(6, -1);
+  assert.match(destino(await p.enviar(busqueda, "ids", { [boton]: "" })), /ok=Eliminados%3A%203/);
+  assert.equal((await suyos()).length, 0);
+  assert.match(destino(await p.enviar("/admin?tab=papelera", "id", {})), /ok=Recuperado/);
+  assert.deepEqual(await suyos(), cambiados);
+});
+
+test("al compartir, el link muestra su título con el día y la hora, y abre ese encuentro o ese anuncio", async () => {
+  const p = persona(), e = await db.event.create({ data: { title: `${marca} compartido`, start: new Date("2031-05-11T12:30:00Z"), note: "nota" } }), a = await db.post.create({ data: { title: `${marca} aviso compartido`, body: "Renglón uno\n\nrenglón dos" } });
+  const og = (html, que) => new RegExp(`<meta property="og:${que}" content="([^"]*)"`).exec(html)?.[1];
+  const evento = await (await p.ir(`/calendario/${e.id}`)).text(), anuncio = await (await p.ir(`/anuncios/${a.id}`)).text();
+  assert.equal(og(evento, "title"), e.title);
+  assert.equal(og(evento, "description"), "Domingo 11 de mayo, 09:30 hs. Cochabamba 3116, Boedo. nota");
+  assert.equal(og(anuncio, "title"), a.title);
+  assert.equal(og(anuncio, "description"), "Renglón uno renglón dos");
+  for (const html of [evento, anuncio]) assert.match(og(html, "image"), /opengraph-image/);
+  assert.match(await (await p.ir("/calendario?mes=2031-05")).text(), new RegExp(`href="/calendario/${e.id}"`));
+  for (const ruta of ["/calendario/no-existe", "/anuncios/no-existe"]) assert.equal((await p.ir(ruta)).status, 404);
+});
+
 test("los materiales públicos se ven y los buscadores no entran a zonas privadas", async () => {
   const p = persona();
   assert.equal((await p.ir(`/capacitaciones/miembros/${publico.id}`)).status, 200);

@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from "react";
 
 const PREFIJO = "borrador:", ENVIO = "envio";
-type Campo = HTMLInputElement | HTMLTextAreaElement;
-const campos = (form: HTMLFormElement) => Array.from(form.querySelectorAll<Campo>("input:not([type=hidden],[type=file],[type=radio],[type=checkbox]),textarea")).filter(c => c.name);
+type Campo = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+const campos = (form: HTMLFormElement) => Array.from(form.querySelectorAll<Campo>("input:not([type=hidden],[type=file],[type=radio],[type=checkbox]),textarea,select")).filter(c => c.name);
 // El navegador puede tener el almacenamiento bloqueado: en ese caso no hay borrador, pero todo lo demás sigue andando.
 const intentar = <T,>(f: () => T) => { try { return f(); } catch { return null; } };
 

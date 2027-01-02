@@ -6,7 +6,7 @@ import { restaurar } from "./actions";
 import BotonEnviar from "../ui/BotonEnviar";
 import { Vacio } from "../ui/Mensajes";
 
-const TIPOS: Record<string, string> = { material: "Material", anuncio: "Anuncio", evento: "Evento", examen: "Examen" };
+const TIPOS: Record<string, string> = { material: "Material", anuncio: "Anuncio", evento: "Evento", serie: "Evento que se repite", examen: "Examen" };
 
 // Lo eliminado en los últimos 30 días, para volver a publicarlo.
 export default async function Papelera() {
