@@ -11,11 +11,11 @@ import { CONTENIDO } from "@/lib/publico";
 import { announcementSchema, eventSchema, examsSchema, hasPdfSignature, materialEditSchema, materialSchema } from "@/lib/schemas.mjs";
 const txt = (f: FormData, k: string) => { const v = f.get(k); return typeof v === "string" ? v.trim() : ""; };
 const ID = /^[\w-]{1,64}$/;
-const TIPOS = ["material", "anuncio", "evento"];
+const TIPOS = ["material", "anuncio", "evento"], BORRABLES = [...TIPOS, "examen"];
 type Tx = Prisma.TransactionClient;
 const anotar = (tx: Tx, actorId: string, action: string, entity: string, ids: string[]) => tx.auditLog.createMany({ data: ids.map(entityId => ({ actorId, action, entity, entityId })) });
 const con = (ruta: string, clave: "ok" | "error", valor: string) => `${ruta}${ruta.includes("?") ? "&" : "?"}${clave}=${encodeURIComponent(valor)}`;
-const regreso = (f: FormData) => { const v = txt(f, "volver"); return /^\/admin(\?|$)/.test(v) ? v : "/admin"; };
+const regreso = (f: FormData) => { const v = txt(f, "volver"); return /^\/admin(\/examenes)?(\?|$)/.test(v) ? v : "/admin"; };
 // Después de guardar, devuelve el código del envío para que la pantalla borre ese borrador y ningún otro.
 const guardado = (f: FormData, texto: string) => { const ruta = con(regreso(f), "ok", texto), envio = txt(f, "envio"); return ID.test(envio) ? `${ruta}&envio=${envio}` : ruta; };
 // Se pide solo el principio del archivo: si es un PDF, lo dice ahí. Leer una parte y cancelar el resto puede quedar esperando para siempre, porque Next duplica la respuesta.
@@ -108,7 +108,7 @@ export async function restaurar(f: FormData) {
 }
 export async function borrarUno(itemId: string, f: FormData) {
   const actorId = await requireAdmin(), tipo = txt(f, "tipo");
-  if (!ID.test(itemId) || !TIPOS.includes(tipo)) redirect(con("/admin", "error", "falta"));
+  if (!ID.test(itemId) || !BORRABLES.includes(tipo)) redirect(con("/admin", "error", "falta"));
   redirect(await quitar(tipo, [itemId], actorId) ? con(regreso(f), "ok", "Eliminado") : con(regreso(f), "error", "falta"));
 }
 export async function borrarVarios(f: FormData) {

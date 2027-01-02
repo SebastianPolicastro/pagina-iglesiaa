@@ -36,6 +36,7 @@ after(async () => {
   await db.post.deleteMany({ where: { title: { startsWith: marca } } });
   await db.event.deleteMany({ where: { title: { startsWith: marca } } });
   await db.papelera.deleteMany({ where: { titulo: { startsWith: marca } } });
+  await db.exam.deleteMany({ where: { title: { startsWith: marca } } });
   await db.admin.updateMany({ data: { totp: null, totpPendiente: null, totpPaso: null } });
   await db.loginAttempt.deleteMany();
   await db.$disconnect();
@@ -89,11 +90,17 @@ const persona = (ip = `10.9.0.${++ultimaIp}`) => {
   };
   return { cookies, ir, enviar, llamar, accion, comoLider: (clave = LIDERES_CLAVE) => enviar("/lideres", "clave", { clave }), comoAdmin: (password = ADMIN_CLAVE) => enviar("/admin/login", "password", { email: ADMIN_EMAIL, password }) };
 };
+// Lo que manda un formulario al tocar su botón, sin JavaScript.
+const formulario = (html, boton) => {
+  const cuerpo = new FormData(), form = html.match(/<form[\s\S]*?<\/form>/g)?.find((f) => f.includes(boton));
+  for (const [x] of form.matchAll(/<input[^>]*type="hidden"[^>]*>/g)) cuerpo.append(/name="([^"]*)"/.exec(x)[1], (/value="([^"]*)"/.exec(x)?.[1] ?? "").replaceAll("&quot;", '"').replaceAll("&amp;", "&"));
+  return cuerpo;
+};
 const destino = (r) => (r.headers.get("location") ?? "").replace(SITIO, "");
 
 test("sin sesión no se entra a gestión, a líderes ni a sus PDF", async () => {
   const p = persona();
-  for (const ruta of ["/admin", "/admin?tab=registro", "/admin/buffet", "/admin/buffet?dia=x", `/admin/editar/material/${lideres.id}`]) assert.match(destino(await p.ir(ruta)), /\/admin\/login$/, ruta);
+  for (const ruta of ["/admin", "/admin/examenes", "/admin/examenes/nuevo", "/admin/examenes/x", "/admin/examenes/x/editar", "/admin?tab=registro", "/admin/buffet", "/admin/buffet?dia=x", `/admin/editar/material/${lideres.id}`]) assert.match(destino(await p.ir(ruta)), /\/admin\/login$/, ruta);
   for (const ruta of ["/capacitaciones/lideres", `/capacitaciones/lideres/${lideres.id}`, `/pdf/${lideres.id}`, `/api/pdf/${lideres.id}`]) assert.match(destino(await p.ir(ruta)), /\/lideres$/, ruta);
   assert.equal((await p.ir("/api/subir", { method: "POST", body: "{}" })).status, 401);
   assert.equal((await p.ir("/admin/buffet/datos")).status, 401);
@@ -412,4 +419,71 @@ test("el video de introducción abre miembros y líderes, y no las otras áreas"
   const parte = await p.ir("/videos/introduccion.mp4", { headers: { range: "bytes=0-99" } });
   assert.equal(parte.status, 206);
   assert.equal((await p.ir("/videos/introduccion.webp")).status, 200);
+});
+
+test("un examen se rinde una sola vez, sin ver antes las respuestas y dentro del tiempo", async () => {
+  await db.loginAttempt.deleteMany();
+  const resultado = async (r) => JSON.parse(/^1:(\{.*\})$/m.exec(await r.text())[1]);
+  const datos = { title: `${marca} examen`, minutes: "10", ask: "3", materialId: publico.id, questions: Array.from({ length: 5 }, (_, i) => ({ texto: `Consigna ${i}`, opciones: [`acierto${i}`, `error${i}`, ""], correcta: 0 })) };
+  const pantalla = "/admin/examenes/nuevo", jefe = persona();
+  await jefe.comoAdmin();
+  // Sin sesión de Gestión no se crea nada
+  const intruso = persona(), accionGuardar = { method: "POST", body: JSON.stringify([null, datos]), headers: { origin: new URL(SITIO).origin, accept: "text/x-component", "content-type": "text/plain;charset=UTF-8", "next-action": await codigoDeAccion("guardarExamen", pantalla, jefe.ir) } };
+  await intruso.ir("/examen", accionGuardar);
+  assert.equal(await db.exam.count({ where: { title: datos.title } }), 0);
+  const { id } = await resultado(await jefe.ir(pantalla, accionGuardar));
+  assert.ok(id);
+  await jefe.llamar(`/admin/examenes/${id}`, `/admin/examenes/${id}`, "crearCodigos", id, 2);
+  const [uno, dos] = await db.examTurn.findMany({ where: { examId: id }, orderBy: { id: "asc" } });
+  assert.ok(uno.code && dos.code && uno.code !== dos.code);
+  assert.match(await (await persona().ir("/capacitaciones/miembros")).text(), /href="\/examen"/, "el material tiene que mostrar su examen");
+
+  const ana = persona(), entrar = (p, nombre, codigo) => p.llamar("/examen", "/examen", "entrar", nombre, codigo).then(resultado);
+  assert.match((await entrar(ana, "Ana", "ZZZZZZ")).error, /no existe/);
+  assert.match((await entrar(ana, " ", uno.code)).error, /nombre/);
+  assert.equal((await entrar(ana, "Ana", uno.code.toLowerCase())).error, undefined);
+  const mandar = (p, respuestas, entregar) => p.ir("/examen/turno", { method: "POST", body: JSON.stringify({ respuestas, entregar }) });
+  const previa = await (await ana.ir("/examen")).text();
+  assert.match(previa, /Empezar/); assert.doesNotMatch(previa, /Consigna/, "las preguntas no se ven antes de empezar");
+  assert.equal((await mandar(ana, [0, 0, 0], true)).status, 401);
+  const empezar = async (p) => p.ir("/examen", { method: "POST", body: formulario(await (await p.ir("/examen")).text(), "Empezar"), headers: { origin: new URL(SITIO).origin } });
+  await empezar(ana);
+  const t = await db.examTurn.findUnique({ where: { id: uno.id } });
+  assert.equal(t.questions.length, 3);
+  const rindiendo = await (await ana.ir("/examen")).text();
+  assert.match(rindiendo, /Consigna/); assert.doesNotMatch(rindiendo, /correcta/, "no puede viajar cuál es la correcta");
+  assert.equal((await mandar(ana, [9, 0, 0])).status, 400);
+  const bien = t.questions.map((q) => q.correcta), mal = bien.map((c) => 1 - c);
+  assert.deepEqual(await (await mandar(ana, [bien[0], -1, -1])).json(), { terminado: false });
+  assert.deepEqual(await (await mandar(ana, [bien[0], bien[1], mal[2]], true)).json(), { terminado: true });
+  // Ya entregado: no cambia más, ni volviendo a entrar con el código y otro nombre
+  await mandar(ana, bien, true);
+  assert.equal((await entrar(persona(), "Otra", uno.code)).error, undefined);
+  const final = await db.examTurn.findUnique({ where: { id: uno.id } });
+  assert.deepEqual([final.answers, final.name], [[bien[0], bien[1], mal[2]], "Ana"]);
+  assert.match((await (await ana.ir("/examen")).text()).replaceAll("<!-- -->", ""), /2 de 3/);
+
+  // Pasado el tiempo vale lo último guardado
+  const beto = persona();
+  await entrar(beto, "Beto", dos.code); await empezar(beto);
+  await db.examTurn.update({ where: { id: dos.id }, data: { deadline: new Date(Date.now() - 20_000) } });
+  assert.deepEqual(await (await mandar(beto, [0, 0, 0], true)).json(), { terminado: true });
+  assert.deepEqual((await db.examTurn.findUnique({ where: { id: dos.id } })).answers, [-1, -1, -1]);
+  assert.match((await (await jefe.ir(`/admin/examenes/${id}`)).text()).replaceAll("<!-- -->", ""), /Beto[\s\S]*0 de 3/);
+
+  // Gestión ve en qué se equivocó cada uno; los demás, no
+  const respuestas = `/admin/examenes/${id}/${uno.id}`, detalle = (await (await jefe.ir(respuestas)).text()).replaceAll("<!-- -->", "");
+  assert.match(detalle, /2 de 3/); assert.equal(detalle.match(/\(incorrecta\)<\/span>/g).length, 1);
+  assert.match(destino(await ana.ir(respuestas)), /\/admin\/login$/);
+
+  // Eliminado, el código no sirve; recuperado, vuelve con sus notas
+  const antes = await db.exam.findUnique({ where: { id }, include: { turns: { orderBy: { id: "asc" } } } });
+  const cuerpo = new FormData();
+  const html = await (await jefe.ir(`/admin/examenes/${id}`)).text(), form = html.match(/<form[\s\S]*?<\/form>/g).find((f) => f.includes('value="examen"'));
+  for (const [x] of form.matchAll(/<input[^>]*type="hidden"[^>]*>/g)) cuerpo.append(/name="([^"]*)"/.exec(x)[1], (/value="([^"]*)"/.exec(x)?.[1] ?? "").replaceAll("&quot;", '"'));
+  const boton = /<button[^>]*name="(\$ACTION[^"]*)"[^>]*>/.exec(form); if (boton) cuerpo.append(boton[1], (/value="([^"]*)"/.exec(boton[0])?.[1] ?? "").replaceAll("&quot;", '"'));
+  assert.match(destino(await jefe.ir(`/admin/examenes/${id}`, { method: "POST", body: cuerpo, headers: { origin: new URL(SITIO).origin } })), /\/admin\/examenes\?ok=Eliminado/);
+  assert.match((await entrar(persona(), "Ana", uno.code)).error, /no existe/);
+  await jefe.enviar("/admin?tab=papelera", "id", {});
+  assert.deepEqual(await db.exam.findUnique({ where: { id }, include: { turns: { orderBy: { id: "asc" } } } }), antes);
 });

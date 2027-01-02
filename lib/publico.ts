@@ -19,11 +19,16 @@ export const proximos = async (desde: Date) => conFechas(await leerProximos()).f
 
 // El material de Líderes pide clave: no se guarda en la copia, se lee siempre de la base.
 const campos = { id: true, title: true, description: true, formUrl: true, moreForms: true };
-const delArea = (area: Area) => db.material.findMany({ where: { area }, orderBy: { date: "asc" }, select: campos });
+// A cada material se le suman los códigos de sus exámenes propios, los que se rinden en el sitio.
+async function conPropios<M extends { id: string }>(ms: M[]) {
+  const es = ms.length ? await db.exam.findMany({ where: { materialId: { in: ms.map(m => m.id) } }, orderBy: { createdAt: "asc" }, select: { id: true, materialId: true } }) : [];
+  return ms.map(m => ({ ...m, propios: es.filter(e => e.materialId === m.id).map(e => e.id) }));
+}
+const delArea = async (area: Area) => conPropios(await db.material.findMany({ where: { area }, orderBy: { date: "asc" }, select: campos }));
 const delAreaEnCopia = unstable_cache(delArea, ["materiales"], opciones);
 export const materiales = (area: Area) => area === "LIDERES" ? delArea(area) : delAreaEnCopia(area);
 // Si no está en la copia, se busca en la base antes de decir que no existe.
-export const material = async (id: string, area: Area) => (await materiales(area)).find(m => m.id === id) ?? db.material.findFirst({ where: { id, area }, select: campos });
+export const material = async (id: string, area: Area) => (await materiales(area)).find(m => m.id === id) ?? (await conPropios(await db.material.findMany({ where: { id, area }, select: campos })))[0];
 
 const leerAnuncios = unstable_cache((saltear: number, cuantos: number) => db.post.findMany({ orderBy: [{ date: "desc" }, { id: "desc" }], skip: saltear, take: cuantos }), ["anuncios"], opciones);
 export const anuncios = async (saltear: number, cuantos: number): Promise<Post[]> => (await leerAnuncios(saltear, cuantos)).map(p => ({ ...p, date: new Date(p.date) }));

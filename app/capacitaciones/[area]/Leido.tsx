@@ -17,14 +17,14 @@ export function Leido({ id }: { id: string }) {
 }
 
 // Al final del material: ofrece el examen, si tiene, y marcarlo como leído, que vuelve solo a la lista.
-export function Cierre({ id, titulo, examenes, volver }: { id: string; titulo: string; examenes: string[]; volver: string }) {
-  const router = useRouter(), leido = useLeido(id), clave = claveLeido(id);
+export function Cierre({ id, titulo, examenes, propios, volver }: { id: string; titulo: string; examenes: string[]; propios: string[]; volver: string }) {
+  const router = useRouter(), leido = useLeido(id), clave = claveLeido(id), hayExamen = examenes.length + propios.length > 0;
   return <section className="in cierre"><Sello id={id} />
     <h2>{leido ? "Ya leíste este material" : "¿Terminaste de leer?"}</h2>
-    <p>{leido ? "Quedó marcado como leído en este dispositivo." : examenes.length ? "Rendí el examen ahora, o marcalo como leído y rendilo cuando quieras." : "Marcalo como leído y volvés a la lista."}</p>
+    <p>{leido ? "Quedó marcado como leído en este dispositivo." : hayExamen ? "Rendí el examen ahora, o marcalo como leído y rendilo cuando quieras." : "Marcalo como leído y volvés a la lista."}</p>
     <div className="cierre-botones">
-      {examenes.length > 0 && <Acciones id={id} titulo={titulo} examenes={examenes} />}
-      {leido ? <Link className={examenes.length ? "btn linea" : "btn"} href={volver}>Volver a la lista</Link>
-        : <button className={examenes.length ? "btn linea" : "btn"} type="button" onClick={() => { anotar(clave, { hecho: true }); router.push(volver); }}><Icono nombre="listo" />Terminé de leer</button>}</div>
+      {hayExamen && <Acciones id={id} titulo={titulo} examenes={examenes} propios={propios} />}
+      {leido ? <Link className={hayExamen ? "btn linea" : "btn"} href={volver}>Volver a la lista</Link>
+        : <button className={hayExamen ? "btn linea" : "btn"} type="button" onClick={() => { anotar(clave, { hecho: true }); router.push(volver); }}><Icono nombre="listo" />Terminé de leer</button>}</div>
     {leido && <button className="btn texto" type="button" onClick={() => anotar(clave, {})}>Quitar la marca de leído</button>}</section>;
 }

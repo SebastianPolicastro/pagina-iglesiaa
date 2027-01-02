@@ -56,6 +56,7 @@ form:has(input[name=ids]:checked) .masivo>.btn{background:var(--error);border-co
   .tabs{display:grid;grid-template-columns:repeat(3,1fr)}
   .tabs a{justify-content:center;padding-inline:.35rem}
 }
+@media (min-width:24rem) and (max-width:39.99rem){.tabs{grid-template-columns:repeat(4,1fr)}.tabs a{padding-inline:0}}
 @media (min-width:60rem){
   .panel-cuerpo{grid-template-columns:minmax(20rem,1fr) 2fr;align-items:start}
   .panel-registro{grid-template-columns:1fr 1.4fr;gap:var(--e-7)}

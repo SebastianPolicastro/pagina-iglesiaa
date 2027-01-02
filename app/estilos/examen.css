@@ -1,0 +1,50 @@
+/* Rendir un examen */
+.rendir{max-width:44rem}
+.rendir h1{font-size:var(--t-2);line-height:1.05;overflow-wrap:anywhere}
+.panel-examen{padding-block:var(--e-5) var(--e-7)}
+.examen-barra{position:sticky;top:var(--alto-chica);z-index:7;display:flex;justify-content:space-between;gap:var(--e-3);margin-block:var(--e-3) var(--e-4);padding-block:var(--e-2);border-bottom:1px solid var(--linea);background:var(--marfil);font-variant-numeric:tabular-nums}
+.examen-barra.poco [role=timer]{color:var(--error)}
+.preguntas{display:grid;gap:var(--e-6);margin-block:var(--e-5)}
+.preguntas .opciones{grid-template-columns:minmax(0,1fr);scroll-margin-top:9rem}
+.preguntas legend{margin-bottom:var(--e-2);font-size:var(--t-medio);line-height:1.35;overflow-wrap:anywhere;white-space:pre-line}
+.preguntas .opciones label{gap:.75rem;min-height:3.25rem;padding:.6rem .9rem;font-size:1.0625rem;line-height:1.4}
+.preguntas .opciones label span{min-width:0;overflow-wrap:anywhere}
+.rendir>.aviso{margin-top:var(--e-3)}
+.examen-nota{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 var(--e-3);margin-top:var(--e-3)}
+.examen-nota b{font:var(--cartel);font-size:var(--t-sub);line-height:1.2}
+ol.preguntas{gap:var(--e-4)}
+ol.preguntas h2{font:600 var(--t-base)/1.4 var(--textos);letter-spacing:0;white-space:pre-line;overflow-wrap:anywhere}
+.respuesta{display:flex;gap:.5rem;margin-top:.35rem;line-height:1.45}
+.respuesta .icono{margin-top:.1em}
+.respuesta span{min-width:0;overflow-wrap:anywhere}
+.respuesta.mal{color:var(--error)}
+.examen-codigo{letter-spacing:.12em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.examen-salir{margin:var(--e-2) 0 0 -.75rem}
+
+/* Exámenes en Gestión */
+.examen-fila{text-decoration:none}
+.examen-fila:hover b{text-decoration:underline}
+.examenes-cabeza{margin-bottom:var(--e-3)}
+.panel-examen-uno{max-width:44rem}
+.panel-examen-uno h1{font-size:var(--t-2);line-height:1.05;overflow-wrap:anywhere}
+.panel-examen-uno .panel-lista{margin-top:var(--e-5)}
+.panel-examen-uno .panel-lista h2{margin-bottom:var(--e-1)}
+.panel-examen-uno .panel-lista .item{flex-wrap:nowrap;gap:var(--e-1)}
+.panel-examen-uno .nota{font-variant-numeric:tabular-nums;white-space:nowrap}
+.panel-examen-uno .item .quitar{margin-right:-.75rem}
+.codigos-crear{display:grid;grid-template-columns:7rem auto;justify-content:start;gap:.4rem var(--e-2);margin-bottom:var(--e-4)}
+.codigos-crear label,.codigos-crear .aviso{grid-column:1/-1}
+.codigos-crear label{font-weight:600}
+.codigos-crear .btn{width:auto}
+select{width:100%;min-height:3.25rem;padding:.7rem .9rem;border:1.5px solid var(--borde);border-radius:var(--radio);background:var(--marfil);color:inherit;font:inherit;font-size:1.0625rem}
+.examen-numeros{display:grid;grid-template-columns:1fr 1fr;align-items:end;gap:var(--e-3)}
+.examen-preguntas{display:grid;gap:var(--e-5)}
+.pregunta{position:relative;display:grid;gap:var(--e-1);justify-items:start;min-width:0;margin:0;padding:0;border:0}
+.pregunta legend{padding:0;margin-bottom:.4rem;font-weight:600}
+.pregunta>.quitar{position:absolute;top:-2.6rem;right:-.75rem}
+.pregunta>.btn:last-child{margin-left:-.75rem}
+@media (max-width:39.99rem){.panel-examen-uno .panel-cabeza .acc{margin-left:-.75rem}}
+.opcion{display:flex;align-items:center;gap:.75rem;width:100%}
+.opcion input[type=text]{min-height:2.75rem;padding-block:.4rem}
+.opcion:has(:checked) input[type=text]{border-color:var(--negro);background:var(--luz-suave);font-weight:600}
+.panel-examen-uno .info a{display:flex;align-items:center;min-height:1.75rem;text-decoration-color:var(--borde);text-underline-offset:.3em}

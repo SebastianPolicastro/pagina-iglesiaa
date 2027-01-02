@@ -46,7 +46,7 @@ Todos están en `app/estilos/tokens.css`, con su uso al lado. Los principales:
 ## Dónde se cambia cada cosa
 - Textos de la iglesia, lema, dirección y redes: `lib/sitio.ts`.
 - Días y horarios de reunión: `lib/horarios.ts`.
-- Anuncios, encuentros y materiales: desde Gestión.
+- Anuncios, encuentros, materiales y exámenes: desde Gestión.
 - Video de introducción de Miembros y Líderes: `public/videos`. La portada es el logotipo sobre negro.
 - Colores, letra y espacios: `app/estilos/tokens.css`.
 

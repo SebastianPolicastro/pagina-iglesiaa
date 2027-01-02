@@ -7,11 +7,15 @@ import { db } from "@/lib/db";
 import { vaciarVencidos } from "@/lib/papelera";
 
 // Intentos permitidos cada 15 minutos. Un ingreso correcto vuelve a cero los contadores.
-const LIMITES = { conexion: 10, ambos: 5 };
+const LIMITES: Record<Tipo, { conexion: number; ambos: number }> = {
+  admin: { conexion: 10, ambos: 5 }, lider: { conexion: 10, ambos: 5 },
+  // En la iglesia rinden muchos a la vez con el mismo wifi, que es una sola conexión. Acertar un código al azar sigue siendo imposible: hay 887 millones.
+  examen: { conexion: 200, ambos: 200 },
+};
 // Tope por cuenta, sumando todas las conexiones. La de líderes la comparten todos: con un tope bajo, cualquiera podía dejarlos afuera desde unas pocas conexiones.
-const LIMITE_CUENTA: Record<Tipo, number> = { admin: 30, lider: 300 };
+const LIMITE_CUENTA: Record<Tipo, number> = { admin: 30, lider: 300, examen: 3000 };
 const RETENCION_MS = 90 * 24 * 60 * 60 * 1000;
-type Tipo = "admin" | "lider";
+type Tipo = "admin" | "lider" | "examen";
 let ultimaLimpieza = 0;
 
 // Se guarda una huella con clave secreta: con la base sola no se puede averiguar la dirección de internet ni el email.
@@ -21,7 +25,7 @@ async function claves(tipo: Tipo, cuenta: string) {
   const ip = (h.get("x-vercel-forwarded-for") ?? h.get("x-forwarded-for") ?? "").split(",")[0].trim();
   return {
     cuenta: { key: huella(`${tipo}:account:${cuenta}`), limite: LIMITE_CUENTA[tipo] },
-    conexion: ip ? [{ key: huella(`${tipo}:ip:${ip}`), limite: LIMITES.conexion }, { key: huella(`${tipo}:pair:${ip}:${cuenta}`), limite: LIMITES.ambos }] : [],
+    conexion: ip ? [{ key: huella(`${tipo}:ip:${ip}`), limite: LIMITES[tipo].conexion }, { key: huella(`${tipo}:pair:${ip}:${cuenta}`), limite: LIMITES[tipo].ambos }] : [],
   };
 }
 

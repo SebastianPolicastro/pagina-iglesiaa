@@ -6,7 +6,7 @@ import { revocarSesion } from "./actions";
 import BotonEnviar from "../ui/BotonEnviar";
 
 const ACCIONES: Record<string, string> = { create: "Creó", update: "Editó", delete: "Eliminó", revoke: "Cerró", restore: "Recuperó", enable: "Activó", disable: "Desactivó", open: "Abrió", close: "Cerró", reopen: "Reabrió", cancel: "Eliminó", refund: "Devolvió o quitó un pago de" };
-const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", session: "una sesión", verificacion: "la verificación en dos pasos", buffet: "el buffet", pedido: "un pedido del buffet" };
+const ENTIDADES: Record<string, string> = { material: "un material", anuncio: "un anuncio", evento: "un evento", examen: "un examen", codigos: "códigos o notas de un examen", session: "una sesión", verificacion: "la verificación en dos pasos", buffet: "el buffet", pedido: "un pedido del buffet" };
 
 // La clave de líderes y el código del buffet los usan varias personas: no se sabe quién es cada una.
 const COMPARTIDOS: Record<string, [string, string]> = { lider: ["Líderes", "Acceso con clave compartida"], buffet: ["Ayudante del buffet", "Entró con el código"] };
@@ -17,7 +17,7 @@ export default async function Registro() {
   const ids = cambios.map(c => c.entityId), donde = { where: { id: { in: ids } }, select: { id: true, title: true } };
   const [admins, ...contenidos] = await Promise.all([
     db.admin.findMany({ where: { id: { in: [...sesiones.map(s => s.subject), ...cambios.map(c => c.actorId)] } }, select: { id: true, email: true } }),
-    db.material.findMany(donde), db.post.findMany(donde), db.event.findMany(donde),
+    db.material.findMany(donde), db.post.findMany(donde), db.event.findMany(donde), db.exam.findMany(donde),
   ]);
   const email = new Map(admins.map(a => [a.id, a.email])), titulo = new Map(contenidos.flat().map(c => [c.id, c.title]));
   const quien = (s: { role: string; subject: string }) => COMPARTIDOS[s.role]?.[0] ?? email.get(s.subject) ?? s.subject;

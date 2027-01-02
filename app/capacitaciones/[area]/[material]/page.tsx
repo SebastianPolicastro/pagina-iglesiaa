@@ -38,5 +38,5 @@ export default async function Page({ params }: Props) {
       <div><Link className="volver" href={`/capacitaciones/${area}`}><Icono nombre="anterior" />{info.nombre}</Link><h1>{m.title}</h1></div>
       <Descargar src={src} titulo={m.title} /></div></div>
     <div className="lectura-cuerpo"><div className="in"><Visor src={src} /></div></div>
-    <Cierre id={m.id} titulo={m.title} examenes={examenes} volver={`/capacitaciones/${area}`} /></>;
+    <Cierre id={m.id} titulo={m.title} examenes={examenes} propios={m.propios} volver={`/capacitaciones/${area}`} /></>;
 }

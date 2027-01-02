@@ -156,3 +156,36 @@ model BuffetLine {
   @@id([orderId, itemId])
   @@index([itemId])
 }
+
+// Exámenes propios. Cada código es un turno: una persona, un solo intento.
+model Exam {
+  id         String     @id @default(cuid())
+  title      String     @db.VarChar(160)
+  minutes    Int
+  // Cuántas preguntas le tocan a cada persona, elegidas al azar. Vacío: todas.
+  ask        Int?
+  // [{ texto, opciones: [texto], correcta: número de opción }]
+  questions  Json
+  // El material donde aparece el botón. Sin relación a propósito: si el material pasa por la papelera, al volver sigue teniendo su examen.
+  materialId String?
+  createdAt  DateTime   @default(now())
+  turns      ExamTurn[]
+  @@index([materialId])
+}
+model ExamTurn {
+  id         String    @id @default(cuid())
+  examId     String
+  code       String    @unique @db.VarChar(6)
+  sentAt     DateTime?
+  name       String?   @db.VarChar(80)
+  // Las preguntas que le tocaron, ya mezcladas. Es una copia: si después se cambia el examen, su nota no cambia.
+  questions  Json?
+  // La opción elegida en cada pregunta, o -1 si no contestó. La nota se calcula con esto, no se guarda.
+  answers    Int[]     @default([])
+  startedAt  DateTime?
+  deadline   DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime  @default(now())
+  exam       Exam      @relation(fields: [examId], references: [id], onDelete: Cascade)
+  @@index([examId])
+}

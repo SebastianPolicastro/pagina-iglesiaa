@@ -42,8 +42,9 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
       db.material.count({ where }),
       db.material.findMany({ where, orderBy: { date: "desc" }, ...page }),
     ]);
+    const propios = await db.exam.findMany({ where: { materialId: { in: materiales.map(m => m.id) } }, select: { materialId: true } });
     total = cantidad;
-    filas = materiales.map(m => ({ id: m.id, titulo: m.title, detalle: `${nombreArea(m.area)}${[", sin examen", ", con examen"][examenesDe(m).length] ?? `, ${examenesDe(m).length} exámenes`}` }));
+    filas = materiales.map(m => { const n = examenesDe(m).length + propios.filter(e => e.materialId === m.id).length; return { id: m.id, titulo: m.title, detalle: `${nombreArea(m.area)}${[", sin examen", ", con examen"][n] ?? `, ${n} exámenes`}` }; });
   } else if (tab === "anuncios") {
     tipo = "anuncio";
     const [cantidad, publicaciones] = await Promise.all([

@@ -19,12 +19,13 @@ export async function descartar(pathname: string) {
 // Pasa los elementos a la papelera. Devuelve sus códigos.
 export async function aPapelera(tx: Tx, tipo: string, ids: string[], actorId: string) {
   const where = { id: { in: ids } };
-  const filas = tipo === "material" ? await tx.material.findMany({ where }) : tipo === "anuncio" ? await tx.post.findMany({ where }) : await tx.event.findMany({ where });
+  const filas = tipo === "material" ? await tx.material.findMany({ where }) : tipo === "anuncio" ? await tx.post.findMany({ where }) : tipo === "examen" ? await tx.exam.findMany({ where, include: { turns: true } }) : await tx.event.findMany({ where });
   if (!filas.length) return [];
   await tx.papelera.createMany({ data: filas.map(f => ({ id: f.id, tipo, titulo: f.title, datos: JSON.parse(JSON.stringify(f)), actorId })) });
   const hallados = { id: { in: filas.map(f => f.id) } };
   if (tipo === "material") await tx.material.deleteMany({ where: hallados });
   else if (tipo === "anuncio") await tx.post.deleteMany({ where: hallados });
+  else if (tipo === "examen") await tx.exam.deleteMany({ where: hallados });   // sus códigos y notas se van con él, y vuelven con él
   else await tx.event.deleteMany({ where: hallados });
   return filas.map(f => f.id);
 }
@@ -36,6 +37,11 @@ export async function recuperar(tx: Tx, id: string) {
   // Las fechas guardadas son texto en formato ISO: Prisma las acepta así.
   if (x.tipo === "material") await tx.material.create({ data: x.datos as Prisma.MaterialCreateInput });
   else if (x.tipo === "anuncio") await tx.post.create({ data: x.datos as Prisma.PostCreateInput });
+  else if (x.tipo === "examen") {
+    const { turns, ...examen } = x.datos as unknown as Prisma.ExamCreateInput & { turns: Prisma.ExamTurnCreateManyInput[] };
+    await tx.exam.create({ data: examen });
+    await tx.examTurn.createMany({ data: turns.map(t => ({ ...t, questions: t.questions ?? undefined })) });
+  }
   else await tx.event.create({ data: x.datos as Prisma.EventCreateInput });
   return x.tipo;
 }
