@@ -10,7 +10,7 @@ import { DIAS_EN_PAPELERA } from "@/lib/papelera";
 import { AREAS, nombreArea } from "@/lib/areas";
 import { guardar, borrarUno, borrarVarios, salir } from "./actions";
 import { ERRORES, esConfirmacion } from "./avisos";
-import Borrador, { OlvidarBorradores } from "./Borrador";
+import Borrador, { OlvidarBorrador } from "./Borrador";
 import { Confirmar, Todos } from "./Controles";
 import SubirPdf from "./SubirPdf";
 import BotonEnviar from "../ui/BotonEnviar";
@@ -20,7 +20,7 @@ export const metadata = { title: "Gestión", robots: { index: false } };
 export const dynamic = "force-dynamic";
 const POR_PAGINA = 10;
 const TABS = ["material", "anuncios", "eventos", "papelera", "registro"];
-type SP = { tab?: string; q?: string; cat?: string; p?: string; ok?: string; error?: string };
+type SP = { tab?: string; q?: string; cat?: string; p?: string; ok?: string; envio?: string; error?: string };
 export default async function Admin({ searchParams }: { searchParams: Promise<SP> }) {
   await requireAdmin();
   const sp = await searchParams;
@@ -70,7 +70,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<SP
     {esConfirmacion(sp.ok) && <Aviso tono="listo">{sp.ok}</Aviso>}
     {sp.error && ERRORES[sp.error] && <Aviso tono="error">{ERRORES[sp.error]}</Aviso>}
     <Pestanas actual={tab} />
-    {(sp.ok === "Guardado" || sp.ok === "Cambios guardados") && <OlvidarBorradores />}
+    {typeof sp.envio === "string" && <OlvidarBorrador envio={sp.envio} />}
     {tab === "registro" ? <Registro /> : tab === "papelera" ? <Papelera /> : <div className="panel-cuerpo">
       <div>
         {tab === "material" && <SubirPdf />}

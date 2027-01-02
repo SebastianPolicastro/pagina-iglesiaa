@@ -4,7 +4,7 @@ import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { login } from "@/lib/auth";
 import { buffetDelCodigo, quienAtiende } from "@/lib/buffet-acceso";
-import { alimentoSchema, desdeCuandoReabrir, llano, mismosRenglones, pagoSchema, pedidoSchema, totalDe } from "@/lib/buffet.mjs";
+import { alimentoSchema, desdeCuandoReabrir, llano, mismosRenglones, pagoAlReintentar, pagoSchema, pedidoSchema, totalDe } from "@/lib/buffet.mjs";
 import { cocinaSchema } from "@/lib/cocina.mjs";
 
 export type Resultado = { error?: string };
@@ -147,8 +147,10 @@ export async function guardarPedido(datos: unknown) {
         const entregado = renglones.every(l => l.delivered === l.quantity);
         // Si sigue entregado, se guarda lo que había antes de entregarlo: al deshacer la entrega, vuelve a faltar.
         if (entregado && previo.deliveredAt) for (const l of renglones) l.delivered = Math.min(l.quantity, previo.lines.find(x => x.itemId === l.itemId)?.delivered ?? 0);
+        // Sin `visto` es un pedido nuevo que se reintenta: el primer envío llegó, pero la respuesta se perdió.
+        const cobrado = visto ? {} : pagoAlReintentar(previo, pago, total);
         await tx.buffetLine.deleteMany({ where: { orderId: id } });
-        await tx.buffetOrder.update({ where: { id }, data: { name, note, total, deliveredAt: entregado ? previo.deliveredAt ?? new Date() : null, lines: { createMany: { data: renglones } } } });
+        await tx.buffetOrder.update({ where: { id }, data: { name, note, total, ...cobrado, deliveredAt: entregado ? previo.deliveredAt ?? new Date() : null, lines: { createMany: { data: renglones } } } });
       } else {
         const { lastNumber } = await tx.buffetDay.update({ where: { id: dayId }, data: { lastNumber: { increment: 1 } } });
         await tx.buffetOrder.create({ data: { id, dayId, number: lastNumber, name, note, total, paidCash: pago === "efectivo" ? total : 0, paidTransfer: pago === "transferencia" ? total : 0, lines: { createMany: { data: renglones } } } });

@@ -1,6 +1,7 @@
+import { after } from "next/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { buffetAbierto } from "@/lib/buffet-abierto";
+import { borrarPedidosViejos, buffetAbierto } from "@/lib/buffet-abierto";
 import { codigoPara } from "@/lib/buffet-acceso";
 import { desdeCuandoReabrir } from "@/lib/buffet.mjs";
 import { salir } from "../actions";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PaginaBuffet() {
   await requireAdmin();
+  after(() => borrarPedidosViejos().catch(error => console.error("No se pudieron borrar los pedidos viejos", error)));
   const [actual, ultimo] = await Promise.all([
     buffetAbierto(),
     db.buffetDay.findFirst({ where: { items: { some: {} } }, orderBy: { openedAt: "desc" }, select: { id: true, openedAt: true, closedAt: true } }),

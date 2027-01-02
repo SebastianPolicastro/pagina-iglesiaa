@@ -4,6 +4,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Prisma se queda en la 6 hasta decidir la migración. La configuración de lint de Next todavía no acepta TypeScript 7.
+    ignore:
+      - dependency-name: prisma
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

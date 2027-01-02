@@ -16,6 +16,8 @@ type Tx = Prisma.TransactionClient;
 const anotar = (tx: Tx, actorId: string, action: string, entity: string, ids: string[]) => tx.auditLog.createMany({ data: ids.map(entityId => ({ actorId, action, entity, entityId })) });
 const con = (ruta: string, clave: "ok" | "error", valor: string) => `${ruta}${ruta.includes("?") ? "&" : "?"}${clave}=${encodeURIComponent(valor)}`;
 const regreso = (f: FormData) => { const v = txt(f, "volver"); return /^\/admin(\?|$)/.test(v) ? v : "/admin"; };
+// Después de guardar, devuelve el código del envío para que la pantalla borre ese borrador y ningún otro.
+const guardado = (f: FormData, texto: string) => { const ruta = con(regreso(f), "ok", texto), envio = txt(f, "envio"); return ID.test(envio) ? `${ruta}&envio=${envio}` : ruta; };
 async function esPdf(pathname: string) {
   const file = await get(pathname, { access: "private" });
   if (!file?.stream) return false;
@@ -72,7 +74,7 @@ export async function guardar(f: FormData) {
     await anotar(tx, actorId, "create", nuevo.tipo, [id]);
   });
   updateTag(CONTENIDO);
-  redirect(con(regreso(f), "ok", "Guardado"));
+  redirect(guardado(f, "Guardado"));
 }
 export async function actualizar(f: FormData) {
   const actorId = await requireAdmin();
@@ -94,7 +96,7 @@ export async function actualizar(f: FormData) {
   try { await db.$transaction(async (tx) => { await guardarCambios(tx); await anotar(tx, actorId, "update", tipo, [id]); }); }
   catch (error) { if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") existe = false; else throw error; }
   updateTag(CONTENIDO);
-  redirect(existe ? con(regreso(f), "ok", "Cambios guardados") : con(regreso(f), "error", "falta"));
+  redirect(existe ? guardado(f, "Cambios guardados") : con(regreso(f), "error", "falta"));
 }
 
 // Lo eliminado pasa a la papelera, con su PDF. Devuelve cuántos se eliminaron de verdad.

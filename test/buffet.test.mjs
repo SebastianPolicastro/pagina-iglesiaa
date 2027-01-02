@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { alimentoSchema, conStock, cuentasEnTexto, desdeCuandoReabrir, llano, mismosRenglones, numerar, pedidoSchema, pendiente, pesos, precioSchema, quedoAbierto, resumen, saldo, totalDe } from "../lib/buffet.mjs";
+import { alimentoSchema, conStock, cuentasEnTexto, desdeCuandoReabrir, llano, mismosRenglones, pagoAlReintentar, numerar, pedidoSchema, pendiente, pesos, precioSchema, quedoAbierto, resumen, saldo, totalDe } from "../lib/buffet.mjs";
 
 const linea = (itemId, price, quantity) => ({ itemId, name: itemId, price, quantity, delivered: 0 });
 const pedido = (lines, extra = {}) => ({ lines, total: totalDe(lines), paidCash: 0, paidTransfer: 0, entregado: false, anulado: false, ...extra });
@@ -20,6 +20,15 @@ test("un pedido necesita nombre y al menos un alimento, sin repetidos ni cantida
   assert.equal(pedidoSchema.safeParse(base).success, true);
   for (const mal of [{ name: " " }, { lines: [] }, { pago: "fiado" }, { lines: [{ itemId: "x", quantity: 0 }] }, { lines: [{ itemId: "x", quantity: 1.5 }] }, { lines: [{ itemId: "x", quantity: 1 }, { itemId: "x", quantity: 1 }] }])
     assert.equal(pedidoSchema.safeParse({ ...base, ...mal }).success, false, JSON.stringify(mal));
+});
+
+test("al reintentar un pedido, vale el pago que se marcó después del corte", () => {
+  const p = (paidCash, paidTransfer) => ({ total: 3000, paidCash, paidTransfer }), r = (...x) => Object.values(pagoAlReintentar(...x));
+  assert.deepEqual(r(p(0, 0), "efectivo", 3000), [3000, 0]);
+  assert.deepEqual(r(p(3000, 0), "transferencia", 3000), [0, 3000], "no se cuenta dos veces");
+  assert.deepEqual(r(p(3000, 0), "efectivo", 4000), [4000, 0], "sumó algo antes de reintentar");
+  assert.deepEqual(r(p(3000, 0), "", 3000), [3000, 0], "lo cobró otra persona: no se borra");
+  assert.deepEqual(r(p(1000, 2000), "efectivo", 3000), [1000, 2000]);
 });
 
 test("un pedido queda pendiente hasta que se entrega y se cobra justo", () => {

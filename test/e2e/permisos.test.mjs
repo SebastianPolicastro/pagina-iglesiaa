@@ -14,15 +14,18 @@ const db = new PrismaClient();
 const marca = `prueba-${process.pid}`;
 let lideres, publico, buffets;
 before(async () => {
-  // Uno cerrado hace 100 días y otro hace 10, con un pedido cada uno
-  const buffet = (dias) => db.buffetDay.create({ data: { closedAt: new Date(Date.now() - dias * 864e5), orders: { create: { id: `${marca}-${dias}`, number: 1, name: "Persona de prueba", note: "Sin sal", total: 3500, paidCash: 3500 } } } });
-  buffets = [await buffet(100), await buffet(10)];
+  // Uno de hace 63 días y otro de hace 58, con una comida y un pedido cada uno
+  const hace = (dias) => new Date(Date.now() - dias * 864e5);
+  const buffet = (dias) => db.buffetDay.create({ data: { openedAt: hace(dias), closedAt: hace(dias), items: { create: { id: `${marca}-${dias}`, name: "Empanada", price: 3500 } }, orders: { create: { id: `${marca}-${dias}`, number: 1, name: "Persona de prueba", total: 3500, paidCash: 3500, createdAt: hace(dias) } } } });
+  buffets = [await buffet(63), await buffet(58)];
+  for (const dias of [63, 58]) await db.buffetLine.create({ data: { orderId: `${marca}-${dias}`, itemId: `${marca}-${dias}`, name: "Empanada", price: 3500, quantity: 1 } });
   await db.loginAttempt.deleteMany();
   lideres = await db.material.create({ data: { title: `${marca} líderes`, area: "LIDERES", url: `pdfs/${marca}-l.pdf` } });
   publico = await db.material.create({ data: { title: `${marca} miembros`, area: "MIEMBROS", url: `pdfs/${marca}-m.pdf` } });
 });
 after(async () => {
   await db.buffetOrder.deleteMany({ where: { id: { startsWith: marca } } });
+  await db.buffetItem.deleteMany({ where: { id: { startsWith: marca } } });
   await db.buffetDay.deleteMany({ where: { id: { in: buffets.map((b) => b.id) } } });
   await db.material.deleteMany({ where: { title: { startsWith: marca } } });
   await db.post.deleteMany({ where: { title: { startsWith: marca } } });
@@ -155,10 +158,13 @@ test("un encuentro de varios días se marca en cada uno y se ve en los dos meses
   const p = persona();
   await db.event.create({ data: { title: `${marca} campa`, start: new Date("2031-07-30T23:00:00Z"), end: new Date("2031-08-02T16:00:00Z"), note: "" } });
   await db.event.create({ data: { title: `${marca} vigilia`, start: new Date("2031-08-15T01:00:00Z"), end: new Date("2031-08-15T08:00:00Z"), note: "" } });
+  await db.event.create({ data: { title: `${marca} finmes`, start: new Date("2031-09-01T01:00:00Z"), end: new Date("2031-09-01T04:00:00Z"), note: "" } });
   const dias = async (mes, que) => [...(await (await p.ir(`/calendario?mes=${mes}`)).text()).matchAll(new RegExp(`aria-label="(\\d+): [^"]*${marca} ${que}`, "g"))].map((x) => Number(x[1]));
   assert.deepEqual(await dias("2031-07", "campa"), [30, 31]);
   assert.deepEqual(await dias("2031-08", "campa"), [1, 2]);
   assert.deepEqual(await dias("2031-08", "vigilia"), [14]);
+  assert.deepEqual(await dias("2031-08", "finmes"), [31]);
+  assert.deepEqual(await dias("2031-09", "finmes"), [], "una vigilia de fin de mes no se repite en el mes siguiente");
 });
 
 test("con la verificación en dos pasos, la contraseña sola no abre Gestión y cada código sirve una vez", async () => {
@@ -239,13 +245,16 @@ test("quien ayuda en el buffet entra solo al buffet, y deja de entrar cuando se 
   await db.authSession.delete({ where: { id: jti } });
 });
 
-// La limpieza corre con el primer ingreso después de arrancar el sitio: hay que probar con el sitio recién iniciado.
-test("a los 90 días se borra de quién era cada pedido del buffet, y quedan los importes", async () => {
-  await persona().comoLider();
+test("los pedidos del buffet se borran a los dos meses, y las comidas quedan", async () => {
+  await db.loginAttempt.deleteMany();
+  const p = persona();
+  await p.comoAdmin();
+  await p.ir("/admin/buffet");
   await new Promise((r) => setTimeout(r, 500));
-  const pedido = (dias) => db.buffetOrder.findUnique({ where: { id: `${marca}-${dias}` }, select: { name: true, note: true, total: true, paidCash: true } });
-  assert.deepEqual(await pedido(100), { name: "Sin nombre", note: "", total: 3500, paidCash: 3500 });
-  assert.equal((await pedido(10)).name, "Persona de prueba");
+  const quedan = async (tabla) => (await tabla.findMany({ where: { id: { in: [`${marca}-63`, `${marca}-58`] } } })).length;
+  assert.equal(await db.buffetOrder.count({ where: { id: `${marca}-63` } }), 0);
+  assert.equal(await quedan(db.buffetOrder), 1);
+  assert.equal(await quedan(db.buffetItem), 2);
 });
 
 test("el video de introducción abre miembros y líderes, y no las otras áreas", async () => {

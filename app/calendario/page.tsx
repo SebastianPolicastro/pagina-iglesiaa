@@ -21,11 +21,12 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
   const [a, m] = mes.split("-").map(Number);
   const mover = (n: number) => new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7);
   const desde = new Date(`${mes}-01T00:00:00-03:00`), hasta = new Date(`${mover(1)}-01T00:00:00-03:00`);
-  const eventos = await encuentrosEntre(desde, hasta);
+  // Un campamento ocupa varios días; una vigilia que termina a la madrugada, uno solo.
+  const ultimoDia = (e: { start: Date; end: Date | null }) => { const d = e.end ? dia(new Date(e.end.getTime() - 6 * 36e5)) : ""; return d > dia(e.start) ? d : dia(e.start); };
+  // La base trae lo que termina este mes; una vigilia del último día del mes anterior se ve solo en aquel mes.
+  const eventos = (await encuentrosEntre(desde, hasta)).filter(e => ultimoDia(e) >= `${mes}-01`);
 
   const clave = (n: number) => `${mes}-${String(n).padStart(2, "0")}`, total = new Date(Date.UTC(a, m, 0)).getUTCDate();
-  // Un campamento ocupa varios días; una vigilia que termina a la madrugada, uno solo.
-  const ultimoDia = (e: typeof eventos[number]) => { const d = e.end ? dia(new Date(e.end.getTime() - 6 * 36e5)) : ""; return d > dia(e.start) ? d : dia(e.start); };
   // Un día se muestra una sola vez, con todos sus encuentros. Pasa a "Ya pasaron" recién cuando termina el último.
   // En la hoja del mes se marcan todos los días de cada encuentro, y llevan al día en que empieza.
   const porDia = new Map<number, typeof eventos>(), marcas = new Map<number, { desde: number; e: typeof eventos[number] }[]>();
