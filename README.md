@@ -46,7 +46,7 @@ Verificá que `DATABASE_URL` apunte al entorno correcto antes de ejecutar cambio
 - Cada cuenta puede activar la verificación en dos pasos en `/admin/verificacion`. Si se pierde el teléfono, `prisma/crear-admin.mjs` la apaga al cambiar la contraseña. Cambiar `AUTH_SECRET` obliga a hacer lo mismo con cada cuenta que la tenga activada.
 - Las visitas se cuentan con Vercel Web Analytics, sin cookies.
 - El panel limita listados a diez elementos, muestra actividad reciente y permite revocar sesiones activas.
-- Para publicar material, subí PDFs de hasta 25 MB desde el panel y agregá un enlace de Google Forms si hace falta.
+- Para publicar material, subí PDFs de hasta 25 MB desde el panel. El examen se crea en Exámenes, eligiendo de qué material es. Los enlaces de Google Forms cargados antes siguen andando y se quitan al editar el material.
 
 ## Dominio y contenido
 

@@ -24,9 +24,9 @@ async function esPdf(pathname: string) {
   return !!file?.stream && hasPdfSignature(new Uint8Array(await new Response(file.stream).arrayBuffer()));
 }
 
-export async function guardarPdf(title: string, a: string, pathname: string, exams: string[], description: string) {
+export async function guardarPdf(title: string, a: string, pathname: string, description: string) {
   const actorId = await requireAdmin();
-  const parsed = materialSchema.safeParse({ title, area: a, pathname, exams, description });
+  const parsed = materialSchema.safeParse({ title, area: a, pathname, exams: [], description });
   if (!parsed.success) throw new Error("Datos del material no válidos.");
   const m = parsed.data;
   if (await db.material.count({ where: { url: m.pathname } })) throw new Error("Ese archivo ya está publicado.");
@@ -35,7 +35,7 @@ export async function guardarPdf(title: string, a: string, pathname: string, exa
   if (!valido) { await descartar(m.pathname); throw new Error("El archivo no es un PDF válido."); }
   try {
     await db.$transaction(async (tx) => {
-      const material = await tx.material.create({ data: { title: m.title, area: m.area as Area, url: m.pathname, ...guardarExamenes(m.exams), description: m.description || null } });
+      const material = await tx.material.create({ data: { title: m.title, area: m.area as Area, url: m.pathname, description: m.description || null } });
       await anotar(tx, actorId, "create", "material", [material.id]);
     });
   } catch (error) { await descartar(m.pathname); throw new Error("No se pudo guardar el material.", { cause: error }); }

@@ -297,7 +297,7 @@ test("un PDF se sube, se publica y se lee entero o por partes; lo que no es un P
   assert.notEqual((await p.ir("/api/subir", { method: "POST", body: "{}" })).status, 503, "El sitio tiene que estar iniciado con test/e2e/almacen.cjs");
   const publicar = async (contenido) => {
     const { pathname } = await upload(`pdfs/${randomUUID()}.pdf`, new Blob([contenido]), { access: "private", contentType: "application/pdf", handleUploadUrl: new URL("/api/subir", SITIO).href, headers: { cookie: [...p.cookies].map((c) => c.join("=")).join("; ") } });
-    return (await p.llamar("/admin", "/admin", "guardarPdf", titulo, "MIEMBROS", pathname, [], "")).status;
+    return (await p.llamar("/admin", "/admin", "guardarPdf", titulo, "MIEMBROS", pathname, "")).status;
   };
   await visita.ir(lista);   // deja una copia guardada sin el material
   assert.equal(await publicar("esto no es un PDF"), 500);
