@@ -26,7 +26,7 @@ export default async function Anuncios({ searchParams }: { searchParams: Promise
       {ultimo && <Anuncio p={ultimo} />}</Encabezado>
     {anteriores.length > 0 && <section className="in anteriores" aria-label="Anuncios anteriores">{anteriores.map(p => <Anuncio key={p.id} p={p} />)}</section>}
     {(hayMas || pagina > 1) && <nav className="in anuncios-paginas" aria-label="Más anuncios">
-      {pagina > 1 && <Link className="btn linea" href={pagina === 2 ? "/anuncios" : `?p=${pagina - 1}`}>Más nuevos</Link>}
-      {hayMas && <Link className="btn linea" href={`?p=${pagina + 1}`}>Más viejos</Link>}</nav>}
+      {pagina > 1 && <Link className="btn linea arena" href={pagina === 2 ? "/anuncios" : `?p=${pagina - 1}`}>Más nuevos</Link>}
+      {hayMas && <Link className="btn linea arena" href={`?p=${pagina + 1}`}>Más viejos</Link>}</nav>}
     {!ultimo && <section className="seccion"><div className="in sin-material"><Vacio titulo={pagina > 1 ? "No hay más anuncios." : "Todavía no hay anuncios."}><p>Lo que viene está en el <Link href="/calendario">Calendario</Link>. También podés seguirnos en Instagram: <a href={instagram(sitio.instagram)} target="_blank" rel="noreferrer">@{sitio.instagram}<NuevaPestana /></a>.</p></Vacio></div></section>}</>;
 }

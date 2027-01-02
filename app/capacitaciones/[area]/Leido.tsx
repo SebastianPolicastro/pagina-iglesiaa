@@ -24,7 +24,7 @@ export function Cierre({ id, titulo, examenes, propios, volver }: { id: string; 
     <p>{leido ? "Quedó marcado como leído en este dispositivo." : hayExamen ? "Rendí el examen ahora, o marcalo como leído y rendilo cuando quieras." : "Marcalo como leído y volvés a la lista."}</p>
     <div className="cierre-botones">
       {hayExamen && <Acciones id={id} titulo={titulo} examenes={examenes} propios={propios} />}
-      {leido ? <Link className={hayExamen ? "btn linea" : "btn"} href={volver}>Volver a la lista</Link>
-        : <button className={hayExamen ? "btn linea" : "btn"} type="button" onClick={() => { anotar(clave, { hecho: true }); router.push(volver); }}><Icono nombre="listo" />Terminé de leer</button>}</div>
+      {leido ? <Link className={hayExamen ? "btn linea arena" : "btn"} href={volver}>Volver a la lista</Link>
+        : <button className={hayExamen ? "btn linea arena" : "btn"} type="button" onClick={() => { anotar(clave, { hecho: true }); router.push(volver); }}><Icono nombre="listo" />Terminé de leer</button>}</div>
     {leido && <button className="btn texto" type="button" onClick={() => anotar(clave, {})}>Quitar la marca de leído</button>}</section>;
 }

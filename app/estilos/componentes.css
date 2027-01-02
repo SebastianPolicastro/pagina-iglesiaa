@@ -3,11 +3,12 @@
 /* Botones */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:3.25rem;padding:.7rem min(1.5rem,7.5vw);border:1.5px solid var(--acento);border-radius:var(--radio);background:var(--acento);color:var(--marfil);font:600 min(1.0625rem,5.4vw)/1.2 var(--textos);text-align:center;text-decoration:none;cursor:pointer;transition:background-color var(--mov),color var(--mov),border-color var(--mov)}
 .btn.linea{background:transparent;border-color:currentColor;color:inherit}
+.btn.linea.arena{background:var(--luz);border-color:var(--tinta);color:var(--tinta)}   /* la acción que acompaña a la principal en las páginas públicas */
 .btn.chico{min-height:2.75rem;padding:.4rem 1rem;font-size:1rem}
 .btn.peligro{background:var(--error);border-color:var(--error);color:var(--marfil)}
 .btn.texto{min-height:2.75rem;padding:.4rem .75rem;border-color:transparent;background:none;color:inherit;font-size:1rem;text-decoration:underline;text-decoration-color:var(--borde);text-underline-offset:.3em}
 @media (hover:hover){
-  .btn:hover,.btn.linea:hover{background:var(--negro);border-color:var(--negro);color:var(--marfil)}
+  .btn:hover,.btn.linea:hover,.btn.linea.arena:hover{background:var(--negro);border-color:var(--negro);color:var(--marfil)}
   .pie .btn:hover{background:var(--marfil);border-color:var(--marfil);color:var(--negro)}
   .btn.peligro:hover{background:var(--error-fuerte);border-color:var(--error-fuerte)}
   .btn.texto:hover{background:var(--niebla);border-color:var(--niebla);color:var(--negro)}

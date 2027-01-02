@@ -36,8 +36,8 @@ export default function Inicio() {
     <section className="portada"><div className="in">
       <div className="portada-texto"><h1>Bienvenidos a&nbsp;casa</h1><p>{sitio.presentacion}</p>
         <div className="acciones"><Link className="btn" href="/horarios">Ver horarios</Link>
-          <a className="btn linea" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a>
-          {sitio.whatsapp && <a className="btn linea" href={whatsapp("Hola, quiero visitar la iglesia.")} target="_blank" rel="noreferrer">Escribinos por WhatsApp<NuevaPestana /></a>}</div></div>
+          <a className="btn linea arena" href={mapa} target="_blank" rel="noreferrer"><Icono nombre="lugar" />Cómo llegar<NuevaPestana /></a>
+          {sitio.whatsapp && <a className="btn linea arena" href={whatsapp("Hola, quiero visitar la iglesia.")} target="_blank" rel="noreferrer">Escribinos por WhatsApp<NuevaPestana /></a>}</div></div>
       <Puerta luz />
     </div></section>
 

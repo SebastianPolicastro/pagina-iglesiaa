@@ -40,7 +40,7 @@ export default function Descargar({ src, titulo }: { src: string; titulo: string
   }
 
   return <div className="descargar">
-    <a className={pdf ? "btn" : "btn linea"} href={enlace} aria-disabled={avance !== null || undefined} onClick={e => {
+    <a className="btn" href={enlace} aria-disabled={avance !== null || undefined} onClick={e => {
       if (!esIphone() || !navigator.canShare?.({ files: [archivo(["%PDF-"], titulo)] })) return;
       e.preventDefault();
       if (pdf) { setError(false); guardar(pdf); } else if (avance === null) bajar();

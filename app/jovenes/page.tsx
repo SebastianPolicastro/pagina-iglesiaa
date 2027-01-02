@@ -16,7 +16,7 @@ export default function Jovenes() {
       <div className="jovenes-texto"><h1>Jóvenes y adolescentes</h1>
         <p><b>Viernes, {viernes.cada}.</b> La fecha puede variar: confirmala en Instagram. Nos encontramos en {lugar}.</p>
         <div className="acciones"><a className="btn" href={instagram(sitio.instagramJovenes)} target="_blank" rel="noreferrer"><Icono nombre="instagram" />@{sitio.instagramJovenes}<NuevaPestana /></a>
-          <Link className="btn linea" href="/calendario"><Icono nombre="calendario" />Ver calendario</Link></div></div>
+          <Link className="btn linea arena" href="/calendario"><Icono nombre="calendario" />Ver calendario</Link></div></div>
       <Image src="/marciano.webp" alt="Logo de jóvenes: un extraterrestre con micrófono junto a una puerta de iglesia" width={800} height={800} sizes="(max-width: 960px) 70vw, 540px" loading="eager" fetchPriority="high" />
     </div>
     <dl className="jovenes-horas">{viernes.horas.map(([hora, que]) => <div key={que}><dt>{que}</dt><dd>{hora}<small> hs</small></dd></div>)}</dl>
