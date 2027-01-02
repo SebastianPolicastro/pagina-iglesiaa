@@ -48,6 +48,13 @@ Verificá que `DATABASE_URL` apunte al entorno correcto antes de ejecutar cambio
 - El panel limita listados a diez elementos, muestra actividad reciente y permite revocar sesiones activas.
 - Para publicar material, subí PDFs de hasta 25 MB desde el panel. El examen se crea en Exámenes, eligiendo de qué material es. Los enlaces de Google Forms cargados antes siguen andando y se quitan al editar el material.
 
+## Copias de seguridad
+
+- Cada noche, a las 4, Vercel llama a `app/api/copia` (ver `schedules` en `vercel.json`) y se guarda en Vercel Blob, en privado, todo lo que hay en la base. Quedan las últimas 30, una por día. Si una noche falla, se hace al ingresar a Gestión.
+- La última se baja desde Gestión, en Registro: un `.zip` con los datos, los PDF y una hoja que explica qué es cada cosa. Conviene guardar una de vez en cuando fuera de Vercel, porque los PDF están solo ahí.
+- No llevan contraseñas, sesiones ni intentos de ingreso. Sí llevan nombres de personas y notas: van en un lugar privado. Un pedido del buffet ya borrado puede seguir hasta 30 días más en las copias.
+- Para recuperar todo: creá una base vacía, apuntá `DATABASE_URL` a ella, ejecutá `npm run prisma:deploy`, después `node --env-file=.env prisma/restaurar.mjs copia.zip` y por último `prisma/crear-admin.mjs` con el mismo email, para ponerle una contraseña. Si la base ya tiene datos, el programa se niega y no cambia nada.
+
 ## Dominio y contenido
 
 Editá los textos institucionales y datos de contacto en `lib/sitio.ts`. El dominio y los registros DNS se configuran en Vercel y el proveedor del dominio.

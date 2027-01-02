@@ -1,4 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["gru1"]
+  "regions": ["gru1"],
+  "functions": { "app/api/copia/route.ts": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] } },
+  "schedules": { "copia": { "schedule": "0 4 * * *", "timezone": "America/Argentina/Buenos_Aires", "function": "api/copia" } }
 }

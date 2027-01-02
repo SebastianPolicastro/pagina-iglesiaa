@@ -1,5 +1,7 @@
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { copiaSiFalta } from "@/lib/copias";
 import { db, despertar } from "@/lib/db";
 import { login, pedirCodigo, quienPideCodigo } from "@/lib/auth";
 import { codigoCorrecto, limpio } from "@/lib/verificacion";
@@ -12,6 +14,12 @@ import BotonEnviar from "@/app/ui/BotonEnviar";
 import { Aviso, ESPERA } from "@/app/ui/Mensajes";
 export const metadata = { title: "Ingresar a Gestión", robots: { index: false } };
 const DUMMY_HASH = "$2b$12$l9PCwpPGFbDnZDtd6/0BPeZm//7ntev8whEryNng1SF3rinIa0Hkm";
+// El final de todo ingreso correcto. La copia de seguridad se revisa después de responder, sin hacer esperar.
+async function abrir(id: string, ...cuentas: string[]) {
+  await Promise.all([...cuentas.map(c => olvidarIntentos("admin", c)), login(id, "admin")]);
+  after(copiaSiFalta);
+  redirect("/admin");
+}
 async function entrar(f: FormData) {
   "use server";
   const ev = f.get("email"), pv = f.get("password");
@@ -25,8 +33,7 @@ async function entrar(f: FormData) {
   const matches = await bcrypt.compare(password, user?.hash ?? DUMMY_HASH);
   if (!user || !matches) redirect("/admin/login?error=1");
   if (user.totp) { await pedirCodigo(user.id); redirect("/admin/login?paso=codigo"); }
-  await Promise.all([olvidarIntentos("admin", email), login(user.id, "admin")]);
-  redirect("/admin");
+  await abrir(user.id, email);
 }
 // Segundo paso, solo para las cuentas que lo activaron. Llega quien ya escribió bien la contraseña hace menos de cinco minutos.
 async function entrarConCodigo(f: FormData) {
@@ -36,8 +43,7 @@ async function entrarConCodigo(f: FormData) {
   if (!(await puedeIntentar("admin", `codigo:${id}`))) redirect("/admin/login?paso=codigo&error=espera");
   if (!(await codigoCorrecto(id, limpio(f.get("codigo"))))) redirect("/admin/login?paso=codigo&error=1");
   const user = await db.admin.findUniqueOrThrow({ where: { id } });
-  await Promise.all([olvidarIntentos("admin", `codigo:${id}`), olvidarIntentos("admin", user.email), login(id, "admin")]);
-  redirect("/admin");
+  await abrir(id, user.email, `codigo:${id}`);
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ error?: string; paso?: string }> }) {
   const { error, paso } = await searchParams;

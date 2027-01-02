@@ -3,11 +3,17 @@
 // Uso: SITIO=http://localhost:3000 DATABASE_URL=… LIDERES_CLAVE=… ADMIN_EMAIL=… ADMIN_CLAVE=… npm run test:e2e
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { PrismaClient } from "@prisma/client";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { promisify } from "node:util";
+import { Prisma, PrismaClient } from "@prisma/client";
 import { upload } from "@vercel/blob/client";
 import { SignJWT } from "jose";
+import { abrirZip } from "../../lib/copia.mjs";
 import { codigoDe } from "../../lib/totp.mjs";
 
 const { SITIO = "http://localhost:3000", DATABASE_URL = "", LIDERES_CLAVE = "", ADMIN_EMAIL = "", ADMIN_CLAVE = "" } = process.env;
@@ -17,7 +23,23 @@ if (!esLocal(SITIO) || !esLocal(DATABASE_URL)) throw new Error("Estas pruebas es
 const db = new PrismaClient();
 const marca = `prueba-${process.pid}`;
 let lideres, publico, buffets;
+
+// El almacén de archivos, en memoria: el sitio cree que es el de Vercel (ver almacen.cjs).
+const archivos = new Map(), subidos = new Map();
+const subir = (ruta, datos, cuando = new Date()) => { archivos.set(ruta, datos); subidos.set(ruta, cuando); };
+const almacen = createServer(async (q, r) => {
+  const { pathname, searchParams } = new URL(q.url, SITIO), cuerpo = Buffer.concat(await q.toArray());
+  if (q.method === "PUT") { const ruta = searchParams.get("pathname"); subir(ruta, cuerpo); return r.end(JSON.stringify({ pathname: ruta })); }
+  if (q.method === "POST") { for (const ruta of JSON.parse(cuerpo).urls) archivos.delete(ruta); return r.end("{}"); }
+  const prefijo = searchParams.get("prefix");
+  if (prefijo) return r.end(JSON.stringify({ hasMore: false, blobs: [...archivos.keys()].filter((ruta) => ruta.startsWith(prefijo)).map((ruta) => ({ pathname: ruta, uploadedAt: subidos.get(ruta) })) }));
+  const datos = archivos.get(pathname.slice(1)), [, desde, hasta] = /bytes=(\d+)-(\d+)/.exec(q.headers.range ?? "") ?? [], etag = '"1"';
+  if (!datos || q.headers["if-none-match"] === etag) return r.writeHead(datos ? 304 : 404).end();
+  const parte = desde ? datos.subarray(Number(desde), Number(hasta) + 1) : datos;
+  r.writeHead(desde ? 206 : 200, { etag, "content-length": parte.length, ...(desde && { "content-range": `bytes ${desde}-${Number(desde) + parte.length - 1}/${datos.length}` }) }).end(parte);
+});
 before(async () => {
+  await new Promise((listo) => almacen.listen(4010, listo));
   // Uno de hace 63 días y otro de hace 58, con una comida y un pedido cada uno
   const hace = (dias) => new Date(Date.now() - dias * 864e5);
   const buffet = (dias) => db.buffetDay.create({ data: { openedAt: hace(dias), closedAt: hace(dias), items: { create: { id: `${marca}-${dias}`, name: "Empanada", price: 3500 } }, orders: { create: { id: `${marca}-${dias}`, number: 1, name: "Persona de prueba", total: 3500, paidCash: 3500, createdAt: hace(dias) } } } });
@@ -40,6 +62,7 @@ after(async () => {
   await db.admin.updateMany({ data: { totp: null, totpPendiente: null, totpPaso: null } });
   await db.loginAttempt.deleteMany();
   await db.$disconnect();
+  almacen.close(); almacen.closeAllConnections();
 });
 
 // El código de cada acción está en los archivos que baja la pantalla que la usa. Cambia en cada compilación.
@@ -277,19 +300,9 @@ test("lo que se publica, se cambia, se elimina o se recupera en Gestión se ve e
   assert.match(await ver(lista), new RegExp(leccion));
 });
 
-test("un PDF se sube, se publica y se lee entero o por partes; lo que no es un PDF se rechaza y se borra", async (t) => {
+test("un PDF se sube, se publica y se lee entero o por partes; lo que no es un PDF se rechaza y se borra", async () => {
   await db.loginAttempt.deleteMany();
-  const archivos = new Map();
-  const almacen = createServer(async (q, r) => {
-    const { pathname, searchParams } = new URL(q.url, SITIO), cuerpo = Buffer.concat(await q.toArray());
-    if (q.method === "PUT") { const ruta = searchParams.get("pathname"); archivos.set(ruta, cuerpo); return r.end(JSON.stringify({ pathname: ruta })); }
-    if (q.method === "POST") { for (const ruta of JSON.parse(cuerpo).urls) archivos.delete(ruta); return r.end("{}"); }
-    const datos = archivos.get(pathname.slice(1)), [, desde, hasta] = /bytes=(\d+)-(\d+)/.exec(q.headers.range ?? "") ?? [], etag = '"1"';
-    if (!datos || q.headers["if-none-match"] === etag) return r.writeHead(datos ? 304 : 404).end();
-    const parte = desde ? datos.subarray(Number(desde), Number(hasta) + 1) : datos;
-    r.writeHead(desde ? 206 : 200, { etag, "content-length": parte.length, ...(desde && { "content-range": `bytes ${desde}-${Number(desde) + parte.length - 1}/${datos.length}` }) }).end(parte);
-  }).listen(4010);
-  t.after(() => { almacen.close(); almacen.closeAllConnections(); });
+  archivos.clear();
   process.env.VERCEL_BLOB_API_URL = "http://localhost:4010/api";
 
   const p = persona(), visita = persona(), lista = "/capacitaciones/miembros", titulo = `${marca} con archivo`;
@@ -301,7 +314,7 @@ test("un PDF se sube, se publica y se lee entero o por partes; lo que no es un P
   };
   await visita.ir(lista);   // deja una copia guardada sin el material
   assert.equal(await publicar("esto no es un PDF"), 500);
-  assert.equal(archivos.size, 0, "lo rechazado no tiene que quedar en el almacenamiento");
+  assert.deepEqual([...archivos.keys()].filter((ruta) => ruta.startsWith("pdfs/")), [], "lo rechazado no tiene que quedar en el almacenamiento");
   const pdf = Buffer.from(`%PDF-1.7\n${"renglón\n".repeat(500)}`);
   assert.equal(await publicar(pdf), 200);
   assert.match(await (await visita.ir(lista)).text(), new RegExp(titulo));
@@ -319,6 +332,86 @@ test("un PDF se sube, se publica y se lee entero o por partes; lo que no es un P
   assert.equal(guardado.headers.get("content-disposition"), `attachment; filename*=UTF-8''${encodeURIComponent(`${titulo}.pdf`)}`);
   assert.deepEqual(await bytes(guardado), pdf);
   assert.equal((await visita.ir(ruta, { headers: { "if-none-match": entero.headers.get("etag") } })).status, 304);
+});
+
+test("cada noche se guarda una copia, se baja desde Gestión y recupera todo en una base vacía", async (t) => {
+  await db.loginAttempt.deleteMany();
+  const p = persona(), pdf = Buffer.from(`%PDF-1.7\n${marca}`), hoy = `copias/${new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" })}.json.gz`;
+  const esperarCopia = async () => { for (let i = 0; i < 50 && !archivos.has(hoy); i++) await new Promise((r) => setTimeout(r, 100)); return archivos.has(hoy); };
+  // Si anoche no se pudo guardar, se guarda al ingresar a Gestión. Si hay una reciente, no se hace otra.
+  archivos.clear();
+  subir("copias/2026-01-01.json.gz", Buffer.from("vieja"), new Date(Date.now() - 27 * 36e5));
+  await p.comoAdmin();
+  assert.ok(await esperarCopia(), "al ingresar no se guardó la copia que faltaba");
+  archivos.delete(hoy);
+  subir("copias/2026-01-02.json.gz", Buffer.from("de anoche"), new Date(Date.now() - 20 * 36e5));
+  await p.comoAdmin();
+  await new Promise((r) => setTimeout(r, 1000));
+  assert.ok(!archivos.has(hoy), "se hizo otra copia teniendo una reciente");
+
+  // La de cada noche la pide Vercel. Quedan las últimas 30, y los PDF no se tocan
+  archivos.clear();
+  subir(publico.url, pdf);
+  for (let i = 1; i <= 31; i++) subir(`copias/2026-01-${String(i).padStart(2, "0")}.json.gz`, Buffer.from("vieja"));
+  const cadaNoche = (headers) => persona().ir("/api/copia", { method: "POST", headers });
+  assert.equal((await cadaNoche({})).status, 400);
+  assert.ok(!archivos.has(hoy));
+  const perdido = await db.papelera.create({ data: { id: `${marca}-perdido`, tipo: "material", titulo: `${marca} perdido`, datos: { url: `pdfs/${marca}-no-esta.pdf` }, actorId: "x" } });
+  await db.exam.create({ data: { title: `${marca} para copiar`, minutes: 5, questions: [{ texto: "¿Ñandú “con comillas”?", opciones: ["Sí", "No"], correcta: 0 }], turns: { create: { code: "CPSEG2", name: "José Ñ.", answers: [0, -1], startedAt: new Date(), deadline: new Date(), finishedAt: new Date() } } } });
+  assert.equal((await cadaNoche({ "ce-type": "com.vercel.schedule.v1beta" })).status, 204);
+  const copias = [...archivos.keys()].filter((ruta) => ruta.startsWith("copias/")).sort();
+  assert.equal(copias.length, 30);
+  assert.deepEqual([copias[0], copias.at(-1)], ["copias/2026-01-03.json.gz", hoy]);
+  assert.ok(archivos.has(publico.url));
+
+  // Solo la baja quien entra a Gestión
+  const lider = persona();
+  await lider.comoLider();
+  for (const otro of [persona(), lider]) assert.match(destino(await otro.ir("/admin/copia")), /\/admin\/login$/);
+  assert.match(await (await p.ir("/admin?tab=registro")).text(), /href="\/admin\/copia"/);
+  const bajada = await p.ir("/admin/copia"), zip = Buffer.from(await bajada.arrayBuffer());
+  assert.equal(bajada.headers.get("cache-control"), "no-store");
+  assert.match(bajada.headers.get("content-disposition"), /^attachment; filename="copia-del-sitio-\d{4}-\d\d-\d\d\.zip"$/);
+  const contenido = abrirZip(zip), datos = contenido.get("datos.json").toString(), leeme = contenido.get("LEEME.txt").toString();
+  assert.deepEqual(contenido.get(publico.url), pdf);
+  assert.match(leeme, new RegExp(`${publico.url}: ${publico.title}`));
+  assert.match(leeme, new RegExp(`No estaban[\\s\\S]*${perdido.datos.url}`), "si falta un PDF, lo tiene que decir");
+  const [{ hash }] = await db.admin.findMany(), [sesion] = await db.authSession.findMany({ where: { role: "admin", revokedAt: null } });
+  for (const secreto of [hash, sesion.id, "totp"]) assert.ok(!datos.includes(secreto), "la copia no lleva contraseñas ni sesiones");
+
+  // Se pierde todo: base nueva y almacén vacío
+  const carpeta = mkdtempSync(join(tmpdir(), "copia-")), nombre = `copia_${process.pid}`, url = new URL(DATABASE_URL);
+  url.pathname = nombre;
+  await db.$executeRawUnsafe(`create database ${nombre}`);
+  const nueva = new PrismaClient({ datasourceUrl: url.href });
+  t.after(async () => { await nueva.$disconnect(); await db.$executeRawUnsafe(`drop database ${nombre} with (force)`); rmSync(carpeta, { recursive: true }); });
+  const correr = async (...args) => (await promisify(execFile)(process.execPath, ["--require", "./test/e2e/almacen.cjs", ...args], { env: { ...process.env, DATABASE_URL: url.href } })).stdout;
+  const deAnoche = archivos.get(hoy);
+  archivos.clear();
+  writeFileSync(join(carpeta, "copia.zip"), zip);
+  writeFileSync(join(carpeta, "copia.json.gz"), deAnoche);
+  await correr("node_modules/prisma/build/index.js", "migrate", "deploy");
+  await correr("prisma/restaurar.mjs", join(carpeta, "copia.zip"));
+
+  // Todas las tablas vuelven iguales, también las que se agreguen más adelante. Las contraseñas y las sesiones, no
+  const filas = async (base, modelo) => (await base[modelo[0].toLowerCase() + modelo.slice(1)].findMany()).map((f) => JSON.stringify(f)).sort();
+  for (const modelo of Object.keys(Prisma.ModelName)) {
+    if (["AuthSession", "LoginAttempt", "LoginFailure"].includes(modelo)) assert.deepEqual(await filas(nueva, modelo), [], modelo);
+    else if (modelo !== "Admin") assert.deepEqual(await filas(nueva, modelo), await filas(db, modelo), modelo);
+  }
+  assert.deepEqual(await nueva.admin.findMany(), (await db.admin.findMany()).map(({ id, email }) => ({ id, email, hash: "", totp: null, totpPendiente: null, totpPaso: null })));
+  assert.deepEqual([...archivos], [[publico.url, pdf]], "los PDF tienen que volver al almacén");
+  // Lo que se cargue después sigue la numeración
+  const ultima = (await nueva.buffetItem.aggregate({ _max: { position: true } }))._max.position, [{ id: dayId }] = buffets;
+  assert.ok((await nueva.buffetItem.create({ data: { dayId, name: "x", price: 1 } })).position > ultima);
+
+  // Sobre una base con datos se niega y no cambia nada
+  const antes = await filas(nueva, "Event");
+  await assert.rejects(correr("prisma/restaurar.mjs", join(carpeta, "copia.json.gz")), /no está vacía/);
+  assert.deepEqual(await filas(nueva, "Event"), antes);
+  // La cuenta sigue siendo la misma: solo falta ponerle la contraseña
+  await correr("prisma/crear-admin.mjs", ADMIN_EMAIL, "Otra-Clave-De-Prueba-1");
+  assert.deepEqual((await nueva.admin.findMany()).map((a) => a.id), (await db.admin.findMany()).map((a) => a.id));
 });
 
 test("quien ayuda en el buffet entra solo al buffet, y deja de entrar cuando se cierra", async () => {
