@@ -41,7 +41,7 @@ Verificá que `DATABASE_URL` apunte al entorno correcto antes de ejecutar cambio
 - Creá o restablecé administradores con `prisma/crear-admin.mjs`; al cambiar una contraseña se revocan sus sesiones.
 - El panel administrativo está en `/admin`; el acceso compartido de líderes está en `/lideres`.
 - Lo que se elimina queda 30 días en la Papelera de Gestión y después se borra del todo, con su PDF.
-- Los pedidos del buffet se borran a los dos meses, cuando alguien ingresa a Gestión o a Líderes o abre el buffet. La lista de comidas se conserva.
+- Las cuentas de los buffets cerrados se ven en Gestión, en Buffet. Los pedidos se borran a los dos meses, cuando alguien ingresa a Gestión o a Líderes o abre el buffet. La lista de comidas se conserva.
 - Cada cuenta puede activar la verificación en dos pasos en `/admin/verificacion`. Si se pierde el teléfono, `prisma/crear-admin.mjs` la apaga al cambiar la contraseña. Cambiar `AUTH_SECRET` obliga a hacer lo mismo con cada cuenta que la tenga activada.
 - Las visitas se cuentan con Vercel Web Analytics, sin cookies.
 - El panel limita listados a diez elementos, muestra actividad reciente y permite revocar sesiones activas.

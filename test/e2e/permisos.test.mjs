@@ -24,6 +24,7 @@ before(async () => {
   publico = await db.material.create({ data: { title: `${marca} miembros`, area: "MIEMBROS", url: `pdfs/${marca}-m.pdf` } });
 });
 after(async () => {
+  await db.auditLog.deleteMany({ where: { entityId: { in: [...buffets.map((b) => b.id), ...(await db.buffetOrder.findMany({ where: { id: { startsWith: marca } } })).map((o) => o.id)] } } });
   await db.buffetOrder.deleteMany({ where: { id: { startsWith: marca } } });
   await db.buffetItem.deleteMany({ where: { id: { startsWith: marca } } });
   await db.buffetDay.deleteMany({ where: { id: { in: buffets.map((b) => b.id) } } });
@@ -35,6 +36,19 @@ after(async () => {
   await db.loginAttempt.deleteMany();
   await db.$disconnect();
 });
+
+// El código de cada acción está en los archivos que baja la pantalla de los ayudantes, que es pública. Cambia en cada compilación.
+let acciones;
+const codigoDeAccion = async (nombre) => {
+  acciones ??= (async () => {
+    const html = await (await fetch(new URL("/buffet", SITIO))).text();
+    const archivos = [...new Set([...html.matchAll(/static\/chunks\/[^"'\\ ?]+\.js/g)].map(([a]) => a))];
+    return (await Promise.all(archivos.map(async (a) => (await fetch(new URL(`/_next/${a}`, SITIO))).text()))).join("\n");
+  })();
+  const codigo = new RegExp(`"([0-9a-f]{40,})",[^"]{0,120}"${nombre}"`).exec(await acciones)?.[1];
+  assert.ok(codigo, `No se encontró la acción ${nombre}`);
+  return codigo;
+};
 
 // Una persona con su propio navegador: guarda sus cookies y su dirección de internet.
 let ultimaIp = 0;
@@ -58,7 +72,16 @@ const persona = (ip = `10.9.0.${++ultimaIp}`) => {
     for (const [k, v] of Object.entries(datos)) cuerpo.append(k, v);
     return ir(ruta, { method: "POST", body: cuerpo, headers: { origin: new URL(SITIO).origin } });
   };
-  return { cookies, ir, enviar, comoLider: (clave = LIDERES_CLAVE) => enviar("/lideres", "clave", { clave }), comoAdmin: (password = ADMIN_CLAVE) => enviar("/admin/login", "password", { email: ADMIN_EMAIL, password }) };
+  // Llama a una acción del buffet igual que la pantalla, y devuelve el error que se le muestra a la persona ("" si salió bien).
+  const accion = async (nombre, ...datos) => {
+    const r = await ir("/admin/buffet", { method: "POST", body: JSON.stringify(datos), headers: { origin: new URL(SITIO).origin, accept: "text/x-component", "content-type": "text/plain;charset=UTF-8", "next-action": await codigoDeAccion(nombre) } });
+    const texto = await r.text();
+    assert.equal(r.status, 200, `${nombre}: ${texto.slice(0, 300)}`);
+    const resultado = /^1:(\{.*\})$/m.exec(texto);
+    assert.ok(resultado, `${nombre} no devolvió un resultado: ${texto.slice(0, 300)}`);
+    return JSON.parse(resultado[1]).error ?? "";
+  };
+  return { cookies, ir, enviar, accion, comoLider: (clave = LIDERES_CLAVE) => enviar("/lideres", "clave", { clave }), comoAdmin: (password = ADMIN_CLAVE) => enviar("/admin/login", "password", { email: ADMIN_EMAIL, password }) };
 };
 const destino = (r) => (r.headers.get("location") ?? "").replace(SITIO, "");
 
@@ -243,6 +266,61 @@ test("quien ayuda en el buffet entra solo al buffet, y deja de entrar cuando se 
   assert.equal((await p.ir("/admin/buffet/datos")).status, 401);
   assert.match(await (await p.ir("/buffet")).text(), /escaneá el código/);
   await db.authSession.delete({ where: { id: jti } });
+});
+
+test("buffet: nadie pide de más, un reintento no duplica, y dos cobros a la vez cuentan una sola vez", async () => {
+  await db.loginAttempt.deleteMany();
+  await db.buffetDay.updateMany({ where: { open: true }, data: { open: null, closedAt: new Date() } });
+  const dia = await db.buffetDay.create({ data: { open: true, items: { create: [{ id: `${marca}-pizza`, name: `${marca} pizza`, price: 1000, stock: 3 }, { id: `${marca}-jugo`, name: `${marca} jugo`, price: 500 }] } } });
+  buffets.push(dia);
+  const p = persona();
+  await p.comoAdmin();
+  const pedido = (id, cosas, mas = {}) => ({ id: `${marca}-${id}`, dayId: dia.id, name: `${marca} ${id}`, note: "", pago: "", lines: Object.entries(cosas).map(([c, quantity]) => ({ itemId: `${marca}-${c}`, quantity, note: "" })), ...mas });
+  const ver = (id) => db.buffetOrder.findUnique({ where: { id: `${marca}-${id}` }, select: { total: true, paidCash: true, paidTransfer: true } });
+
+  // Sin sesión no se guarda nada
+  assert.match(await persona().accion("guardarPedido", pedido("intruso", { jugo: 1 })), /Se cerró tu sesión/);
+  assert.equal(await ver("intruso"), null);
+
+  // Quedan 3 y cuatro personas piden una a la vez: entran tres
+  const errores = await Promise.all([1, 2, 3, 4].map((n) => p.accion("guardarPedido", pedido(`a${n}`, { pizza: 1 }))));
+  assert.equal(errores.filter((e) => !e).length, 3, errores.join(" | "));
+  assert.equal(errores.filter((e) => /Se terminó/.test(e)).length, 1, errores.join(" | "));
+  const numeros = (await db.buffetOrder.findMany({ where: { dayId: dia.id }, orderBy: { number: "asc" } })).map((o) => o.number);
+  assert.equal(new Set(numeros).size, 3);
+
+  // El primer envío llegó, pero la respuesta se perdió: se reintenta marcando el pago
+  assert.equal(await p.accion("guardarPedido", pedido("b", { jugo: 2 })), "");
+  assert.equal(await p.accion("guardarPedido", pedido("b", { jugo: 2 }, { pago: "efectivo" })), "");
+  assert.deepEqual(await ver("b"), { total: 1000, paidCash: 1000, paidTransfer: 0 });
+  assert.equal(await db.buffetOrder.count({ where: { name: `${marca} b` } }), 1);
+
+  // Al editar no se pierde lo cobrado, y no se pisa lo que cargó otra persona
+  const antes = pedido("b", { jugo: 2 }).lines;
+  assert.equal(await p.accion("guardarPedido", pedido("b", { jugo: 3 }, { antes })), "");
+  assert.deepEqual(await ver("b"), { total: 1500, paidCash: 1000, paidTransfer: 0 });
+  assert.match(await p.accion("guardarPedido", pedido("b", { jugo: 5 }, { antes })), /Otra persona cambió este pedido/);
+
+  // Dos personas cobran lo que falta a la vez, una en efectivo y otra por transferencia
+  const cobro = (ahora) => p.accion("marcarPago", { id: `${marca}-b`, total: 1500, antes: { paidCash: 1000, paidTransfer: 0 }, ahora });
+  const cobros = await Promise.all([cobro({ paidCash: 1500, paidTransfer: 0 }), cobro({ paidCash: 1000, paidTransfer: 500 })]);
+  assert.equal(cobros.filter((e) => !e).length, 1, cobros.join(" | "));
+  const { paidCash, paidTransfer } = await ver("b");
+  assert.equal(paidCash + paidTransfer, 1500);
+
+  // Lo eliminado libera su lugar; si otra persona lo toma, ya no se puede recuperar
+  const [uno] = await db.buffetOrder.findMany({ where: { dayId: dia.id, name: { startsWith: `${marca} a` } } });
+  assert.equal(await p.accion("anularPedido", uno.id, true), "");
+  assert.equal(await p.accion("guardarPedido", pedido("c", { pizza: 1 })), "");
+  assert.match(await p.accion("anularPedido", uno.id, false), /No se puede recuperar/);
+
+  // Al cerrar, no se cambia nada más y las cuentas siguen a la vista solo en Gestión
+  assert.equal(await p.accion("cerrarBuffet", dia.id), "");
+  assert.match(await p.accion("guardarPedido", pedido("tarde", { jugo: 1 })), /ya está cerrado/);
+  const pagina = (await (await p.ir("/admin/buffet")).text()).replaceAll("<!-- -->", "");
+  assert.match(pagina, /Buffets anteriores/);
+  assert.match(pagina, new RegExp(`${marca} jugo</th><td>3</td><td>\\$1\\.500`));
+  assert.doesNotMatch(await (await persona().ir("/buffet")).text(), /Buffets anteriores/);
 });
 
 test("los pedidos del buffet se borran a los dos meses, y las comidas quedan", async () => {

@@ -9,6 +9,7 @@ import Pestanas from "../Pestanas";
 import BotonEnviar from "@/app/ui/BotonEnviar";
 import Icono from "@/app/ui/Icono";
 import Abrir from "./Abrir";
+import Anteriores from "./Anteriores";
 import Buffet from "./Buffet";
 export const metadata = { title: "Buffet", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -26,6 +27,6 @@ export default async function PaginaBuffet() {
       ? <><h1 className="oculto">Gestión</h1><Buffet key={actual.id} inicial={actual} codigo={await codigoPara(actual.id)} /></>
       : <><div className="panel-cabeza"><h1>Gestión</h1><form action={salir}><BotonEnviar className="btn linea chico" enviando="Cerrando…"><Icono nombre="salir" />Cerrar sesión</BotonEnviar></form></div>
         <Pestanas actual="buffet" />
-        <Abrir hayMenu={!!ultimo} reciente={ultimo?.closedAt && ultimo.closedAt > desdeCuandoReabrir() ? ultimo.id : null} /></>}
+        <Abrir hayMenu={!!ultimo} reciente={ultimo?.closedAt && ultimo.closedAt > desdeCuandoReabrir() ? ultimo.id : null} /><Anteriores /></>}
   </div></section>;
 }

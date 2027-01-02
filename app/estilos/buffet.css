@@ -123,6 +123,20 @@
 .cuentas thead th{color:var(--gris);font-size:var(--t-chico)}
 .cuentas :is(th,td):not(:first-child){padding-left:var(--e-3);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
+/* Buffets anteriores: plegados, con lo vendido a la vista */
+.buffet-anteriores{max-width:44rem;margin:var(--e-5) auto 0}
+.buffet-anteriores details{border-bottom:1px solid var(--linea)}
+.buffet-anteriores .suave{margin-bottom:var(--e-3)}
+.buffet-anteriores summary{display:flex;align-items:center;justify-content:space-between;gap:var(--e-3);min-height:3.25rem;cursor:pointer;list-style:none}
+.buffet-anteriores summary::-webkit-details-marker{display:none}
+.buffet-anteriores summary span::first-letter{text-transform:uppercase}
+.buffet-anteriores summary span{display:block;min-width:0;overflow-wrap:anywhere}
+.buffet-anteriores summary span::after{content:"";display:inline-block;width:.45em;height:.45em;margin:0 0 .15em .6em;border:solid var(--acento);border-width:0 2px 2px 0;rotate:45deg}
+.buffet-anteriores details[open] summary span::after{rotate:225deg;margin-bottom:-.05em}
+.buffet-anteriores summary b{font-variant-numeric:tabular-nums}
+.buffet-anteriores .cuentas{padding-block:var(--e-3) var(--e-4)}
+.buffet-anteriores .acciones{align-items:center}
+
 /* Cargar un pedido: el total y el botón quedan siempre a la vista */
 .buffet .dialogo:focus{outline:0}
 .dialogo-pedido{width:min(34rem,100% - 2.5rem);max-height:calc(100dvh - 3rem);padding:0;overflow:hidden}

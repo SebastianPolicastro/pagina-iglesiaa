@@ -8,6 +8,7 @@ import { anularPedido, cerrarBuffet, marcarCocina, marcarEntregado, marcarPago }
 import Ayudantes from "./Ayudantes";
 import Cobrar from "./Cobrar";
 import Cocina, { type Cambio } from "./Cocina";
+import Cuentas from "./Cuentas";
 import Dialogo from "./Dialogo";
 import FormPedido, { hayBorrador, type Elegido } from "./FormPedido";
 import MenuDelDia from "./MenuDelDia";
@@ -46,7 +47,7 @@ export default function Buffet({ inicial, codigo }: { inicial: Dia; codigo?: str
   if (filtro === "todos") visibles.reverse();
   // Si la página se recargó con un pedido a medio cargar, se vuelve a abrir donde estaba.
   useEffect(() => { if (hayBorrador(inicial.id)) queueMicrotask(() => setNuevo(true)); }, [inicial.id]);
-  const hay = items.some(i => i.hay), sinEntregar = pedidos.filter(p => !p.anulado && !p.entregado).length, deben = pedidos.filter(p => !p.anulado && saldo(p) > 0);
+  const hay = items.some(i => i.hay), sinEntregar = pedidos.filter(p => !p.anulado && !p.entregado).length;
   const cuantos: Partial<Record<Vista, [number, string]>> = { pedidos: [pedidos.filter(pendiente).length, "pendientes"], cocina: [porPreparar(pedidos).reduce((s, t) => s + t.pendientes, 0), "por preparar"] };
   const cobro = pedidos.find(p => p.id === cobroId && saldo(p) !== 0), anular = pedidos.find(p => p.id === anularId);
 
@@ -115,12 +116,8 @@ export default function Buffet({ inicial, codigo }: { inicial: Dia; codigo?: str
     {vista === "pedidos" && eliminados.length > 0 && (filtro === "todos" || !activos.length) && <details className="cocina-listos"><summary>Eliminados: {eliminados.length}</summary><ul>{eliminados.map(p => <li key={p.id}><span>{p.name}<small>{p.lines.map(l => `${l.quantity} ${l.name}`).join(", ")}</small></span>
       <button type="button" className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => alAnular(p, false)} aria-label={`Recuperar el pedido de ${p.name}`}>Recuperar</button></li>)}</ul></details>}
 
-    {vista === "cuentas" && <div className="cuentas">
-      <div><dl className="cuentas-total"><div><dt>Vendido</dt><dd>{pesos(r.vendido)}</dd></div><div><dt>En efectivo</dt><dd>{pesos(r.efectivo)}</dd></div><div><dt>Por transferencia</dt><dd>{pesos(r.transferencia)}</dd></div><div className={r.porCobrar ? "falta" : undefined}><dt>Falta cobrar</dt><dd>{pesos(r.porCobrar)}</dd></div>{r.aDevolver > 0 && <div className="falta"><dt>Hay que devolver</dt><dd>{pesos(r.aDevolver)}</dd></div>}</dl>
-      {deben.length > 0 && <div className="cuentas-deben"><h3>Quién debe</h3><ul>{deben.map(p => <li key={p.id}><span>{p.name}</span><button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => setCobro(p.id)} aria-label={`Cobrar ${pesos(saldo(p))} a ${p.name}`}>Cobrar {pesos(saldo(p))}</button></li>)}</ul></div>}</div>
-      {r.alimentos.length > 0 && <table><caption>Lo que se vendió</caption><thead><tr><th scope="col">Alimento</th><th scope="col">Cantidad</th><th scope="col">Total</th></tr></thead><tbody>{r.alimentos.map(a => <tr key={a.itemId}><th scope="row">{a.name}</th><td>{a.vendidos}</td><td>{pesos(a.importe)}</td></tr>)}</tbody></table>}
-      <div className="acciones">{r.pedidos > 0 && <button className="btn linea" onClick={compartir}>Compartir las cuentas</button>}<button className="btn linea" onClick={() => setCerrar(true)}>Cerrar el buffet</button></div>
-    </div>}
+    {vista === "cuentas" && <Cuentas pedidos={pedidos} alDeudor={p => <button className="btn texto" disabled={ocupados.includes(p.id)} onClick={() => setCobro(p.id)} aria-label={`Cobrar ${pesos(saldo(p))} a ${p.name}`}>Cobrar {pesos(saldo(p))}</button>}>
+      {r.pedidos > 0 && <button className="btn linea" onClick={compartir}>Compartir las cuentas</button>}<button className="btn linea" onClick={() => setCerrar(true)}>Cerrar el buffet</button></Cuentas>}
 
     {(error || hecho) && <div className="buffet-aviso">{error ? <><Aviso tono="error">{error}</Aviso><button className="btn texto" onClick={limpiar}>Entendido</button></> : <><Aviso tono="listo">{hecho!.texto}</Aviso>{hecho!.deshacer && <button className="btn texto" onClick={hecho!.deshacer}>Deshacer</button>}</>}</div>}
 
@@ -132,7 +129,7 @@ export default function Buffet({ inicial, codigo }: { inicial: Dia; codigo?: str
     {codigo && <>
     <Dialogo abierto={sumar} alCerrar={() => setSumar(false)} titulo="Sumar ayudantes">{sumar && <Ayudantes codigo={codigo} alCompartir={enlace => { setSumar(false); void mandar(enlace, "Enlace copiado. Mandáselo solo a quien va a ayudar."); }} alVolver={() => setSumar(false)} />}</Dialogo>
     <Dialogo abierto={cerrar} alCerrar={() => setCerrar(false)} titulo="Cerrar el buffet"><h2>¿Cerrar el buffet?</h2>
-      <p>{sinEntregar > 0 && `${sinEntregar === 1 ? "Queda 1 pedido" : `Quedan ${sinEntregar} pedidos`} sin entregar. `}{r.porCobrar > 0 && `Falta cobrar ${pesos(r.porCobrar)}. `}Al cerrar ya no vas a ver estas cuentas acá: compartilas antes. Si fue sin querer, lo podés reabrir en las próximas horas.</p>
+      <p>{sinEntregar > 0 && `${sinEntregar === 1 ? "Queda 1 pedido" : `Quedan ${sinEntregar} pedidos`} sin entregar. `}{r.porCobrar > 0 && `Falta cobrar ${pesos(r.porCobrar)}. `}Las cuentas las vas a poder ver acá mismo durante dos meses. Si fue sin querer, lo podés reabrir en las próximas horas.</p>
       <div className="acciones"><button className="btn" disabled={guardando} onClick={() => hacer(() => cerrarBuffet(dia.id), () => setCerrar(false))}>Cerrar el buffet</button>{r.pedidos > 0 && <button className="btn linea" onClick={compartir}>Compartir las cuentas</button>}<button className="btn linea" onClick={() => setCerrar(false)}>Volver</button></div></Dialogo>
     </>}
   </>;
